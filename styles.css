@@ -4374,7 +4374,14 @@ body.has-sticky-promo .hero-white-frame {
 }
 
 .orange-hero-card .hero-product-frame {
-  max-height: clamp(240px, 40vh, 360px);
+  width: clamp(260px, min(32vw, 48vh), 410px);
+  height: clamp(260px, min(32vw, 48vh), 410px);
+  max-height: none;
+}
+
+.orange-hero-card .hero-product-showcase {
+  width: 84%;
+  height: 84%;
 }
 
 .hero-compat-dock {
