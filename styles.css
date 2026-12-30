@@ -4875,3 +4875,378 @@ body[data-theme="dark"] .hero-nav-notch .nav-link.is-active {
     height: 40px;
   }
 }
+
+/* ==========================================================================
+   COMPREHENSIVE MOBILE & TABLET RESPONSIVE DESIGN (360px - 960px)
+   Zero horizontal overflow, clean 1-row header, proper alignment everywhere
+   ========================================================================== */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+@media (max-width: 960px) {
+  /* Hide desktop S-curve cutout on mobile/tablet for crisp full-width header */
+  .hero-top-s-cutout {
+    display: none !important;
+  }
+
+  .orange-hero-card {
+    border-radius: 22px !important;
+  }
+
+  .hero-notched-topbar {
+    height: 58px !important;
+    padding: 0 14px !important;
+    background: rgba(18, 20, 24, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    justify-content: space-between !important;
+  }
+
+  .hero-nav-notch {
+    height: 58px;
+    padding: 0 !important;
+    color: #FFFFFF !important;
+  }
+
+  .hero-nav-notch .brand-lockup {
+    color: #FFFFFF !important;
+  }
+
+  .hero-nav-notch .brand-text {
+    font-size: 0.96rem;
+    letter-spacing: 0.1em;
+  }
+
+  .hero-notched-topbar .top-auth-actions {
+    gap: 4px;
+  }
+
+  .header-utility-icons {
+    gap: 2px;
+  }
+
+  .utility-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .utility-icon-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .mobile-burger-btn {
+    display: inline-flex !important;
+    width: 36px;
+    height: 36px;
+    margin-left: 2px;
+  }
+
+  .mobile-menu-panel {
+    margin: 10px 14px 4px;
+    padding: 12px 14px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  .mobile-menu-panel .m-link {
+    padding: 10px 12px;
+    font-size: 0.92rem;
+  }
+
+  /* Hero Stage 1-Column Mobile Stack */
+  .hero-white-frame {
+    padding: 8px 10px 14px !important;
+    min-height: auto !important;
+  }
+
+  .orange-hero-card .hero-stage-grid {
+    grid-template-columns: 1fr !important;
+    padding: 18px 16px 14px !important;
+    gap: 20px !important;
+    text-align: left;
+  }
+
+  .hero-left-col {
+    width: 100%;
+    align-items: flex-start;
+  }
+
+  .hero-inline-search {
+    max-width: 100%;
+    height: 42px;
+    margin-bottom: 14px;
+  }
+
+  .orange-hero-card .hero-h1 {
+    font-size: clamp(1.75rem, 7vw, 2.3rem) !important;
+    line-height: 1.12;
+  }
+
+  .orange-hero-card .hero-h2 {
+    font-size: 0.9rem !important;
+    margin-bottom: 14px !important;
+  }
+
+  .hero-cta-row {
+    width: 100%;
+  }
+
+  .buy-now-btn {
+    width: 100%;
+    max-width: 240px;
+    height: 46px;
+  }
+
+  .hero-pocket-pills {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .hero-right-col {
+    width: 100%;
+  }
+
+  .orange-hero-card .hero-product-frame {
+    width: min(290px, 82vw) !important;
+    height: min(290px, 82vw) !important;
+  }
+
+  .hero-compat-dock {
+    padding: 4px 14px 16px !important;
+  }
+
+  .hero-compat-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    padding: 12px !important;
+    gap: 8px !important;
+  }
+
+  .hero-compat-bar .compat-check-btn {
+    grid-column: span 2 !important;
+    height: 40px;
+    font-size: 0.85rem;
+  }
+
+  .compat-result-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .compat-result-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* Story Stages (Family / Business / Elders) Mobile Alignment */
+  .car-scroll-stage {
+    padding: 44px 0 !important;
+    min-height: auto !important;
+  }
+
+  .stage-container {
+    padding: 0 16px !important;
+  }
+
+  .stage-grid,
+  .stage-grid.grid-reverse {
+    grid-template-columns: 1fr !important;
+    gap: 22px !important;
+  }
+
+  .stage-grid.grid-reverse .stage-media-col {
+    order: 2;
+  }
+
+  .stage-grid.grid-reverse .stage-info-col {
+    order: 1;
+  }
+
+  .dock-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 16px !important;
+    gap: 14px !important;
+  }
+
+  .stage-dock-slot {
+    width: 110px !important;
+    height: 110px !important;
+  }
+
+  /* Engineering & Load-Test Section Mobile */
+  .engineering-proof-section {
+    padding: 48px 0 !important;
+  }
+
+  .eng-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+
+  .eng-telemetry-strip {
+    flex-wrap: wrap;
+    font-size: 0.68rem;
+    padding: 6px 10px;
+    gap: 4px 10px;
+  }
+
+  .eng-card-body {
+    padding: 16px !important;
+  }
+
+  /* Models Showcase & Banner Mobile */
+  .models-showcase {
+    padding: 48px 0 !important;
+  }
+
+  .footer-cta-banner {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    padding: 22px 18px !important;
+    gap: 16px !important;
+  }
+
+  .footer-cta-actions {
+    width: 100%;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .footer-primary-btn,
+  .footer-secondary-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .models-grid {
+    grid-template-columns: 1fr !important;
+    gap: 18px !important;
+  }
+
+  /* About Us & Footer Mobile */
+  .about-brand-section {
+    padding: 44px 0 !important;
+  }
+
+  .about-card {
+    grid-template-columns: 1fr !important;
+    padding: 22px 18px !important;
+    gap: 22px !important;
+  }
+
+  .about-stats-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  .footer-minimal-row {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  /* Sticky Top Promo Bar Mobile */
+  body.has-sticky-promo {
+    padding-top: 40px;
+  }
+
+  .sticky-promo-bar {
+    height: 40px;
+  }
+
+  .sticky-promo-inner {
+    padding: 0 10px;
+    gap: 8px;
+  }
+
+  .sticky-promo-pill-tag {
+    display: none;
+  }
+
+  .sticky-promo-left {
+    justify-content: flex-start;
+  }
+
+  .sticky-promo-text {
+    font-size: 0.72rem;
+  }
+
+  .sticky-offers-btn {
+    height: 26px;
+    padding: 0 10px;
+    font-size: 0.7rem;
+  }
+
+  /* Compact Clean Mobile Sticky Bottom Purchase Bar */
+  .sticky-purchase-inner {
+    padding: 8px 10px !important;
+    gap: 6px !important;
+  }
+
+  .sticky-prod-left {
+    display: none !important;
+  }
+
+  .sticky-prod-right {
+    width: 100%;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+
+  .sticky-price-block {
+    text-align: left;
+    margin-right: 0;
+  }
+
+  .sticky-variant-price {
+    font-size: 0.96rem !important;
+  }
+
+  .sticky-qty-stepper {
+    height: 38px !important;
+    padding: 0 4px !important;
+    gap: 2px !important;
+  }
+
+  .sticky-qty-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .sticky-add-cart-cta,
+  .sticky-buy-now-cta {
+    height: 38px !important;
+    padding: 0 12px !important;
+    font-size: 0.76rem !important;
+    border-radius: 10px !important;
+  }
+
+  /* Modals & Drawers Mobile */
+  .celebration-modal-card {
+    padding: 24px 18px 20px;
+    border-radius: 20px;
+  }
+
+  .celebration-modal-card h2 {
+    font-size: 1.42rem;
+  }
+
+  .celebration-deals-row {
+    gap: 8px;
+  }
+
+  .utility-drawer-panel {
+    max-width: 100%;
+  }
+
+  .site-footer-screen {
+    padding-bottom: 84px !important;
+  }
+}
