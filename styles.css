@@ -61,6 +61,14 @@ button {
   appearance: none;
 }
 
+summary,
+summary:focus,
+summary:focus-visible,
+details:focus,
+a:focus {
+  outline: none !important;
+}
+
 .buy-now-btn,
 .ecom-buy-btn {
   border: none !important;
