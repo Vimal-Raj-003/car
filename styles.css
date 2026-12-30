@@ -54,6 +54,19 @@ input {
   font-family: inherit;
 }
 
+button {
+  border: none;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.buy-now-btn,
+.ecom-buy-btn {
+  border: none !important;
+  cursor: pointer;
+}
+
 /* ==========================================================================
    1. CONTINUOUS TRAVELLING 4K PRODUCT RIG (FIXED FLIGHT OVERLAY)
    ========================================================================== */
