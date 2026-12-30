@@ -1,0 +1,9 @@
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: car-vimsenterprise-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4085:80"

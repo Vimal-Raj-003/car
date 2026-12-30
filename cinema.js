@@ -1,0 +1,565 @@
+/* ==========================================================================
+   SMILEDRIVE® — Orange & Black Hero Header + Travelling Black Product Engine
+   (Lenis Smooth Scroll + GSAP + ScrollTrigger)
+   ========================================================================== */
+
+(function () {
+  'use strict';
+
+  // 1. Continuous Silky-Smooth Lenis Scrolling (Slow, Luxurious Product Glide)
+  let lenis = null;
+  if (typeof window.Lenis !== 'undefined') {
+    lenis = new window.Lenis({
+      duration: 1.65,
+      wheelMultiplier: 0.78,
+      easing: function (t) { return Math.min(1, 1.001 - Math.pow(2, -10 * t)); },
+      smoothWheel: true,
+      syncTouch: false
+    });
+
+    lenis.on('scroll', function () {
+      updateRig();
+      if (typeof window.ScrollTrigger !== 'undefined') {
+        window.ScrollTrigger.update();
+      }
+    });
+
+    if (typeof window.gsap !== 'undefined') {
+      if (typeof window.ScrollTrigger !== 'undefined') {
+        window.gsap.registerPlugin(window.ScrollTrigger);
+      }
+      window.gsap.ticker.add(function (time) { lenis.raf(time * 1000); });
+      window.gsap.ticker.lagSmoothing(0);
+    } else {
+      (function rafLoop(time) {
+        lenis.raf(time);
+        requestAnimationFrame(rafLoop);
+      })(0);
+    }
+  }
+
+  // Smooth anchor scrolling + mobile drawer close
+  const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+  const mobileMenuPanel = document.getElementById('mobileMenuPanel');
+
+  document.querySelectorAll('a[href^="#"]').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      const targetId = link.getAttribute('href');
+      if (!targetId || targetId === '#') return;
+      const targetEl = document.querySelector(targetId);
+      if (!targetEl) return;
+      e.preventDefault();
+      if (mobileMenuPanel && mobileMenuPanel.classList.contains('is-open')) {
+        mobileMenuPanel.classList.remove('is-open');
+        mobileMenuPanel.setAttribute('aria-hidden', 'true');
+        if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+      }
+      if (lenis) {
+        const dist = Math.abs(targetEl.getBoundingClientRect().top);
+        const glideDuration = Math.min(3.0, Math.max(2.0, dist / 650));
+        lenis.scrollTo(targetEl, {
+          offset: 0,
+          duration: glideDuration,
+          easing: function (t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          }
+        });
+      } else {
+        targetEl.scrollIntoView({ behavior: 'smooth' });
+      }
+    });
+  });
+
+  if (mobileMenuBtn && mobileMenuPanel) {
+    mobileMenuBtn.addEventListener('click', function () {
+      const isOpen = mobileMenuPanel.classList.toggle('is-open');
+      mobileMenuPanel.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+      mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+  }
+
+  // 1b. Dark / Light Mode Toggle (Header Moon / Sun Icon)
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  try {
+    const savedTheme = localStorage.getItem('smiledrive_theme');
+    if (savedTheme === 'dark') {
+      document.body.setAttribute('data-theme', 'dark');
+    }
+  } catch (e) {}
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener('click', function () {
+      const isDark = document.body.getAttribute('data-theme') === 'dark';
+      const next = isDark ? 'light' : 'dark';
+      if (next === 'dark') {
+        document.body.setAttribute('data-theme', 'dark');
+      } else {
+        document.body.removeAttribute('data-theme');
+      }
+      try {
+        localStorage.setItem('smiledrive_theme', next);
+      } catch (e) {}
+    });
+  }
+
+  // 2. Interactive Log In / Sign Up Modal
+  const authModal = document.getElementById('authModal');
+  const authModalTitle = document.getElementById('authModalTitle');
+  const authSubmitBtn = document.getElementById('authSubmitBtn');
+  const authCloseBtn = document.getElementById('authCloseBtn');
+  const authForm = document.getElementById('authForm');
+
+  document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const mode = btn.getAttribute('data-open-auth');
+      if (!authModal) return;
+      if (authModalTitle) {
+        authModalTitle.textContent = mode === 'signup' ? 'Create Your Account' : 'Welcome Back';
+      }
+      if (authSubmitBtn) {
+        authSubmitBtn.textContent = mode === 'signup' ? 'Sign Up' : 'Log In';
+      }
+      authModal.classList.add('is-open');
+      authModal.setAttribute('aria-hidden', 'false');
+    });
+  });
+
+  function closeAuthModal() {
+    if (!authModal) return;
+    authModal.classList.remove('is-open');
+    authModal.setAttribute('aria-hidden', 'true');
+  }
+
+  if (authCloseBtn) authCloseBtn.addEventListener('click', closeAuthModal);
+  if (authModal) {
+    authModal.addEventListener('click', function (e) {
+      if (e.target === authModal) closeAuthModal();
+    });
+  }
+  if (authForm) {
+    authForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      closeAuthModal();
+    });
+  }
+
+  // 2b. Full Product Specifications Modal ("Learn More ->" on Video Glass Card) + Looping Video Watchdog
+  const specsModal = document.getElementById('productSpecsModal');
+  const specsCloseBtn = document.getElementById('specsCloseBtn');
+  const specsDoneBtn = document.getElementById('specsDoneBtn');
+
+  function openSpecsModal() {
+    if (!specsModal) return;
+    specsModal.classList.add('is-open');
+    specsModal.setAttribute('aria-hidden', 'false');
+    if (lenis) lenis.stop();
+  }
+
+  function closeSpecsModal() {
+    if (!specsModal) return;
+    specsModal.classList.remove('is-open');
+    specsModal.setAttribute('aria-hidden', 'true');
+    if (lenis) lenis.start();
+  }
+
+  document.querySelectorAll('[data-open-specs]').forEach(function (btn) {
+    btn.addEventListener('click', openSpecsModal);
+  });
+  if (specsCloseBtn) specsCloseBtn.addEventListener('click', closeSpecsModal);
+  if (specsDoneBtn) specsDoneBtn.addEventListener('click', closeSpecsModal);
+  if (specsModal) {
+    specsModal.addEventListener('click', function (e) {
+      if (e.target === specsModal) closeSpecsModal();
+    });
+  }
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      closeSpecsModal();
+      closeAuthModal();
+    }
+  });
+
+  // Ensure all card & background loop videos play continuously in an unbroken loop
+  document.querySelectorAll('.stage-bg-video, .card-loop-video').forEach(function (bgVid) {
+    bgVid.muted = true;
+    const ensureLoop = function () {
+      if (bgVid.paused) {
+        const p = bgVid.play();
+        if (p && typeof p.catch === 'function') p.catch(function () {});
+      }
+    };
+    bgVid.addEventListener('canplay', ensureLoop);
+    bgVid.addEventListener('pause', ensureLoop);
+    ensureLoop();
+  });
+
+  // 3. Product 02 Automatic Beige <-> Black Color Cross-Fade Slideshow (No Manual Color Buttons)
+  const p2ImgBeige = document.getElementById('p2ImgBeige');
+  const p2ImgBlack = document.getElementById('p2ImgBlack');
+  const p2BuyNowBtn = document.getElementById('p2BuyNowBtn');
+  const P2_URLS = {
+    beige: 'https://www.amazon.in/dp/B0HRFJF633',
+    black: 'https://www.amazon.in/dp/B0HRFVZ9C8'
+  };
+  if (p2ImgBeige && p2ImgBlack) {
+    let p2ShowingBeige = true;
+    setInterval(function () {
+      p2ShowingBeige = !p2ShowingBeige;
+      p2ImgBeige.classList.toggle('is-active', p2ShowingBeige);
+      p2ImgBlack.classList.toggle('is-active', !p2ShowingBeige);
+      if (p2BuyNowBtn) {
+        p2BuyNowBtn.setAttribute('href', p2ShowingBeige ? P2_URLS.beige : P2_URLS.black);
+      }
+    }, 2200);
+  }
+
+  // 3b. HERO 3D ASSEMBLY INTRO VIDEO ENGINE (clip_0.mp4 -> Transparent Keyed Canvas on Page Open!)
+  const heroIntroVideo = document.getElementById('heroIntroVideo');
+  const heroIntroCanvas = document.getElementById('heroIntroCanvas');
+  const heroFrameBackdrop = document.getElementById('heroFrameBackdrop');
+  const heroIntroCtx = heroIntroCanvas ? heroIntroCanvas.getContext('2d') : null;
+  let heroKeyWorkCanvas = null;
+  let heroKeyWorkCtx = null;
+
+  function syncHeroFrameBackdrop(ct, forceFinal) {
+    if (!heroFrameBackdrop) return;
+    // Keep 100% pure orange background while 3D parts fit together;
+    // reveal the crisp white rounded-rectangle background only when the final assembled product shows!
+    if (forceFinal || ct >= 2.05) {
+      heroFrameBackdrop.classList.add('is-settled');
+    } else {
+      heroFrameBackdrop.classList.remove('is-settled');
+    }
+  }
+
+  function renderHeroVideoFrame() {
+    if (!heroIntroVideo || !heroIntroCanvas || !heroIntroCtx) return;
+    if (heroIntroVideo.readyState < 2 || !heroIntroVideo.videoWidth) return;
+
+    const W = heroIntroCanvas.width;
+    const H = heroIntroCanvas.height;
+    if (!heroKeyWorkCanvas) {
+      heroKeyWorkCanvas = document.createElement('canvas');
+      heroKeyWorkCanvas.width = W;
+      heroKeyWorkCanvas.height = H;
+      heroKeyWorkCtx = heroKeyWorkCanvas.getContext('2d', { willReadFrequently: true });
+    }
+
+    // Dynamic assembly framing:
+    // While exploded parts float wide (0..0.85s), frame 1048x1048 at (416,12) so zero floating part clips;
+    // As parts snap inward into the complete product (0.85..2.05s), tighten smoothly to 856x856 at (513,120)
+    // so the settled complete product displays ~38% LARGER and perfectly centered!
+    const ct = heroIntroVideo.currentTime || 0;
+    syncHeroFrameBackdrop(ct, false);
+    let pTight = (ct - 0.85) / 1.20;
+    pTight = pTight < 0 ? 0 : (pTight > 1 ? 1 : pTight);
+    pTight = pTight * pTight * (3 - 2 * pTight);
+
+    const cropX = 416 + (513 - 416) * pTight;
+    const cropY = 12 + (120 - 12) * pTight;
+    const cropS = 1048 + (856 - 1048) * pTight;
+
+    const vw = heroIntroVideo.videoWidth;
+    const vh = heroIntroVideo.videoHeight;
+    const sx = Math.round(vw * (cropX / 1920));
+    const sy = Math.round(vh * (cropY / 1080));
+    const sw = Math.round(vw * (cropS / 1920));
+    const sh = Math.round(vh * (cropS / 1080));
+
+    heroKeyWorkCtx.drawImage(heroIntroVideo, sx, sy, sw, sh, 0, 0, W, H);
+    const im = heroKeyWorkCtx.getImageData(0, 0, W, H);
+    const d = im.data;
+
+    // Map tabletop center circle cleanup box dynamically into current crop coordinates
+    const cMinX = Math.round(((786 - cropX) / cropS) * W);
+    const cMaxX = Math.round(((981 - cropX) / cropS) * W);
+    const cMinY = Math.round(((627 - cropY) / cropS) * H);
+    const cMaxY = Math.round(((817 - cropY) / cropS) * H);
+    const cRefX = Math.max(2, Math.round(((771 - cropX) / cropS) * W));
+
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = (y * W + x) * 4;
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const rb = r - b;
+        const rg = r - g;
+
+        if (r > 120 && rb > 70 && rg > 34) {
+          d[i + 3] = 0;
+        } else {
+          let a = 1;
+          if (r > 96 && rg > 20 && rb > 42) {
+            a = 1 - Math.min(1, (rb - 42) / 32);
+          }
+          if (a <= 0.04) {
+            d[i + 3] = 0;
+          } else {
+            // Full neutral Matte-Black despill so zero orange fringe appears on #FFFFFF white box!
+            if (rb > 6 || rg > 4) {
+              const lum = Math.min(r, Math.round(b * 0.58 + g * 0.34 + r * 0.08));
+              d[i] = lum;
+              d[i + 1] = lum;
+              d[i + 2] = Math.min(255, lum + 2);
+            }
+            if (ct > 1.0 && x >= cMinX && x <= cMaxX && y >= cMinY && y <= cMaxY && d[i] > 45 && Math.abs(d[i] - d[i + 2]) < 12) {
+              const ref = (y * W + cRefX) * 4;
+              d[i] = d[ref];
+              d[i + 1] = d[ref + 1];
+              d[i + 2] = d[ref + 2];
+            }
+            d[i + 3] = Math.round(a * 255);
+          }
+        }
+      }
+    }
+    heroIntroCtx.putImageData(im, 0, 0);
+  }
+
+  function startHeroAssemblyVideo() {
+    if (!heroIntroVideo || !heroIntroCanvas) return;
+    let rafId = null;
+    const STOP_AT = 2.18; // Holds native 1080p sharp assembled frame cleanly — zero swap jump!
+
+    function tick() {
+      renderHeroVideoFrame();
+      if (heroIntroVideo.currentTime >= STOP_AT || heroIntroVideo.ended) {
+        heroIntroVideo.pause();
+        renderHeroVideoFrame();
+        syncHeroFrameBackdrop(STOP_AT, true);
+        rafId = null;
+        return;
+      }
+      if (!heroIntroVideo.paused) {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    function playFromStart() {
+      if (rafId) cancelAnimationFrame(rafId);
+      try { heroIntroVideo.currentTime = 0; } catch (e) {}
+      const p = heroIntroVideo.play();
+      if (p && typeof p.then === 'function') {
+        p.then(function () {
+          rafId = requestAnimationFrame(tick);
+        }).catch(function () {
+          try { heroIntroVideo.currentTime = STOP_AT; } catch (e) {}
+          renderHeroVideoFrame();
+          syncHeroFrameBackdrop(STOP_AT, true);
+        });
+      } else {
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    if (heroIntroVideo.readyState >= 2) {
+      renderHeroVideoFrame();
+      playFromStart();
+    } else {
+      heroIntroVideo.addEventListener('loadeddata', function onLoaded() {
+        heroIntroVideo.removeEventListener('loadeddata', onLoaded);
+        renderHeroVideoFrame();
+        playFromStart();
+      });
+    }
+  }
+
+  startHeroAssemblyVideo();
+
+  // 4. TRAVELLING BLACK PRODUCT ENGINE
+  const rig = document.getElementById('travellingRig');
+  const rigFlightBadge = document.getElementById('rigFlightBadge');
+  const rigBadgeText = document.getElementById('rigBadgeText');
+  const famSection = document.getElementById('family');
+  const famSticky = document.getElementById('familySticky');
+  const famUseLayer = document.getElementById('famUseLayer');
+  const navItems = document.querySelectorAll('.nav-item[data-nav]');
+
+  const STOPS_DEF = [
+    { dockId: 'dockHero', sectionId: 'overview', key: 'overview', fitScale: 1.00 },
+    { dockId: 'dockFamily', sectionId: 'family', key: 'family', fitScale: 0.90 },
+    { dockId: 'dockBusiness', sectionId: 'business', key: 'business', fitScale: 0.90 },
+    { dockId: 'dockElders', sectionId: 'elders', key: 'elders', fitScale: 0.90 },
+    { dockId: 'dockFinal', sectionId: 'models', key: 'models', fitScale: 1.03 }
+  ];
+
+  let stops = [];
+
+  function measureStops() {
+    const sy = window.scrollY || 0;
+    const sx = window.scrollX || 0;
+    const vh = window.innerHeight || 800;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    const dwellHalf = vh * 0.11;
+
+    stops = STOPS_DEF.map(function (def, idx) {
+      const dockEl = document.getElementById(def.dockId);
+      const secEl = document.getElementById(def.sectionId);
+      if (!dockEl || !secEl) return null;
+
+      const dRect = dockEl.getBoundingClientRect();
+      const sRect = secEl.getBoundingClientRect();
+      const docX = dRect.left + sx + dRect.width * 0.5;
+      const docY = dRect.top + sy + dRect.height * 0.5;
+      let anchor;
+      let leave;
+
+      if (idx === 0) {
+        anchor = 0;
+        leave = 18;
+      } else if (idx === STOPS_DEF.length - 1) {
+        anchor = Math.min(maxScroll, Math.max(0, docY - vh * 0.56));
+        leave = maxScroll;
+      } else {
+        const centerScroll = Math.min(maxScroll, Math.max(0, (sRect.top + sy + sRect.height * 0.5) - vh * 0.5));
+        anchor = Math.max(24, centerScroll - dwellHalf);
+        leave = Math.min(maxScroll, centerScroll + dwellHalf);
+      }
+
+      return {
+        def: def,
+        docX: docX,
+        docY: docY,
+        size: Math.min(dRect.width, dRect.height) * def.fitScale,
+        anchor: anchor,
+        leave: leave
+      };
+    }).filter(Boolean);
+
+    for (let i = 1; i < stops.length; i++) {
+      if (stops[i].anchor <= stops[i - 1].leave + 48) {
+        stops[i].anchor = stops[i - 1].leave + 48;
+        if (stops[i].leave < stops[i].anchor) {
+          stops[i].leave = stops[i].anchor;
+        }
+      }
+    }
+  }
+
+  function smooth(t) {
+    t = Math.max(0, Math.min(1, t));
+    return t * t * (3 - 2 * t);
+  }
+
+  function locate(sy) {
+    for (let i = 0; i < stops.length; i++) {
+      if (sy < stops[i].anchor) {
+        if (i === 0) return { a: 0, b: 0, u: 0 };
+        const prev = stops[i - 1];
+        const u = (sy - prev.leave) / Math.max(1, stops[i].anchor - prev.leave);
+        return { a: i - 1, b: i, u: u };
+      }
+      if (sy <= stops[i].leave) return { a: i, b: i, u: 0 };
+    }
+    const last = stops.length - 1;
+    return { a: last, b: last, u: 0 };
+  }
+
+  function syncNav(activeKey) {
+    navItems.forEach(function (item) {
+      item.classList.toggle('is-active', item.getAttribute('data-nav') === activeKey);
+    });
+  }
+
+  function updateRig() {
+    const sy = window.scrollY || 0;
+    if (!rig || window.innerWidth <= 980 || stops.length < 2) {
+      document.body.classList.remove('rig-ready');
+      document.body.classList.remove('hero-scrolled');
+      return;
+    }
+
+    document.body.classList.add('rig-ready');
+    if (sy <= 3) {
+      document.body.classList.remove('hero-scrolled');
+    } else {
+      document.body.classList.add('hero-scrolled');
+    }
+
+    const lastStop = stops[stops.length - 1];
+    let x;
+    let viewY;
+    let size;
+    let tilt = 0;
+
+    if (sy >= lastStop.anchor) {
+      // Docked inside Product 01 Buy Now card (#dockFinal); scrolls naturally off-screen on 5th scroll (#footer)!
+      x = lastStop.docX;
+      viewY = lastStop.docY - sy;
+      size = lastStop.size;
+      syncNav('models');
+    } else {
+      const loc = locate(sy);
+      const stA = stops[loc.a];
+      const stB = stops[loc.b];
+      const e = smooth(loc.u);
+      const arc = (loc.a === loc.b) ? 0 : Math.sin(Math.PI * loc.u);
+
+      x = stA.docX + (stB.docX - stA.docX) * e;
+      const interpDocY = stA.docY + (stB.docY - stA.docY) * e;
+      viewY = interpDocY - sy;
+      size = (stA.size + (stB.size - stA.size) * e) * (1 + 0.06 * arc);
+      if (loc.a !== loc.b) {
+        const dirSign = stB.docX >= stA.docX ? 1 : -1;
+        tilt = dirSign * 3.2 * arc;
+      }
+      syncNav((loc.u > 0.5 ? stB : stA).def.key);
+    }
+
+    rig.style.width = size.toFixed(1) + 'px';
+    rig.style.height = size.toFixed(1) + 'px';
+    rig.style.transform =
+      'translate3d(' +
+      (x - size * 0.5).toFixed(1) + 'px, ' +
+      (viewY - size * 0.5).toFixed(1) + 'px, 0) rotate(' +
+      tilt.toFixed(2) + 'deg)';
+  }
+
+  // 5. GSAP Hero Entrance + Continuous Micro-Animations + Lower Section Scroll Reveals
+  function initAnimations() {
+    if (typeof window.gsap === 'undefined') return;
+    const gsap = window.gsap;
+
+    const tl = gsap.timeline({
+      defaults: { ease: 'power3.out' },
+      onComplete: function () {
+        measureStops();
+        updateRig();
+      }
+    });
+
+    tl.from('.hero-topbar', { y: -20, opacity: 0, duration: 0.6 })
+      .from('.anim-left', { y: 24, opacity: 0, duration: 0.68, stagger: 0.09 }, '-=0.35');
+    if (document.querySelector('.anim-card')) {
+      tl.from('.anim-card', { y: 26, opacity: 0, duration: 0.65, stagger: 0.11 }, '-=0.45');
+    }
+  }
+
+  // 6. Sticky Mobile Buy Now Bar (appears smoothly once user scrolls past Hero on mobile)
+  const mobileStickyCta = document.getElementById('mobileStickyCta');
+  function updateStickyCta() {
+    if (!mobileStickyCta) return;
+    const show = window.innerWidth <= 768 && (window.scrollY || 0) > 420;
+    mobileStickyCta.classList.toggle('is-visible', show);
+    mobileStickyCta.setAttribute('aria-hidden', show ? 'false' : 'true');
+  }
+
+  window.addEventListener('scroll', function () {
+    updateRig();
+    updateStickyCta();
+  }, { passive: true });
+  window.addEventListener('resize', function () {
+    measureStops();
+    updateRig();
+    updateStickyCta();
+  });
+  window.addEventListener('load', function () {
+    measureStops();
+    updateRig();
+    updateStickyCta();
+    initAnimations();
+  });
+
+  measureStops();
+  updateRig();
+  updateStickyCta();
+})();

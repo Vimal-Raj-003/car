@@ -1,0 +1,17 @@
+# Ignore everything not used in production build
+backup-midnight-scroll/
+.git/
+node_modules/
+*.log
+
+# Ignore unused draft assets; whitelist active production assets only
+assets/*
+!assets/hero-product-intro.mp4
+!assets/family-trip-bg.mp4
+!assets/business-work-bg.mp4
+!assets/elders-comfort-bg.mp4
+!assets/scene-elders-black.jpg
+!assets/p1-bare-black-cutout.png
+!assets/p1-sharp-3d-cutout.png
+!assets/p2-leather-beige-cutout.png
+!assets/p2-leather-black-cutout.png
