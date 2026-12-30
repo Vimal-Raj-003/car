@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=94" />
+  <link rel="stylesheet" href="styles.css?v=95" />
 </head>
 <body class="has-sticky-promo">
 
@@ -806,32 +806,47 @@
     </footer>
   </main>
 
-  <!-- UPDATE 02: Persistent Sticky Bottom Purchase Bar (Desktop & Mobile) -->
+  <!-- UPDATE 02: Flagship Full-Width Docked Sticky Bottom Purchase Bar -->
   <div class="sticky-purchase-bar" id="stickyPurchaseBar" role="region" aria-label="Quick Purchase Bar">
-    <div class="sticky-purchase-card">
-      <button type="button" class="sticky-variant-box" id="stickyVariantCycleBtn" title="Click to switch product variant">
-        <span class="sticky-variant-name" id="stickyVariantName">Seat Tray &middot; Black</span>
-        <strong class="sticky-variant-price" id="stickyVariantPrice">&#8377;2,849</strong>
-      </button>
-
-      <div class="sticky-qty-stepper" role="group" aria-label="Quantity selector">
-        <button type="button" class="sticky-qty-btn" id="stickyQtyDec" aria-label="Decrease quantity">&minus;</button>
-        <span class="sticky-qty-val" id="stickyQtyVal">1</span>
-        <button type="button" class="sticky-qty-btn" id="stickyQtyInc" aria-label="Increase quantity">+</button>
+    <div class="sticky-purchase-inner">
+      <div class="sticky-prod-left">
+        <div class="sticky-prod-thumb">
+          <img src="assets/p1-bare-black-cutout.png?v=69" alt="SMILEDRIVE Car Tray" id="stickyProdImg" />
+        </div>
+        <div class="sticky-prod-meta">
+          <strong class="sticky-prod-title" id="stickyProdTitle">SMILEDRIVE<sup>&reg;</sup> Foldable Backseat Tray</strong>
+          <button type="button" class="sticky-variant-pill" id="stickyVariantCycleBtn" title="Switch product variant">
+            <span id="stickyVariantName">Seat Tray &middot; Matte Black</span>
+            <span class="sticky-variant-caret" aria-hidden="true">&#9662;</span>
+          </button>
+        </div>
       </div>
 
-      <button type="button" class="sticky-add-cart-cta" id="stickyAddCartBtn">
-        Add to Cart
-      </button>
+      <div class="sticky-prod-right">
+        <div class="sticky-price-block">
+          <strong class="sticky-variant-price" id="stickyVariantPrice">&#8377;2,849</strong>
+          <span class="sticky-direct-tag">Extra 10% Off Direct</span>
+        </div>
 
-      <button
-        type="button"
-        class="sticky-buy-now-cta"
-        id="stickyBuyNowBtn"
-        data-open-buy-modal="sticky"
-      >
-        Buy Now
-      </button>
+        <div class="sticky-qty-stepper" role="group" aria-label="Quantity selector">
+          <button type="button" class="sticky-qty-btn" id="stickyQtyDec" aria-label="Decrease quantity">&minus;</button>
+          <span class="sticky-qty-val" id="stickyQtyVal">1</span>
+          <button type="button" class="sticky-qty-btn" id="stickyQtyInc" aria-label="Increase quantity">+</button>
+        </div>
+
+        <button type="button" class="sticky-add-cart-cta" id="stickyAddCartBtn">
+          Add to Cart
+        </button>
+
+        <button
+          type="button"
+          class="sticky-buy-now-cta"
+          id="stickyBuyNowBtn"
+          data-open-buy-modal="sticky"
+        >
+          Buy Now
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1083,6 +1098,6 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=94"></script>
+  <script src="cinema.js?v=95"></script>
 </body>
 </html>

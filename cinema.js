@@ -967,13 +967,15 @@
   });
 
   const STICKY_VARIANTS = [
-    { productId: 'seat-tray', label: 'Seat Tray · Black', color: 'Matte Black', price: 2849, url: 'https://www.amazon.in/dp/B0CRPJM4RG' },
-    { productId: 'pu-organizer', label: 'PU Organizer · Beige', color: 'Luxury Beige', price: 1999, url: 'https://www.amazon.in/dp/B0HRFJF633' },
-    { productId: 'pu-organizer', label: 'PU Organizer · Black', color: 'Classic Black', price: 1999, url: 'https://www.amazon.in/dp/B0HRFVZ9C8' }
+    { productId: 'seat-tray', title: 'SMILEDRIVE® Foldable Backseat Tray', label: 'Seat Tray · Matte Black', color: 'Matte Black', price: 2849, img: 'assets/p1-bare-black-cutout.png?v=69', url: 'https://www.amazon.in/dp/B0CRPJM4RG' },
+    { productId: 'pu-organizer', title: 'SMILEDRIVE® PU Leather Organizer', label: 'PU Organizer · Luxury Beige', color: 'Luxury Beige', price: 1999, img: 'assets/p2-leather-beige-cutout.png?v=13', url: 'https://www.amazon.in/dp/B0HRFJF633' },
+    { productId: 'pu-organizer', title: 'SMILEDRIVE® PU Leather Organizer', label: 'PU Organizer · Classic Black', color: 'Classic Black', price: 1999, img: 'assets/p2-leather-black-cutout.png?v=13', url: 'https://www.amazon.in/dp/B0HRFVZ9C8' }
   ];
   let stickyVariantIdx = 0;
   let stickyQty = 1;
 
+  const stickyProdImg = document.getElementById('stickyProdImg');
+  const stickyProdTitle = document.getElementById('stickyProdTitle');
   const stickyVariantCycleBtn = document.getElementById('stickyVariantCycleBtn');
   const stickyVariantName = document.getElementById('stickyVariantName');
   const stickyVariantPrice = document.getElementById('stickyVariantPrice');
@@ -981,14 +983,14 @@
   const stickyQtyInc = document.getElementById('stickyQtyInc');
   const stickyQtyVal = document.getElementById('stickyQtyVal');
   const stickyAddCartBtn = document.getElementById('stickyAddCartBtn');
-  const stickyBuyNowBtn = document.getElementById('stickyBuyNowBtn');
 
   function renderStickyBar() {
     const v = STICKY_VARIANTS[stickyVariantIdx];
+    if (stickyProdImg) stickyProdImg.setAttribute('src', v.img);
+    if (stickyProdTitle) stickyProdTitle.textContent = v.title;
     if (stickyVariantName) stickyVariantName.textContent = v.label;
     if (stickyVariantPrice) stickyVariantPrice.textContent = formatINR(v.price * stickyQty);
     if (stickyQtyVal) stickyQtyVal.textContent = String(stickyQty);
-    if (stickyBuyNowBtn) stickyBuyNowBtn.setAttribute('href', v.url);
   }
 
   if (stickyVariantCycleBtn) {

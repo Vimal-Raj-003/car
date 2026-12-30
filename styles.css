@@ -3687,105 +3687,174 @@ body.has-sticky-promo .hero-white-frame {
   color: #FFFFFF;
 }
 
-/* Persistent Floating Sticky Bottom Purchase Bar (Matches Ref Image 2) */
+/* Flagship Full-Width Docked Sticky Bottom Purchase Bar (Frido / boAt / Apple D2C Style) */
 .sticky-purchase-bar {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 14px;
+  bottom: 0;
   z-index: 175;
-  padding: 0 14px;
-  pointer-events: none;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 -10px 32px rgba(15, 23, 42, 0.12);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.28s ease, transform 0.28s ease;
+  transform: translateY(100%);
+  pointer-events: none;
+  transition: opacity 0.26s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sticky-purchase-bar.is-visible {
   opacity: 1;
   transform: translateY(0);
+  pointer-events: auto;
 }
 
-.sticky-purchase-card {
-  pointer-events: auto;
-  max-width: 680px;
+body[data-theme="dark"] .sticky-purchase-bar {
+  background: rgba(18, 20, 26, 0.96);
+  border-top-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.52);
+}
+
+.sticky-purchase-inner {
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 9px 11px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(15, 23, 42, 0.12);
-  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.22);
-  backdrop-filter: blur(12px);
+  padding: 10px clamp(14px, 3vw, 36px);
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 16px;
 }
 
-body[data-theme="dark"] .sticky-purchase-card {
-  background: rgba(23, 26, 33, 0.96);
-  border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+.sticky-prod-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
 }
 
-.sticky-variant-box {
-  min-width: 144px;
-  padding: 7px 13px;
-  border-radius: 13px;
-  border: 1.4px solid rgba(15, 23, 42, 0.14);
-  background: #FFFFFF;
-  color: #111317;
-  text-align: left;
-  cursor: pointer;
+.sticky-prod-thumb {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: #F4F5F7;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+body[data-theme="dark"] .sticky-prod-thumb {
+  background: #1B1F28;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.sticky-prod-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.sticky-prod-meta {
   display: flex;
   flex-direction: column;
-  line-height: 1.2;
-  transition: border-color 0.2s ease;
+  gap: 3px;
+  min-width: 0;
 }
 
-.sticky-variant-box:hover {
-  border-color: var(--orange-core);
-}
-
-body[data-theme="dark"] .sticky-variant-box {
-  background: #111318;
-  border-color: rgba(255, 255, 255, 0.16);
-  color: #F8FAFC;
-}
-
-.sticky-variant-name {
-  font-size: 0.75rem;
+.sticky-prod-title {
+  font-size: 0.88rem;
   font-weight: 800;
+  color: #111317;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
+body[data-theme="dark"] .sticky-prod-title {
+  color: #F8FAFC;
+}
+
+.sticky-variant-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  background: #F8F9FB;
+  color: #475569;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.sticky-variant-pill:hover {
+  border-color: var(--orange-core);
+  color: var(--orange-core);
+}
+
+body[data-theme="dark"] .sticky-variant-pill {
+  background: #171B24;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(248, 250, 252, 0.78);
+}
+
+.sticky-prod-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.sticky-price-block {
+  text-align: right;
+  line-height: 1.15;
+  margin-right: 4px;
+}
+
 .sticky-variant-price {
-  font-size: 0.86rem;
+  display: block;
+  font-size: 1.08rem;
   font-weight: 800;
-  color: var(--orange-deep);
-  margin-top: 2px;
+  color: #111317;
 }
 
 body[data-theme="dark"] .sticky-variant-price {
-  color: #FB8A3C;
+  color: #FFFFFF;
+}
+
+.sticky-direct-tag {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #059669;
+}
+
+body[data-theme="dark"] .sticky-direct-tag {
+  color: #34D399;
 }
 
 .sticky-qty-stepper {
-  height: 46px;
-  padding: 0 8px;
-  border-radius: 13px;
-  border: 1.4px solid rgba(15, 23, 42, 0.14);
+  height: 42px;
+  padding: 0 6px;
+  border-radius: 11px;
+  border: 1.4px solid rgba(15, 23, 42, 0.16);
   background: #FFFFFF;
   color: #111317;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 body[data-theme="dark"] .sticky-qty-stepper {
-  background: #111318;
+  background: #14171F;
   border-color: rgba(255, 255, 255, 0.16);
   color: #F8FAFC;
 }
@@ -3797,13 +3866,13 @@ body[data-theme="dark"] .sticky-qty-stepper {
   border: none;
   background: transparent;
   color: inherit;
-  font-size: 1.15rem;
+  font-size: 1.12rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.18s ease;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 .sticky-qty-btn:hover {
@@ -3814,49 +3883,55 @@ body[data-theme="dark"] .sticky-qty-stepper {
 .sticky-qty-val {
   min-width: 18px;
   text-align: center;
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 
 .sticky-add-cart-cta {
-  flex: 1;
-  height: 46px;
-  padding: 0 18px;
-  border-radius: 13px;
-  border: none;
-  background: #121418;
-  color: #FFFFFF;
-  font-size: 0.9rem;
+  height: 42px;
+  padding: 0 20px;
+  border-radius: 11px;
+  border: 1.6px solid #121418;
+  background: transparent;
+  color: #121418;
+  font-size: 0.86rem;
   font-weight: 800;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .sticky-add-cart-cta:hover {
-  background: #272B34;
+  background: #121418;
+  color: #FFFFFF;
   transform: translateY(-1px);
 }
 
 body[data-theme="dark"] .sticky-add-cart-cta {
+  border-color: rgba(255, 255, 255, 0.65);
+  color: #FFFFFF;
+}
+
+body[data-theme="dark"] .sticky-add-cart-cta:hover {
   background: #FFFFFF;
   color: #111317;
 }
 
 .sticky-buy-now-cta {
-  height: 46px;
-  padding: 0 18px;
-  border-radius: 13px;
+  height: 42px;
+  padding: 0 24px;
+  border-radius: 11px;
+  border: none;
   background: var(--orange-core);
   color: #FFFFFF;
-  text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   font-weight: 800;
+  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  box-shadow: 0 8px 18px rgba(249, 118, 31, 0.3);
+  box-shadow: 0 6px 18px rgba(249, 118, 31, 0.32);
   transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
@@ -3960,35 +4035,33 @@ body[data-theme="dark"] .offer-copy-btn {
   padding-bottom: 96px;
 }
 
-@media (max-width: 640px) {
-  .sticky-purchase-bar {
-    bottom: 8px;
-    padding: 0 8px;
+@media (max-width: 820px) {
+  .sticky-prod-thumb,
+  .sticky-prod-title,
+  .sticky-direct-tag {
+    display: none;
   }
-  .sticky-purchase-card {
-    padding: 7px 8px;
-    gap: 6px;
-    border-radius: 16px;
+  .sticky-purchase-inner {
+    padding: 8px 12px;
+    gap: 8px;
   }
-  .sticky-variant-box {
-    min-width: 106px;
-    padding: 6px 8px;
-  }
-  .sticky-variant-name {
-    font-size: 0.68rem;
+  .sticky-prod-right {
+    gap: 8px;
+    flex: 1;
+    justify-content: flex-end;
   }
   .sticky-variant-price {
-    font-size: 0.78rem;
+    font-size: 0.94rem;
   }
   .sticky-qty-stepper {
-    height: 40px;
+    height: 38px;
     padding: 0 4px;
     gap: 4px;
   }
   .sticky-add-cart-cta,
   .sticky-buy-now-cta {
-    height: 40px;
-    padding: 0 11px;
+    height: 38px;
+    padding: 0 12px;
     font-size: 0.78rem;
   }
 }
