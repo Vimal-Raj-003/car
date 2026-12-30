@@ -562,4 +562,383 @@
   measureStops();
   updateRig();
   updateStickyCta();
+
+  // =========================================================================
+  // 7. UPDATE 01: HEADER UTILITY ICONS (SEARCH, WISHLIST, CART) +
+  //               CASCADING VEHICLE COMPATIBILITY SELECTOR
+  // =========================================================================
+  const PRODUCTS_CATALOG = {
+    'seat-tray': {
+      id: 'seat-tray',
+      name: 'SMILEDRIVE® Seat Tray (Foldable Backseat Table)',
+      price: 2849,
+      colors: ['Matte Black', 'Carbon Grey'],
+      url: 'https://www.amazon.in/dp/B0CRPJM4RG'
+    },
+    'pu-organizer': {
+      id: 'pu-organizer',
+      name: 'SMILEDRIVE® PU Leather Backseat Organizer + Tray',
+      price: 1999,
+      colors: ['Classic Black', 'Luxury Beige'],
+      url: 'https://www.amazon.in/dp/B0HRFJF633'
+    }
+  };
+
+  const VEHICLE_MATRIX = {
+    'Hatchback': {
+      'Maruti Suzuki': ['Swift', 'Baleno', 'WagonR', 'Alto K10', 'Ignis'],
+      'Hyundai': ['i20', 'Grand i10 Nios'],
+      'Tata': ['Altroz', 'Tiago'],
+      'Toyota': ['Glanza']
+    },
+    'Sedan': {
+      'Maruti Suzuki': ['Dzire', 'Ciaz'],
+      'Honda': ['City', 'Amaze'],
+      'Hyundai': ['Verna', 'Aura'],
+      'Volkswagen / Skoda': ['Virtus', 'Slavia']
+    },
+    'Compact SUV': {
+      'Hyundai': ['Creta', 'Venue', 'Exter'],
+      'Tata': ['Nexon', 'Punch', 'Curvv'],
+      'Maruti Suzuki': ['Brezza', 'Fronx', 'Grand Vitara'],
+      'Kia': ['Seltos', 'Sonet'],
+      'Mahindra': ['XUV 3XO']
+    },
+    'SUV / MUV': {
+      'Mahindra': ['XUV700', 'Scorpio-N', 'Thar Roxx', 'Bolero Neo'],
+      'Tata': ['Harrier', 'Safari'],
+      'Toyota': ['Innova Hycross', 'Innova Crysta', 'Fortuner'],
+      'Maruti Suzuki': ['Ertiga', 'XL6'],
+      'Kia': ['Carens'],
+      'MG': ['Hector', 'Astor']
+    }
+  };
+
+  const MFG_YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019 & Earlier'];
+
+  // State for Cart & Wishlist
+  let cartItems = [
+    {
+      key: 'seat-tray|Matte Black',
+      name: 'SMILEDRIVE® Seat Tray (Foldable Backseat Table)',
+      variant: 'Matte Black',
+      price: 2849,
+      qty: 1
+    }
+  ];
+  let wishlistItems = [];
+
+  const cartCountBadge = document.getElementById('cartCountBadge');
+  const wishlistCountBadge = document.getElementById('wishlistCountBadge');
+  const cartItemsBody = document.getElementById('cartItemsBody');
+  const cartSubtotalAmount = document.getElementById('cartSubtotalAmount');
+  const wishlistItemsBody = document.getElementById('wishlistItemsBody');
+
+  function formatINR(num) {
+    return '₹' + Number(num || 0).toLocaleString('en-IN');
+  }
+
+  function renderCart() {
+    const totalQty = cartItems.reduce(function (sum, item) { return sum + item.qty; }, 0);
+    const subtotal = cartItems.reduce(function (sum, item) { return sum + item.price * item.qty; }, 0);
+    if (cartCountBadge) {
+      cartCountBadge.textContent = String(totalQty);
+      cartCountBadge.classList.toggle('is-empty', totalQty === 0);
+    }
+    if (cartSubtotalAmount) {
+      cartSubtotalAmount.textContent = formatINR(subtotal);
+    }
+    if (!cartItemsBody) return;
+    if (cartItems.length === 0) {
+      cartItemsBody.innerHTML = '<p class="drawer-item-meta">Your cart is empty. Select a product from the Vehicle Compatibility Selector or Products section.</p>';
+      return;
+    }
+    cartItemsBody.innerHTML = cartItems.map(function (item, idx) {
+      return (
+        '<div class="drawer-item-row">' +
+          '<div>' +
+            '<div class="drawer-item-title">' + item.name + '</div>' +
+            '<div class="drawer-item-meta">' + item.variant + ' &bull; ' + formatINR(item.price) + '</div>' +
+          '</div>' +
+          '<div class="drawer-qty-controls">' +
+            '<button type="button" class="drawer-qty-btn" data-cart-dec="' + idx + '">-</button>' +
+            '<span>' + item.qty + '</span>' +
+            '<button type="button" class="drawer-qty-btn" data-cart-inc="' + idx + '">+</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function renderWishlist() {
+    if (wishlistCountBadge) {
+      wishlistCountBadge.textContent = String(wishlistItems.length);
+      wishlistCountBadge.classList.toggle('is-empty', wishlistItems.length === 0);
+    }
+    if (!wishlistItemsBody) return;
+    if (wishlistItems.length === 0) {
+      wishlistItemsBody.innerHTML = '<p class="drawer-item-meta">No saved items yet. Click the heart icon on any compatible product to save it here.</p>';
+      return;
+    }
+    wishlistItemsBody.innerHTML = wishlistItems.map(function (item, idx) {
+      return (
+        '<div class="drawer-item-row">' +
+          '<div>' +
+            '<div class="drawer-item-title">' + item.name + '</div>' +
+            '<div class="drawer-item-meta">' + item.variant + ' &bull; ' + formatINR(item.price) + '</div>' +
+          '</div>' +
+          '<button type="button" class="drawer-qty-btn" data-wish-add="' + idx + '" title="Move to Cart">+</button>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
+  function addToCart(productId, color, vehicleLabel) {
+    const prod = PRODUCTS_CATALOG[productId] || PRODUCTS_CATALOG['seat-tray'];
+    const variantText = vehicleLabel ? (color + ' • ' + vehicleLabel) : color;
+    const key = productId + '|' + variantText;
+    const existing = cartItems.find(function (i) { return i.key === key; });
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cartItems.push({ key: key, name: prod.name, variant: variantText, price: prod.price, qty: 1 });
+    }
+    renderCart();
+  }
+
+  if (cartItemsBody) {
+    cartItemsBody.addEventListener('click', function (e) {
+      const dec = e.target.getAttribute('data-cart-dec');
+      const inc = e.target.getAttribute('data-cart-inc');
+      if (dec !== null) {
+        const i = Number(dec);
+        if (cartItems[i].qty > 1) cartItems[i].qty -= 1;
+        else cartItems.splice(i, 1);
+        renderCart();
+      } else if (inc !== null) {
+        cartItems[Number(inc)].qty += 1;
+        renderCart();
+      }
+    });
+  }
+
+  if (wishlistItemsBody) {
+    wishlistItemsBody.addEventListener('click', function (e) {
+      const addIdx = e.target.getAttribute('data-wish-add');
+      if (addIdx !== null) {
+        const item = wishlistItems[Number(addIdx)];
+        if (item) {
+          addToCart(item.productId, item.variant, '');
+          openUtility('cartDrawer');
+        }
+      }
+    });
+  }
+
+  function openUtility(id) {
+    ['searchModal', 'wishlistDrawer', 'cartDrawer'].forEach(function (other) {
+      const el = document.getElementById(other);
+      if (el) {
+        const active = other === id;
+        el.classList.toggle('is-open', active);
+        el.setAttribute('aria-hidden', active ? 'false' : 'true');
+      }
+    });
+  }
+
+  function closeAllUtilities() {
+    openUtility('');
+  }
+
+  const openSearchBtn = document.getElementById('openSearchBtn');
+  const openWishlistBtn = document.getElementById('openWishlistBtn');
+  const openCartBtn = document.getElementById('openCartBtn');
+  const siteSearchInput = document.getElementById('siteSearchInput');
+  const siteSearchResults = document.getElementById('siteSearchResults');
+
+  if (openSearchBtn) {
+    openSearchBtn.addEventListener('click', function () {
+      openUtility('searchModal');
+      renderSearch('');
+      if (siteSearchInput) setTimeout(function () { siteSearchInput.focus(); }, 60);
+    });
+  }
+  if (openWishlistBtn) openWishlistBtn.addEventListener('click', function () { openUtility('wishlistDrawer'); });
+  if (openCartBtn) openCartBtn.addEventListener('click', function () { openUtility('cartDrawer'); });
+
+  document.querySelectorAll('[data-close-utility]').forEach(function (btn) {
+    btn.addEventListener('click', closeAllUtilities);
+  });
+  ['searchModal', 'wishlistDrawer', 'cartDrawer'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('click', function (e) {
+        if (e.target === el) closeAllUtilities();
+      });
+    }
+  });
+
+  const SEARCH_INDEX = [
+    { title: 'SMILEDRIVE® Seat Tray (Foldable Backseat Table)', meta: '20 KG Load • Matte Black • ₹2,849', href: '#models' },
+    { title: 'SMILEDRIVE® PU Leather Backseat Organizer + Tray', meta: '9 Pockets • Beige & Black • ₹1,999', href: '#models' },
+    { title: 'Vehicle Compatibility Selector', meta: 'Check fitment by Car Make, Model & Year', href: '#compatibility' },
+    { title: 'About SMILEDRIVE®', meta: 'Indian Road Trip Engineering & 20 KG Testing', href: '#about' },
+    { title: 'Frequently Asked Questions', meta: 'Headrest rods, weight limit & flat fold', href: '#faq' }
+  ];
+
+  function renderSearch(query) {
+    if (!siteSearchResults) return;
+    const q = (query || '').trim().toLowerCase();
+    const matches = SEARCH_INDEX.filter(function (item) {
+      return !q || item.title.toLowerCase().includes(q) || item.meta.toLowerCase().includes(q);
+    });
+    if (matches.length === 0) {
+      siteSearchResults.innerHTML = '<p class="drawer-item-meta">No matching products or sections found.</p>';
+      return;
+    }
+    siteSearchResults.innerHTML = matches.map(function (item) {
+      return (
+        '<a href="' + item.href + '" class="search-result-item" data-search-jump>' +
+          '<div>' +
+            '<div class="drawer-item-title">' + item.title + '</div>' +
+            '<div class="drawer-item-meta">' + item.meta + '</div>' +
+          '</div>' +
+          '<span>&rarr;</span>' +
+        '</a>'
+      );
+    }).join('');
+    siteSearchResults.querySelectorAll('[data-search-jump]').forEach(function (a) {
+      a.addEventListener('click', closeAllUtilities);
+    });
+  }
+
+  if (siteSearchInput) {
+    siteSearchInput.addEventListener('input', function () { renderSearch(siteSearchInput.value); });
+  }
+
+  // Cascading Vehicle Compatibility Selector Logic
+  const compatProduct = document.getElementById('compatProduct');
+  const compatColor = document.getElementById('compatColor');
+  const compatVehicleType = document.getElementById('compatVehicleType');
+  const compatOem = document.getElementById('compatOem');
+  const compatModel = document.getElementById('compatModel');
+  const compatYear = document.getElementById('compatYear');
+  const vehicleCompatForm = document.getElementById('vehicleCompatForm');
+  const compatResultCard = document.getElementById('compatResultCard');
+  const compatResultHeadline = document.getElementById('compatResultHeadline');
+  const compatResultMeta = document.getElementById('compatResultMeta');
+  const compatResultPrice = document.getElementById('compatResultPrice');
+  const compatAddCartBtn = document.getElementById('compatAddCartBtn');
+  const compatWishlistBtn = document.getElementById('compatWishlistBtn');
+
+  function populateSelect(el, items, placeholder) {
+    if (!el) return;
+    el.innerHTML = (placeholder ? '<option value="">' + placeholder + '</option>' : '') +
+      items.map(function (v) { return '<option value="' + v + '">' + v + '</option>'; }).join('');
+    el.disabled = items.length === 0;
+  }
+
+  function syncColors() {
+    if (!compatProduct || !compatColor) return;
+    const prod = PRODUCTS_CATALOG[compatProduct.value] || PRODUCTS_CATALOG['seat-tray'];
+    populateSelect(compatColor, prod.colors, '');
+  }
+
+  if (compatProduct) {
+    syncColors();
+    compatProduct.addEventListener('change', syncColors);
+  }
+
+  if (compatVehicleType) {
+    compatVehicleType.addEventListener('change', function () {
+      const vType = compatVehicleType.value;
+      const oems = vType && VEHICLE_MATRIX[vType] ? Object.keys(VEHICLE_MATRIX[vType]) : [];
+      populateSelect(compatOem, oems, 'Select Make');
+      populateSelect(compatModel, [], 'Select Model');
+      populateSelect(compatYear, [], 'Select Year');
+      if (compatResultCard) compatResultCard.hidden = true;
+    });
+  }
+
+  if (compatOem) {
+    compatOem.addEventListener('change', function () {
+      const vType = compatVehicleType ? compatVehicleType.value : '';
+      const oem = compatOem.value;
+      const models = (vType && oem && VEHICLE_MATRIX[vType] && VEHICLE_MATRIX[vType][oem]) ? VEHICLE_MATRIX[vType][oem] : [];
+      populateSelect(compatModel, models, 'Select Model');
+      populateSelect(compatYear, [], 'Select Year');
+      if (compatResultCard) compatResultCard.hidden = true;
+    });
+  }
+
+  if (compatModel) {
+    compatModel.addEventListener('change', function () {
+      const years = compatModel.value ? MFG_YEARS : [];
+      populateSelect(compatYear, years, 'Select Year');
+      if (compatResultCard) compatResultCard.hidden = true;
+    });
+  }
+
+  function showFitmentResult() {
+    if (!compatResultCard || !compatProduct || !compatColor) return;
+    const prod = PRODUCTS_CATALOG[compatProduct.value] || PRODUCTS_CATALOG['seat-tray'];
+    const color = compatColor.value || prod.colors[0];
+    const vType = compatVehicleType ? compatVehicleType.value : '';
+    const oem = compatOem ? compatOem.value : '';
+    const model = compatModel ? compatModel.value : '';
+    const year = compatYear ? compatYear.value : '';
+
+    const vehicleText = [year, oem, model].filter(Boolean).join(' ') || 'Your Car';
+    if (compatResultHeadline) {
+      compatResultHeadline.textContent = prod.name + ' (' + color + ') fits ' + vehicleText + (vType ? ' (' + vType + ')' : '');
+    }
+    if (compatResultMeta) {
+      compatResultMeta.textContent = 'Verified universal 2-rod metal headrest lock • 30-second tool-free fit • Up to 20 KG capacity.';
+    }
+    if (compatResultPrice) {
+      compatResultPrice.textContent = formatINR(prod.price);
+    }
+    compatResultCard.hidden = false;
+  }
+
+  if (compatYear) {
+    compatYear.addEventListener('change', function () {
+      if (compatYear.value) showFitmentResult();
+    });
+  }
+
+  if (vehicleCompatForm) {
+    vehicleCompatForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      showFitmentResult();
+    });
+  }
+
+  if (compatAddCartBtn) {
+    compatAddCartBtn.addEventListener('click', function () {
+      const prodId = compatProduct ? compatProduct.value : 'seat-tray';
+      const color = compatColor ? compatColor.value : 'Matte Black';
+      const label = [compatYear && compatYear.value, compatOem && compatOem.value, compatModel && compatModel.value].filter(Boolean).join(' ');
+      addToCart(prodId, color, label);
+      openUtility('cartDrawer');
+    });
+  }
+
+  if (compatWishlistBtn) {
+    compatWishlistBtn.addEventListener('click', function () {
+      const prodId = compatProduct ? compatProduct.value : 'seat-tray';
+      const prod = PRODUCTS_CATALOG[prodId] || PRODUCTS_CATALOG['seat-tray'];
+      const color = compatColor ? compatColor.value : prod.colors[0];
+      const exists = wishlistItems.some(function (w) { return w.productId === prodId && w.variant === color; });
+      if (!exists) {
+        wishlistItems.push({ productId: prodId, name: prod.name, variant: color, price: prod.price });
+        compatWishlistBtn.classList.add('is-saved');
+      }
+      renderWishlist();
+      openUtility('wishlistDrawer');
+    });
+  }
+
+  renderCart();
+  renderWishlist();
 })();

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=91" />
+  <link rel="stylesheet" href="styles.css?v=92" />
 </head>
 <body>
 
@@ -39,13 +39,78 @@
         <div class="hero-ambient-glow" aria-hidden="true"></div>
         <div class="hero-grid-pattern" aria-hidden="true"></div>
 
-        <!-- 1. TOP NAVIGATION BAR (BRAND • HOME + NAV • LOG IN / SIGN UP) -->
+        <!-- 1. TOP NAVIGATION BAR (BRAND • NAV TABS + ABOUT US • E-COMMERCE UTILITY ICONS) -->
         <header class="hero-topbar" id="siteHeader">
           <a href="#overview" class="brand-lockup" aria-label="SMILEDRIVE Home">
             <span class="brand-text">SMILEDRIVE<sup>&reg;</sup></span>
           </a>
 
+          <nav class="top-nav-links" aria-label="Primary Navigation">
+            <a href="#overview" class="nav-link is-active">Home</a>
+            <a href="#compatibility" class="nav-link">Fitment Check</a>
+            <a href="#models" class="nav-link">Products</a>
+            <a href="#about" class="nav-link">About Us</a>
+            <a href="#faq" class="nav-link">FAQ</a>
+          </nav>
+
           <div class="top-auth-actions">
+            <!-- Standard E-Commerce Utility Icons: Search, Profile, Wishlist, Cart -->
+            <div class="header-utility-icons" role="group" aria-label="Store Utility Actions">
+              <button
+                type="button"
+                class="utility-icon-btn"
+                id="openSearchBtn"
+                aria-label="Search products"
+                title="Search"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.9" />
+                  <path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="utility-icon-btn"
+                data-open-auth="login"
+                aria-label="User Profile or Login"
+                title="Profile / Login"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="8" r="3.8" stroke="currentColor" stroke-width="1.9" />
+                  <path d="M4.8 20c.8-3.8 3.6-5.8 7.2-5.8s6.4 2 7.2 5.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="utility-icon-btn"
+                id="openWishlistBtn"
+                aria-label="Wishlist"
+                title="Wishlist"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 20.2s-7.4-4.7-9.1-9.1C1.8 8.2 3.6 5 6.8 5c1.9 0 3.4 1 5.2 2.9C13.8 6 15.3 5 17.2 5c3.2 0 5 3.2 3.9 6.1-1.7 4.4-9.1 9.1-9.1 9.1Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+                </svg>
+                <span class="utility-badge is-empty" id="wishlistCountBadge" aria-live="polite">0</span>
+              </button>
+
+              <button
+                type="button"
+                class="utility-icon-btn"
+                id="openCartBtn"
+                aria-label="Shopping Cart"
+                title="Shopping Cart"
+              >
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M3 4.5h2.2l2.1 10.2a1.4 1.4 0 0 0 1.4 1.1h8.8a1.4 1.4 0 0 0 1.4-1.1L20.5 8H6.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="9.6" cy="19.6" r="1.4" fill="currentColor" />
+                  <circle cx="17.2" cy="19.6" r="1.4" fill="currentColor" />
+                </svg>
+                <span class="utility-badge" id="cartCountBadge" aria-live="polite">1</span>
+              </button>
+            </div>
+
             <button
               type="button"
               class="theme-toggle-btn"
@@ -74,14 +139,36 @@
                 />
               </svg>
             </button>
+
             <a
               href="https://www.amazon.in/dp/B0CRPJM4RG"
               target="_blank"
               rel="noopener noreferrer"
               class="signup-pill-btn"
             >Buy Now</a>
+
+            <button
+              type="button"
+              class="mobile-burger-btn"
+              id="mobileMenuBtn"
+              aria-label="Open navigation menu"
+              aria-expanded="false"
+            >
+              <span></span>
+              <span></span>
+              <span></span>
+            </button>
           </div>
         </header>
+
+        <!-- Mobile Slide Navigation Drawer -->
+        <nav class="mobile-menu-panel" id="mobileMenuPanel" aria-hidden="true" aria-label="Mobile Navigation">
+          <a href="#overview" class="m-link">Home</a>
+          <a href="#compatibility" class="m-link">Vehicle Fitment Check</a>
+          <a href="#models" class="m-link">Products</a>
+          <a href="#about" class="m-link">About Us</a>
+          <a href="#faq" class="m-link">FAQ</a>
+        </nav>
 
         <!-- 2. MAIN HERO STAGE -->
         <div class="hero-stage-grid">
@@ -180,6 +267,91 @@
         </div>
       </section>
     </div>
+
+    <!-- ===================================================================
+         SECTION 01B — INTERACTIVE VEHICLE COMPATIBILITY SELECTOR (CASCADING)
+         Product (Seat Tray) -> Color -> Vehicle Type -> OEM -> Model -> Year
+         =================================================================== -->
+    <section class="vehicle-compat-section" id="compatibility" aria-label="Vehicle Compatibility Selector">
+      <div class="compat-container">
+        <div class="compat-header-row">
+          <div>
+            <span class="compat-kicker">VEHICLE FITMENT CONFIGURATOR</span>
+            <h2 class="compat-title">Check Compatibility for Your Car</h2>
+          </div>
+          <p class="compat-sub">Select your product &amp; vehicle details step-by-step to verify instant 30-second headrest fitment.</p>
+        </div>
+
+        <form class="compat-filter-bar" id="vehicleCompatForm" novalidate>
+          <label class="compat-field">
+            <span>1. Product</span>
+            <select id="compatProduct">
+              <option value="seat-tray" selected>Seat Tray (Foldable Table)</option>
+              <option value="pu-organizer">PU Leather Organizer + Tray</option>
+            </select>
+          </label>
+
+          <label class="compat-field">
+            <span>2. Color</span>
+            <select id="compatColor"></select>
+          </label>
+
+          <label class="compat-field">
+            <span>3. Vehicle Type</span>
+            <select id="compatVehicleType">
+              <option value="">Select Type</option>
+              <option value="Hatchback">Hatchback</option>
+              <option value="Sedan">Sedan</option>
+              <option value="Compact SUV">Compact SUV</option>
+              <option value="SUV / MUV">SUV / MUV</option>
+            </select>
+          </label>
+
+          <label class="compat-field">
+            <span>4. OEM (Make)</span>
+            <select id="compatOem" disabled>
+              <option value="">Select Make</option>
+            </select>
+          </label>
+
+          <label class="compat-field">
+            <span>5. Model / Variant</span>
+            <select id="compatModel" disabled>
+              <option value="">Select Model</option>
+            </select>
+          </label>
+
+          <label class="compat-field">
+            <span>6. Mfg. Year</span>
+            <select id="compatYear" disabled>
+              <option value="">Select Year</option>
+            </select>
+          </label>
+
+          <button type="submit" class="compat-check-btn" id="compatCheckBtn">
+            Verify Fitment
+          </button>
+        </form>
+
+        <!-- Dynamic Fitment Verification Result -->
+        <div class="compat-result-card" id="compatResultCard" aria-live="polite" hidden>
+          <div class="compat-result-info">
+            <span class="compat-verified-pill">&#10003; 100% FITMENT VERIFIED</span>
+            <strong id="compatResultHeadline">Compatible with your vehicle</strong>
+            <p id="compatResultMeta">Tool-free 30-second headrest rod lock &bull; Supports up to 20 KG.</p>
+          </div>
+          <div class="compat-result-actions">
+            <div class="compat-price-tag" id="compatResultPrice">&#8377;2,849</div>
+            <button type="button" class="compat-add-cart-btn" id="compatAddCartBtn">Add to Cart</button>
+            <button type="button" class="compat-wish-btn" id="compatWishlistBtn" aria-label="Save to Wishlist" title="Save to Wishlist">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20.2s-7.4-4.7-9.1-9.1C1.8 8.2 3.6 5 6.8 5c1.9 0 3.4 1 5.2 2.9C13.8 6 15.3 5 17.2 5c3.2 0 5 3.2 3.9 6.1-1.7 4.4-9.1 9.1-9.1 9.1Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ===================================================================
          SECTION 02 — TYPE 1: FAMILY ROAD TRIPS (2-COLUMN STAGE + VIDEO INSIDE CARD)
@@ -490,6 +662,41 @@
     </section>
 
     <!-- ===================================================================
+         SECTION 05B — ABOUT US (SMILEDRIVE® BRAND STORY)
+         =================================================================== -->
+    <section class="about-brand-section" id="about" data-section="about">
+      <div class="stage-container">
+        <div class="about-card">
+          <div class="about-copy-col">
+            <span class="compat-kicker">ABOUT SMILEDRIVE<sup>&reg;</sup></span>
+            <h2 class="about-heading">Engineered for Smarter, Mess-Free Indian Road Trips.</h2>
+            <p class="about-body">
+              SMILEDRIVE<sup>&reg;</sup> designs practical, heavy-duty automotive cabin accessories built for everyday Indian highways and city commutes. Every foldable backseat tray and organizer is load-tested up to 20 KG, installs tool-free in 30 seconds on standard dual-rod headrests, and folds completely flat when not in use.
+            </p>
+          </div>
+          <div class="about-stats-grid">
+            <div class="about-stat-tile">
+              <strong>20 KG</strong>
+              <span>Load-Tested ABS Build</span>
+            </div>
+            <div class="about-stat-tile">
+              <strong>30 Sec</strong>
+              <span>Tool-Free Headrest Lock</span>
+            </div>
+            <div class="about-stat-tile">
+              <strong>98%+</strong>
+              <span>Indian Car Fitment</span>
+            </div>
+            <div class="about-stat-tile">
+              <strong>&#9733; Top Rated</strong>
+              <span>Verified Amazon Bestseller</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
          SECTION 06 — MINIMAL LANDING-PAGE FOOTER
          =================================================================== -->
     <footer class="site-footer-screen" id="footer" data-section="footer">
@@ -619,10 +826,55 @@
     </div>
   </div>
 
+  <!-- Search Overlay Modal -->
+  <div class="utility-modal-backdrop" id="searchModal" aria-hidden="true">
+    <div class="utility-modal-card" role="dialog" aria-modal="true" aria-labelledby="searchModalTitle">
+      <div class="utility-modal-head">
+        <h3 id="searchModalTitle">Search SMILEDRIVE<sup>&reg;</sup></h3>
+        <button type="button" class="utility-close-btn" data-close-utility="searchModal" aria-label="Close search">&times;</button>
+      </div>
+      <div class="search-input-wrap">
+        <input type="search" id="siteSearchInput" placeholder="Search Seat Tray, PU Leather Organizer, 20 KG load, fitment..." autocomplete="off" />
+      </div>
+      <div class="search-results-list" id="siteSearchResults"></div>
+    </div>
+  </div>
+
+  <!-- Wishlist Slide-Out Drawer -->
+  <div class="utility-drawer-backdrop" id="wishlistDrawer" aria-hidden="true">
+    <aside class="utility-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="wishlistDrawerTitle">
+      <div class="utility-modal-head">
+        <h3 id="wishlistDrawerTitle">Your Wishlist</h3>
+        <button type="button" class="utility-close-btn" data-close-utility="wishlistDrawer" aria-label="Close wishlist">&times;</button>
+      </div>
+      <div class="drawer-items-body" id="wishlistItemsBody"></div>
+    </aside>
+  </div>
+
+  <!-- Shopping Cart Slide-Out Drawer -->
+  <div class="utility-drawer-backdrop" id="cartDrawer" aria-hidden="true">
+    <aside class="utility-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="cartDrawerTitle">
+      <div class="utility-modal-head">
+        <h3 id="cartDrawerTitle">Shopping Cart</h3>
+        <button type="button" class="utility-close-btn" data-close-utility="cartDrawer" aria-label="Close cart">&times;</button>
+      </div>
+      <div class="drawer-items-body" id="cartItemsBody"></div>
+      <div class="drawer-footer-bar">
+        <div class="drawer-subtotal-row">
+          <span>Subtotal</span>
+          <strong id="cartSubtotalAmount">&#8377;2,849</strong>
+        </div>
+        <a href="https://www.amazon.in/dp/B0CRPJM4RG" target="_blank" rel="noopener noreferrer" class="drawer-checkout-btn">
+          Proceed to Checkout &rarr;
+        </a>
+      </div>
+    </aside>
+  </div>
+
   <!-- Lenis Smooth Scroll + GSAP + ScrollTrigger -->
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=90"></script>
+  <script src="cinema.js?v=92"></script>
 </body>
 </html>
