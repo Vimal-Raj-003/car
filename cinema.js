@@ -1189,4 +1189,106 @@
 
   renderCart();
   renderWishlist();
+
+  // =========================================================================
+  // 11. WELCOME CELEBRATION OFFER POPUP + CONFETTI BURST (AUTO-CLOSES IN 5.5s)
+  // =========================================================================
+  const welcomeModal = document.getElementById('welcomeOfferModal');
+  const welcomeCloseBtn = document.getElementById('welcomeOfferCloseBtn');
+  const welcomeClaimBtn = document.getElementById('welcomeClaimBtn');
+  const welcomeProgress = document.getElementById('welcomeProgressFill');
+  const confettiCanvas = document.getElementById('confettiCanvas');
+
+  let welcomeTimer = null;
+  let confettiRunning = false;
+
+  function closeWelcomeModal() {
+    if (!welcomeModal) return;
+    welcomeModal.classList.remove('is-open');
+    welcomeModal.setAttribute('aria-hidden', 'true');
+    confettiRunning = false;
+    if (welcomeTimer) {
+      clearTimeout(welcomeTimer);
+      welcomeTimer = null;
+    }
+  }
+
+  function startConfettiBurst() {
+    if (!confettiCanvas || !confettiCanvas.getContext) return;
+    const ctx = confettiCanvas.getContext('2d');
+    confettiCanvas.width = window.innerWidth;
+    confettiCanvas.height = window.innerHeight;
+    const colors = ['#F9761F', '#FDE047', '#A855F7', '#10B981', '#38BDF8', '#FFFFFF'];
+    const particles = [];
+    for (let i = 0; i < 85; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 3 + Math.random() * 8;
+      particles.push({
+        x: confettiCanvas.width / 2,
+        y: confettiCanvas.height * 0.42,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 4,
+        size: 5 + Math.random() * 6,
+        color: colors[i % colors.length],
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 12,
+        alpha: 1
+      });
+    }
+    confettiRunning = true;
+    function tick() {
+      if (!confettiRunning) {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        return;
+      }
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      let alive = 0;
+      particles.forEach(function (p) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.22;
+        p.rot += p.vrot;
+        p.alpha -= 0.009;
+        if (p.alpha > 0) {
+          alive++;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          ctx.restore();
+        }
+      });
+      if (alive > 0) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  if (welcomeModal) {
+    setTimeout(function () {
+      welcomeModal.classList.add('is-open');
+      welcomeModal.setAttribute('aria-hidden', 'false');
+      startConfettiBurst();
+      if (welcomeProgress) {
+        welcomeProgress.style.transition = 'transform 5.5s linear';
+        requestAnimationFrame(function () {
+          welcomeProgress.style.transform = 'scaleX(0)';
+        });
+      }
+      welcomeTimer = setTimeout(closeWelcomeModal, 5500);
+    }, 350);
+
+    if (welcomeCloseBtn) welcomeCloseBtn.addEventListener('click', closeWelcomeModal);
+    welcomeModal.addEventListener('click', function (e) {
+      if (e.target === welcomeModal) closeWelcomeModal();
+    });
+    if (welcomeClaimBtn) {
+      welcomeClaimBtn.addEventListener('click', function () {
+        if (navigator.clipboard) navigator.clipboard.writeText('DIRECT10').catch(function () {});
+        closeWelcomeModal();
+        openUtility('offersDrawer');
+      });
+    }
+  }
 })();
