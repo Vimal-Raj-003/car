@@ -5152,6 +5152,41 @@ body {
 }
 
 @media (max-width: 640px) {
+  /* Zero-clipping ultra-clean mobile header (fits 360px+ phones with breathing room) */
+  .hero-notched-topbar {
+    padding: 0 10px !important;
+    gap: 6px !important;
+  }
+
+  .hero-nav-notch .brand-text {
+    font-size: 0.84rem !important;
+    letter-spacing: 0.07em !important;
+  }
+
+  .hero-notched-topbar .top-auth-actions {
+    gap: 2px !important;
+  }
+
+  .utility-icon-btn {
+    width: 28px !important;
+    height: 28px !important;
+  }
+
+  .utility-icon-btn svg,
+  .theme-toggle-btn svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+
+  .theme-toggle-btn {
+    padding: 4px !important;
+  }
+
+  .mobile-burger-btn {
+    width: 32px !important;
+    height: 32px !important;
+  }
+
   /* Sticky Top Promo Bar Mobile */
   body.has-sticky-promo {
     padding-top: 40px;
