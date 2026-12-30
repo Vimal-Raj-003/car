@@ -4959,6 +4959,7 @@ body {
 
   .hero-nav-notch {
     height: 58px;
+    width: auto !important;
     padding: 0 !important;
     color: #FFFFFF !important;
   }
@@ -4973,6 +4974,9 @@ body {
   }
 
   .hero-notched-topbar .top-auth-actions {
+    flex: 0 0 auto !important;
+    justify-content: flex-end !important;
+    padding: 0 !important;
     gap: 4px;
   }
 
