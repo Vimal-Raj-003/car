@@ -4870,6 +4870,22 @@ body[data-theme="dark"] .hero-nav-notch .nav-link.is-active {
   padding: clamp(12px, 1.8vh, 20px) clamp(24px, 4vw, 52px) clamp(10px, 1.5vh, 16px);
 }
 
+@media (min-width: 961px) {
+  .orange-hero-card .hero-stage-grid {
+    align-items: start;
+    padding-top: 22px;
+  }
+  .hero-left-col {
+    padding-top: 0;
+  }
+  .hero-inline-search {
+    margin-bottom: clamp(22px, 3.6vh, 34px);
+  }
+  .hero-right-col {
+    padding-top: 10px;
+  }
+}
+
 .orange-hero-card .hero-product-frame {
   width: clamp(250px, min(30vw, 45vh), 390px);
   height: clamp(250px, min(30vw, 45vh), 390px);
