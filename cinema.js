@@ -366,7 +366,32 @@
     }
   }
 
-  startHeroAssemblyVideo();
+  let heroAssemblyStarted = false;
+  function triggerHeroAssemblyOnce() {
+    if (heroAssemblyStarted) return;
+    heroAssemblyStarted = true;
+    startHeroAssemblyVideo();
+  }
+
+  // Wait until the Welcome Offer Popup closes before launching 3D product assembly!
+  if (!document.getElementById('welcomeOfferModal')) {
+    triggerHeroAssemblyOnce();
+  } else if (heroIntroVideo) {
+    heroIntroVideo.pause();
+    try { heroIntroVideo.currentTime = 0; } catch (e) {}
+    if (heroIntroVideo.readyState >= 2) {
+      renderHeroVideoFrame();
+    } else {
+      heroIntroVideo.addEventListener('loadeddata', function onPreviewFrame() {
+        heroIntroVideo.removeEventListener('loadeddata', onPreviewFrame);
+        if (!heroAssemblyStarted) {
+          heroIntroVideo.pause();
+          try { heroIntroVideo.currentTime = 0; } catch (e) {}
+          renderHeroVideoFrame();
+        }
+      });
+    }
+  }
 
   // 4. TRAVELLING BLACK PRODUCT ENGINE
   const rig = document.getElementById('travellingRig');
@@ -1211,6 +1236,7 @@
       clearTimeout(welcomeTimer);
       welcomeTimer = null;
     }
+    triggerHeroAssemblyOnce();
   }
 
   function startConfettiBurst() {
