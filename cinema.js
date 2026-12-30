@@ -1089,6 +1089,22 @@
     siteSearchInput.addEventListener('input', function () { renderSearch(siteSearchInput.value); });
   }
 
+  // Inline Hero Search Bar -> Syncs Directly With Search Modal
+  const heroInlineSearchForm = document.getElementById('heroInlineSearchForm');
+  const heroInlineSearchInput = document.getElementById('heroInlineSearchInput');
+  if (heroInlineSearchForm && heroInlineSearchInput) {
+    heroInlineSearchForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const q = heroInlineSearchInput.value.trim();
+      openUtility('searchModal');
+      if (siteSearchInput) {
+        siteSearchInput.value = q;
+        setTimeout(function () { siteSearchInput.focus(); }, 60);
+      }
+      renderSearch(q);
+    });
+  }
+
   // Cascading Vehicle Compatibility Selector Logic
   const compatProduct = document.getElementById('compatProduct');
   const compatColor = document.getElementById('compatColor');

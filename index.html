@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=98" />
+  <link rel="stylesheet" href="styles.css?v=99" />
 </head>
 <body class="has-sticky-promo">
 
@@ -95,21 +95,33 @@
         <div class="hero-ambient-glow" aria-hidden="true"></div>
         <div class="hero-grid-pattern" aria-hidden="true"></div>
 
-        <!-- 1. TOP NAVIGATION BAR (BRAND • NAV TABS + ABOUT US • E-COMMERCE UTILITY ICONS) -->
-        <header class="hero-topbar" id="siteHeader">
-          <a href="#overview" class="brand-lockup" aria-label="SMILEDRIVE Home">
-            <span class="brand-text">SMILEDRIVE<sup>&reg;</sup></span>
-          </a>
+        <!-- 1. ARCHITECTURAL NOTCHED TOP HEADER (WHITE LEFT NAV TAB + ORANGE RIGHT UTILITY BAR) -->
+        <header class="hero-topbar hero-notched-topbar" id="siteHeader">
+          <!-- Left White Cutout Tab: Brand + Navigation Links -->
+          <div class="hero-nav-notch">
+            <a href="#overview" class="brand-lockup" aria-label="SMILEDRIVE Home">
+              <span class="brand-text">SMILEDRIVE<sup>&reg;</sup></span>
+            </a>
 
-          <nav class="top-nav-links" aria-label="Primary Navigation">
-            <a href="#overview" class="nav-link is-active">Home</a>
-            <a href="#compatibility" class="nav-link">Fitment Check</a>
-            <a href="#engineering" class="nav-link">Load Testing</a>
-            <a href="#models" class="nav-link">Products</a>
-            <a href="about.html" class="nav-link">About Us</a>
-            <a href="#faq" class="nav-link">FAQ</a>
-          </nav>
+            <nav class="top-nav-links" aria-label="Primary Navigation">
+              <a href="#overview" class="nav-link is-active">Home</a>
+              <a href="#compatibility" class="nav-link">Fitment Check</a>
+              <a href="#engineering" class="nav-link">Load Testing</a>
+              <a href="#models" class="nav-link">Products</a>
+              <a href="about.html" class="nav-link">About Us</a>
+              <a href="#faq" class="nav-link">FAQ</a>
+            </nav>
 
+            <!-- Smooth Concave S-Curve Corner Joining Notch to Orange Card -->
+            <svg class="notch-curve-right" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M0 0 H32 C14 0 0 14 0 32 Z" fill="currentColor" />
+            </svg>
+            <svg class="notch-curve-bottom" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <path d="M0 0 H28 C12 0 0 12 0 28 Z" fill="currentColor" />
+            </svg>
+          </div>
+
+          <!-- Right Raised Orange Bar: Utility Icons + Buy Now -->
           <div class="top-auth-actions">
             <!-- Standard E-Commerce Utility Icons: Search, Profile, Wishlist, Cart -->
             <div class="header-utility-icons" role="group" aria-label="Store Utility Actions">
@@ -231,6 +243,21 @@
         <div class="hero-stage-grid">
           <!-- LEFT COLUMN -->
           <div class="hero-left-col">
+            <!-- Inline Hero Search Bar Pill (Matches Wireframe Sketch) -->
+            <form class="hero-inline-search anim-left" id="heroInlineSearchForm" role="search">
+              <svg class="hero-search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+                <path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <input
+                type="search"
+                id="heroInlineSearchInput"
+                placeholder="Search Seat Tray, Car Fitment, 20 KG Load..."
+                aria-label="Search SMILEDRIVE products and fitment"
+              />
+              <button type="submit" class="hero-search-go">Search</button>
+            </form>
+
             <h1 class="hero-h1 anim-left">
               Turn Your Car Seat<br />
               Into a Smart Table.
@@ -1115,6 +1142,6 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=99"></script>
+  <script src="cinema.js?v=100"></script>
 </body>
 </html>
