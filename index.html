@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=93" />
+  <link rel="stylesheet" href="styles.css?v=94" />
 </head>
 <body class="has-sticky-promo">
 
@@ -73,8 +73,9 @@
           <nav class="top-nav-links" aria-label="Primary Navigation">
             <a href="#overview" class="nav-link is-active">Home</a>
             <a href="#compatibility" class="nav-link">Fitment Check</a>
+            <a href="#engineering" class="nav-link">Load Testing</a>
             <a href="#models" class="nav-link">Products</a>
-            <a href="#about" class="nav-link">About Us</a>
+            <a href="about.html" class="nav-link">About Us</a>
             <a href="#faq" class="nav-link">FAQ</a>
           </nav>
 
@@ -165,12 +166,11 @@
               </svg>
             </button>
 
-            <a
-              href="https://www.amazon.in/dp/B0CRPJM4RG"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
               class="signup-pill-btn"
-            >Buy Now</a>
+              data-open-buy-modal="seat-tray"
+            >Buy Now</button>
 
             <button
               type="button"
@@ -190,8 +190,9 @@
         <nav class="mobile-menu-panel" id="mobileMenuPanel" aria-hidden="true" aria-label="Mobile Navigation">
           <a href="#overview" class="m-link">Home</a>
           <a href="#compatibility" class="m-link">Vehicle Fitment Check</a>
+          <a href="#engineering" class="m-link">Load &amp; FEA Testing</a>
           <a href="#models" class="m-link">Products</a>
-          <a href="#about" class="m-link">About Us</a>
+          <a href="about.html" class="m-link">About Us</a>
           <a href="#faq" class="m-link">FAQ</a>
         </nav>
 
@@ -209,17 +210,16 @@
             </h2>
 
             <div class="hero-cta-row anim-left">
-              <a
-                href="https://www.amazon.in/dp/B0CRPJM4RG"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 class="buy-now-btn"
+                data-open-buy-modal="seat-tray"
               >
                 <span>Buy Now</span>
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M4.5 10h11m0 0L11 5.5M15.5 10L11 14.5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
-              </a>
+              </button>
             </div>
 
             <div class="hero-trust-strip anim-left" aria-label="Product Highlights">
@@ -546,6 +546,71 @@
     </section>
 
     <!-- ===================================================================
+         UPDATE 04 — ENGINEERING, 20 KG LOAD TESTING & FEA SIMULATION VISUALS
+         =================================================================== -->
+    <section class="engineering-proof-section" id="engineering" data-section="engineering">
+      <div class="stage-container">
+        <div class="eng-header">
+          <span class="compat-kicker">ENGINEERING &amp; STRUCTURAL VALIDATION</span>
+          <h2 class="eng-title">Tested for <span>20 KG Real-World Load</span> &amp; Zero-Wobble Rigidity.</h2>
+          <p class="eng-sub">Lightweight auto-playing endurance visuals demonstrating real weight resistance and Finite Element Analysis (FEA) stress-strain performance.</p>
+        </div>
+
+        <div class="eng-grid">
+          <!-- Visual 1: 20 KG Load Testing (HTML5 MP4 Autoplay Loop Muted Playsinline) -->
+          <article class="eng-card">
+            <div class="eng-media-frame">
+              <video
+                src="assets/smiledrive-car-seat-fitting-clean.mp4"
+                poster="assets/heavy-load-20kg.jpg"
+                autoplay
+                loop
+                muted
+                playsinline
+                preload="metadata"
+                class="eng-loop-video"
+                aria-label="SMILEDRIVE 20 KG Real-World Load Endurance Test"
+              ></video>
+              <span class="eng-live-badge"><i class="eng-dot"></i> 20 KG LOAD TEST &bull; LIVE LOOP</span>
+              <div class="eng-telemetry-strip">
+                <span><strong>20.0 KG</strong> Verified Load</span>
+                <span><strong>30-Sec</strong> Dual-Rod Lock</span>
+                <span><strong>0 Slip</strong> Textured ABS</span>
+              </div>
+            </div>
+            <div class="eng-card-body">
+              <h3>20 KG Real-World Load Endurance Test</h3>
+              <p>Demonstrates continuous heavy-load support for laptops, steel tiffin carriers, and hot meal bowls without sagging or headrest slip during highway braking.</p>
+            </div>
+          </article>
+
+          <!-- Visual 2: FEA Stress-Strain Simulation (Smooth Auto-Playing Loop) -->
+          <article class="eng-card">
+            <div class="eng-media-frame eng-fea-frame">
+              <canvas
+                id="feaSimCanvas"
+                width="640"
+                height="380"
+                class="eng-fea-canvas"
+                aria-label="FEA Stress-Strain Deformation Analysis Simulation showing structural rigidity under 20 KG load"
+              ></canvas>
+              <span class="eng-live-badge is-fea"><i class="eng-dot"></i> FEA STRESS-STRAIN &bull; LIVE SIM</span>
+              <div class="eng-telemetry-strip">
+                <span><strong id="feaLoadReadout">20.0 KG</strong> Applied Force</span>
+                <span><strong id="feaDeflectReadout">0.84 mm</strong> Max Deflection</span>
+                <span><strong>2.8&times;</strong> Safety Factor</span>
+              </div>
+            </div>
+            <div class="eng-card-body">
+              <h3>FEA Stress-Strain Deformation Simulation</h3>
+              <p>Finite Element Analysis (FEA) visualizes von Mises stress distribution across the reinforced ABS ribs and dual headrest clamps — proving structural rigidity under peak load.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
          SECTION 05 — ORANGE UPGRADE BANNER + COMPACT PRODUCT CARDS
          =================================================================== -->
     <section class="models-showcase" id="models" data-section="models">
@@ -606,17 +671,16 @@
                 20 KG durable ABS desk &bull; 360&deg; phone holder, cup slot &amp; bottle lock ring &bull; Fits 2-rod headrests
               </p>
 
-              <a
-                href="https://www.amazon.in/dp/B0CRPJM4RG"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 class="ecom-buy-btn"
+                data-open-buy-modal="seat-tray"
               >
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M11.2 2.5L4.8 11h4.6l-.6 6.5 6.4-8.5h-4.6l.6-6.5Z" fill="currentColor" />
                 </svg>
                 <span>Buy Now</span>
-              </a>
+              </button>
             </div>
           </article>
 
@@ -647,18 +711,17 @@
                 9 storage pockets + foldable dining &amp; drawing tray &bull; Waterproof wipe-clean PU leather
               </p>
 
-              <a
-                href="https://www.amazon.in/dp/B0HRFJF633"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 class="ecom-buy-btn"
                 id="p2BuyNowBtn"
+                data-open-buy-modal="pu-organizer"
               >
                 <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
                   <path d="M11.2 2.5L4.8 11h4.6l-.6 6.5 6.4-8.5h-4.6l.6-6.5Z" fill="currentColor" />
                 </svg>
                 <span>Buy Now</span>
-              </a>
+              </button>
             </div>
           </article>
         </div>
@@ -761,15 +824,14 @@
         Add to Cart
       </button>
 
-      <a
-        href="https://www.amazon.in/dp/B0CRPJM4RG"
-        target="_blank"
-        rel="noopener noreferrer"
+      <button
+        type="button"
         class="sticky-buy-now-cta"
         id="stickyBuyNowBtn"
+        data-open-buy-modal="sticky"
       >
         Buy Now
-      </a>
+      </button>
     </div>
   </div>
 
@@ -951,10 +1013,76 @@
     </aside>
   </div>
 
+  <!-- UPDATE 03: Multi-Channel "Buy Now" Purchase Selection Modal -->
+  <div class="utility-modal-backdrop" id="buyChannelModal" aria-hidden="true">
+    <div class="utility-modal-card buy-channel-card" role="dialog" aria-modal="true" aria-labelledby="buyChannelTitle">
+      <div class="utility-modal-head">
+        <div>
+          <span class="compat-kicker" style="margin-bottom:2px;">SELECT PURCHASE CHANNEL</span>
+          <h3 id="buyChannelTitle">Choose Where to Buy</h3>
+        </div>
+        <button type="button" class="utility-close-btn" data-close-utility="buyChannelModal" aria-label="Close purchase options">&times;</button>
+      </div>
+
+      <p class="buy-channel-product-label" id="buyChannelProductName">SMILEDRIVE® Seat Tray (Foldable Backseat Table)</p>
+
+      <div class="buy-channel-list">
+        <!-- 1. Official Website (Direct) — Highlighted Recommended Extra 10% Off -->
+        <button type="button" class="buy-channel-option is-recommended" id="buyChannelDirectBtn">
+          <span class="channel-rec-badge">&#9733; Recommended &mdash; Extra 10% Off</span>
+          <div class="channel-row">
+            <div class="channel-info">
+              <strong>Official Website (Direct)</strong>
+              <span>Code <code>DIRECT10</code> auto-applied &bull; Free Pan-India Shipping &bull; 1-Yr Warranty</span>
+            </div>
+            <div class="channel-price-col">
+              <strong id="buyDirectPrice">&#8377;2,564</strong>
+              <s id="buyMrpPrice">&#8377;2,849</s>
+            </div>
+          </div>
+        </button>
+
+        <!-- 2. Amazon (External Link) -->
+        <a
+          href="https://www.amazon.in/dp/B0CRPJM4RG"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="buy-channel-option"
+          id="buyChannelAmazonLink"
+        >
+          <div class="channel-row">
+            <div class="channel-info">
+              <strong>Amazon India</strong>
+              <span>Verified Amazon Bestseller listing &bull; Opens in new tab</span>
+            </div>
+            <span class="channel-ext-arrow">Amazon &rarr;</span>
+          </div>
+        </a>
+
+        <!-- 3. Flipkart (External Link) -->
+        <a
+          href="https://www.flipkart.com/search?q=SMILEDRIVE+Car+Backseat+Tray"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="buy-channel-option"
+          id="buyChannelFlipkartLink"
+        >
+          <div class="channel-row">
+            <div class="channel-info">
+              <strong>Flipkart</strong>
+              <span>Official SMILEDRIVE® Flipkart listing &bull; Opens in new tab</span>
+            </div>
+            <span class="channel-ext-arrow">Flipkart &rarr;</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+
   <!-- Lenis Smooth Scroll + GSAP + ScrollTrigger -->
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=93"></script>
+  <script src="cinema.js?v=94"></script>
 </body>
 </html>

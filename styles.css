@@ -3992,3 +3992,284 @@ body[data-theme="dark"] .offer-copy-btn {
     font-size: 0.78rem;
   }
 }
+
+/* ==========================================================================
+   UPDATE 03 — MULTI-CHANNEL "BUY NOW" SELECTION MODAL
+   ========================================================================== */
+.buy-channel-card {
+  max-width: 500px;
+}
+
+.buy-channel-product-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+  margin: 12px 0 14px;
+}
+
+body[data-theme="dark"] .buy-channel-product-label {
+  color: rgba(248, 250, 252, 0.76);
+}
+
+.buy-channel-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.buy-channel-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  color: inherit;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(15, 23, 42, 0.14);
+  background: #F8F9FB;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.buy-channel-option:hover {
+  border-color: var(--orange-core);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+body[data-theme="dark"] .buy-channel-option {
+  background: #111318;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.buy-channel-option.is-recommended {
+  background: linear-gradient(135deg, rgba(249, 118, 31, 0.11), rgba(251, 138, 60, 0.04));
+  border: 2px solid var(--orange-core);
+  box-shadow: 0 10px 26px rgba(249, 118, 31, 0.16);
+}
+
+.channel-rec-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--orange-core);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  margin-bottom: 8px;
+}
+
+.channel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.channel-info strong {
+  display: block;
+  font-size: 0.96rem;
+  font-weight: 800;
+}
+
+.channel-info span {
+  display: block;
+  font-size: 0.78rem;
+  color: #525866;
+  margin-top: 2px;
+}
+
+body[data-theme="dark"] .channel-info span {
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.channel-price-col {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.channel-price-col strong {
+  display: block;
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--orange-deep);
+}
+
+body[data-theme="dark"] .channel-price-col strong {
+  color: #FB8A3C;
+}
+
+.channel-price-col s {
+  font-size: 0.76rem;
+  color: #64748B;
+}
+
+.channel-ext-arrow {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--orange-core);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   UPDATE 04 — ENGINEERING, 20 KG LOAD TESTING & FEA SIMULATION VISUALS
+   ========================================================================== */
+.engineering-proof-section {
+  position: relative;
+  z-index: 22;
+  padding: 76px 0;
+  background: #FFFFFF;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+body[data-theme="dark"] .engineering-proof-section {
+  background: #0F1115;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.eng-header {
+  max-width: 760px;
+  margin-bottom: 32px;
+}
+
+.eng-title {
+  font-size: clamp(1.55rem, 2.8vw, 2.3rem);
+  font-weight: 800;
+  color: #111317;
+  line-height: 1.16;
+  margin: 6px 0 10px;
+}
+
+.eng-title span {
+  color: var(--orange-core);
+}
+
+body[data-theme="dark"] .eng-title {
+  color: #F8FAFC;
+}
+
+.eng-sub {
+  font-size: 0.94rem;
+  color: #525866;
+}
+
+body[data-theme="dark"] .eng-sub {
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.eng-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.eng-card {
+  border-radius: 24px;
+  overflow: hidden;
+  background: #F8F9FB;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.06);
+}
+
+body[data-theme="dark"] .eng-card {
+  background: #171A21;
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.eng-media-frame {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: #0B0E14;
+  overflow: hidden;
+}
+
+.eng-loop-video,
+.eng-fea-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.eng-live-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(18, 20, 24, 0.86);
+  border: 1px solid rgba(251, 138, 60, 0.65);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.eng-live-badge.is-fea {
+  border-color: rgba(56, 189, 248, 0.7);
+}
+
+.eng-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10B981;
+  display: inline-block;
+}
+
+.eng-telemetry-strip {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(15, 18, 25, 0.84);
+  backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.72rem;
+  color: rgba(248, 250, 252, 0.84);
+}
+
+.eng-telemetry-strip strong {
+  color: #FDBA74;
+  font-weight: 800;
+}
+
+.eng-card-body {
+  padding: 20px 22px 24px;
+}
+
+.eng-card-body h3 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #111317;
+  margin-bottom: 6px;
+}
+
+.eng-card-body p {
+  font-size: 0.86rem;
+  color: #525866;
+  line-height: 1.58;
+}
+
+body[data-theme="dark"] .eng-card-body h3 {
+  color: #F8FAFC;
+}
+
+body[data-theme="dark"] .eng-card-body p {
+  color: rgba(248, 250, 252, 0.74);
+}
+
+@media (max-width: 860px) {
+  .eng-grid {
+    grid-template-columns: 1fr;
+  }
+}

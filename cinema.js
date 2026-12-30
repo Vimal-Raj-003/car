@@ -55,17 +55,20 @@
         if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
       }
       if (lenis) {
-        const dist = Math.abs(targetEl.getBoundingClientRect().top);
-        const glideDuration = Math.min(3.0, Math.max(2.0, dist / 650));
         lenis.scrollTo(targetEl, {
-          offset: 0,
-          duration: glideDuration,
+          offset: -46,
+          duration: 0.65,
           easing: function (t) {
-            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            return 1 - Math.pow(1 - t, 3);
           }
         });
       } else {
         targetEl.scrollIntoView({ behavior: 'smooth' });
+      }
+      if (link.classList.contains('nav-link')) {
+        document.querySelectorAll('.top-nav-links .nav-link').forEach(function (n) {
+          n.classList.toggle('is-active', n === link);
+        });
       }
     });
   });
@@ -736,7 +739,7 @@
   }
 
   function openUtility(id) {
-    ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer'].forEach(function (other) {
+    ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer', 'buyChannelModal'].forEach(function (other) {
       const el = document.getElementById(other);
       if (el) {
         const active = other === id;
@@ -769,7 +772,7 @@
   document.querySelectorAll('[data-close-utility]').forEach(function (btn) {
     btn.addEventListener('click', closeAllUtilities);
   });
-  ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer'].forEach(function (id) {
+  ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer', 'buyChannelModal'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('click', function (e) {
@@ -777,6 +780,169 @@
       });
     }
   });
+
+  // =========================================================================
+  // 9. UPDATE 03: MULTI-CHANNEL "BUY NOW" MODAL (DIRECT 10% OFF / AMAZON / FLIPKART)
+  // =========================================================================
+  let activeBuyProductId = 'seat-tray';
+  const buyChannelProductName = document.getElementById('buyChannelProductName');
+  const buyDirectPrice = document.getElementById('buyDirectPrice');
+  const buyMrpPrice = document.getElementById('buyMrpPrice');
+  const buyChannelAmazonLink = document.getElementById('buyChannelAmazonLink');
+  const buyChannelFlipkartLink = document.getElementById('buyChannelFlipkartLink');
+  const buyChannelDirectBtn = document.getElementById('buyChannelDirectBtn');
+
+  function openBuyChannelModal(source) {
+    const prodId = source === 'sticky'
+      ? STICKY_VARIANTS[stickyVariantIdx].productId
+      : (PRODUCTS_CATALOG[source] ? source : 'seat-tray');
+    activeBuyProductId = prodId;
+    const prod = PRODUCTS_CATALOG[prodId];
+    const directDiscounted = Math.round(prod.price * 0.9);
+    if (buyChannelProductName) buyChannelProductName.textContent = prod.name;
+    if (buyDirectPrice) buyDirectPrice.textContent = formatINR(directDiscounted);
+    if (buyMrpPrice) buyMrpPrice.textContent = formatINR(prod.price);
+    if (buyChannelAmazonLink) buyChannelAmazonLink.setAttribute('href', prod.url);
+    if (buyChannelFlipkartLink) {
+      buyChannelFlipkartLink.setAttribute(
+        'href',
+        prodId === 'pu-organizer'
+          ? 'https://www.flipkart.com/search?q=SMILEDRIVE+PU+Leather+Car+Backseat+Organizer'
+          : 'https://www.flipkart.com/search?q=SMILEDRIVE+Car+Backseat+Tray'
+      );
+    }
+    openUtility('buyChannelModal');
+  }
+
+  document.querySelectorAll('[data-open-buy-modal]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      openBuyChannelModal(btn.getAttribute('data-open-buy-modal'));
+    });
+  });
+
+  if (buyChannelDirectBtn) {
+    buyChannelDirectBtn.addEventListener('click', function () {
+      const prod = PRODUCTS_CATALOG[activeBuyProductId] || PRODUCTS_CATALOG['seat-tray'];
+      const directDiscounted = Math.round(prod.price * 0.9);
+      const key = prod.id + '|Direct-10%-Off';
+      const existing = cartItems.find(function (i) { return i.key === key; });
+      if (existing) existing.qty += 1;
+      else cartItems.push({ key: key, name: prod.name, variant: 'Direct Order (DIRECT10 -10%)', price: directDiscounted, qty: 1 });
+      renderCart();
+      openUtility('cartDrawer');
+    });
+  }
+
+  // =========================================================================
+  // 10. UPDATE 04: LIVE LOOPING FEA STRESS-STRAIN DEFORMATION SIMULATION
+  // =========================================================================
+  const feaCanvas = document.getElementById('feaSimCanvas');
+  const feaLoadReadout = document.getElementById('feaLoadReadout');
+  const feaDeflectReadout = document.getElementById('feaDeflectReadout');
+
+  if (feaCanvas && feaCanvas.getContext) {
+    const ctx = feaCanvas.getContext('2d');
+    let feaT = 0;
+
+    function drawFeaFrame() {
+      feaT += 0.028;
+      const cycle = (Math.sin(feaT) + 1) / 2; // 0..1 smooth cyclic 20 KG load
+      const loadKg = 4 + cycle * 16; // 4.0 to 20.0 KG
+      const deflectMm = 0.14 + cycle * 0.70; // 0.14 to 0.84 mm
+
+      if (feaLoadReadout) feaLoadReadout.textContent = loadKg.toFixed(1) + ' KG';
+      if (feaDeflectReadout) feaDeflectReadout.textContent = deflectMm.toFixed(2) + ' mm';
+
+      const w = feaCanvas.width;
+      const h = feaCanvas.height;
+      ctx.fillStyle = '#0A0E17';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle engineering grid
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < w; gx += 32) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 0; gy < h; gy += 32) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+      }
+
+      // Isometric FEA Tray Mesh with live von Mises stress colors
+      const cols = 14;
+      const rows = 8;
+      const originX = 110;
+      const originY = 175;
+      const stepX = 24;
+      const stepY = 13;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const nx = c / (cols - 1);
+          const ny = r / (rows - 1);
+          // Stress concentrated at center & clamp joints
+          const distCenter = Math.hypot(nx - 0.5, ny - 0.5);
+          const stress = Math.max(0, 1 - distCenter * 1.45) * cycle;
+          const sag = Math.sin(nx * Math.PI) * ny * cycle * 10;
+
+          const x = originX + c * stepX + r * 11;
+          const y = originY + r * stepY - c * 4 + sag;
+
+          // Blue -> Cyan -> Green -> Yellow -> Red FEA heatmap
+          const hue = Math.round(215 - stress * 205);
+          ctx.fillStyle = 'hsla(' + hue + ', 90%, 52%, 0.78)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.lineWidth = 0.8;
+
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + stepX, y - 4);
+          ctx.lineTo(x + stepX + 11, y - 4 + stepY);
+          ctx.lineTo(x + 11, y + stepY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+
+      // Downward 20 KG Force Arrows
+      const arrowY = 66 + cycle * 24;
+      [255, 320, 385].forEach(function (ax) {
+        ctx.strokeStyle = '#FB923C';
+        ctx.fillStyle = '#FB923C';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(ax, arrowY);
+        ctx.lineTo(ax, arrowY + 42);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(ax - 6, arrowY + 34);
+        ctx.lineTo(ax + 6, arrowY + 34);
+        ctx.lineTo(ax, arrowY + 44);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      // Legend Bar (von Mises MPa)
+      const grad = ctx.createLinearGradient(0, 80, 0, 260);
+      grad.addColorStop(0, '#EF4444');
+      grad.addColorStop(0.35, '#FACC15');
+      grad.addColorStop(0.7, '#22C55E');
+      grad.addColorStop(1, '#2563EB');
+      ctx.fillStyle = grad;
+      ctx.fillRect(w - 38, 80, 12, 180);
+      ctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+      ctx.font = '700 10px Plus Jakarta Sans, sans-serif';
+      ctx.fillText('MPa', w - 42, 72);
+      ctx.fillText('24.0', w - 64, 90);
+      ctx.fillText('12.0', w - 64, 174);
+      ctx.fillText('0.0', w - 58, 260);
+
+      requestAnimationFrame(drawFeaFrame);
+    }
+    requestAnimationFrame(drawFeaFrame);
+  }
 
   // =========================================================================
   // 8. UPDATE 02: STICKY TOP OFFERS DRAWER + STICKY BOTTOM PURCHASE BAR
