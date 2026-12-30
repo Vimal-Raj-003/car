@@ -4593,8 +4593,15 @@ body[data-theme="dark"] .eng-card-body p {
    ========================================================================== */
 body.has-sticky-promo .hero-white-frame {
   height: auto;
-  min-height: calc(100vh - 40px);
+  min-height: calc(100vh - 44px);
   max-height: none;
+  padding: 14px 20px;
+}
+
+.orange-hero-card {
+  border-radius: 28px !important;
+  border-top-left-radius: 0 !important;
+  box-shadow: none !important;
 }
 
 .orange-hero-card .hero-stage-grid {
@@ -4872,17 +4879,22 @@ body[data-theme="dark"] .hero-nav-notch .nav-link.is-active {
 
 @media (min-width: 961px) {
   .orange-hero-card .hero-stage-grid {
+    flex: 0 0 auto;
     align-items: start;
-    padding-top: 22px;
+    padding: 18px clamp(24px, 4vw, 52px) 16px;
   }
   .hero-left-col {
     padding-top: 0;
   }
   .hero-inline-search {
-    margin-bottom: clamp(22px, 3.6vh, 34px);
+    margin-bottom: clamp(16px, 2.6vh, 24px);
   }
   .hero-right-col {
-    padding-top: 10px;
+    padding-top: 4px;
+  }
+  .hero-compat-dock {
+    margin-top: 8px;
+    padding: 0 clamp(24px, 4vw, 52px) 34px;
   }
 }
 
