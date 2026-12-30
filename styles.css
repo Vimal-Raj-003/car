@@ -3073,6 +3073,7 @@ body[data-theme="dark"] .compat-filter-bar {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .compat-field span {
@@ -3088,6 +3089,8 @@ body[data-theme="dark"] .compat-field span {
 }
 
 .compat-field select {
+  width: 100%;
+  min-width: 0;
   height: 44px;
   padding: 0 12px;
   border-radius: 12px;
@@ -3096,6 +3099,9 @@ body[data-theme="dark"] .compat-field span {
   color: #111317;
   font-size: 0.85rem;
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
