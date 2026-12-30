@@ -3590,3 +3590,405 @@ body[data-theme="dark"] .drawer-footer-bar {
     display: none;
   }
 }
+
+/* ==========================================================================
+   UPDATE 02 — STICKY TOP PROMO BANNER, OFFERS DRAWER & STICKY BOTTOM PURCHASE BAR
+   ========================================================================== */
+body.has-sticky-promo {
+  padding-top: 40px;
+}
+
+body.has-sticky-promo .hero-white-frame {
+  height: calc(100vh - 40px);
+  max-height: calc(100vh - 40px);
+}
+
+.sticky-promo-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  z-index: 190;
+  background: linear-gradient(90deg, #121418 0%, #1F1B24 55%, #121418 100%);
+  border-bottom: 1px solid rgba(251, 138, 60, 0.35);
+  color: #FFFFFF;
+}
+
+.sticky-promo-inner {
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 clamp(14px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sticky-promo-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sticky-promo-icon {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(249, 118, 31, 0.22);
+  color: #FB8A3C;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sticky-promo-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.sticky-promo-text {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticky-promo-text strong {
+  color: #FDBA74;
+  font-weight: 800;
+}
+
+.sticky-offers-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(253, 186, 116, 0.65);
+  background: rgba(249, 118, 31, 0.14);
+  color: #FDBA74;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.sticky-offers-btn:hover {
+  background: var(--orange-core);
+  border-color: var(--orange-core);
+  color: #FFFFFF;
+}
+
+/* Persistent Floating Sticky Bottom Purchase Bar (Matches Ref Image 2) */
+.sticky-purchase-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 14px;
+  z-index: 175;
+  padding: 0 14px;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.sticky-purchase-bar.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.sticky-purchase-card {
+  pointer-events: auto;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 9px 11px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 16px 42px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+body[data-theme="dark"] .sticky-purchase-card {
+  background: rgba(23, 26, 33, 0.96);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+}
+
+.sticky-variant-box {
+  min-width: 144px;
+  padding: 7px 13px;
+  border-radius: 13px;
+  border: 1.4px solid rgba(15, 23, 42, 0.14);
+  background: #FFFFFF;
+  color: #111317;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  transition: border-color 0.2s ease;
+}
+
+.sticky-variant-box:hover {
+  border-color: var(--orange-core);
+}
+
+body[data-theme="dark"] .sticky-variant-box {
+  background: #111318;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #F8FAFC;
+}
+
+.sticky-variant-name {
+  font-size: 0.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sticky-variant-price {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--orange-deep);
+  margin-top: 2px;
+}
+
+body[data-theme="dark"] .sticky-variant-price {
+  color: #FB8A3C;
+}
+
+.sticky-qty-stepper {
+  height: 46px;
+  padding: 0 8px;
+  border-radius: 13px;
+  border: 1.4px solid rgba(15, 23, 42, 0.14);
+  background: #FFFFFF;
+  color: #111317;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+body[data-theme="dark"] .sticky-qty-stepper {
+  background: #111318;
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #F8FAFC;
+}
+
+.sticky-qty-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1.15rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.sticky-qty-btn:hover {
+  background: rgba(249, 118, 31, 0.14);
+  color: var(--orange-core);
+}
+
+.sticky-qty-val {
+  min-width: 18px;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.sticky-add-cart-cta {
+  flex: 1;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 13px;
+  border: none;
+  background: #121418;
+  color: #FFFFFF;
+  font-size: 0.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.sticky-add-cart-cta:hover {
+  background: #272B34;
+  transform: translateY(-1px);
+}
+
+body[data-theme="dark"] .sticky-add-cart-cta {
+  background: #FFFFFF;
+  color: #111317;
+}
+
+.sticky-buy-now-cta {
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 13px;
+  background: var(--orange-core);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 18px rgba(249, 118, 31, 0.3);
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.sticky-buy-now-cta:hover {
+  background: var(--orange-deep);
+  transform: translateY(-1px);
+}
+
+/* Offer Coupon Cards inside Offers Drawer */
+.offer-coupon-card {
+  padding: 15px;
+  border-radius: 16px;
+  background: #F8F9FB;
+  border: 1.5px dashed rgba(249, 118, 31, 0.45);
+}
+
+body[data-theme="dark"] .offer-coupon-card {
+  background: #111318;
+  border-color: rgba(251, 138, 60, 0.45);
+}
+
+.offer-badge-pill {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--orange-core);
+  color: #FFFFFF;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+
+.offer-badge-pill.is-gold {
+  background: #D97706;
+}
+
+.offer-badge-pill.is-dark {
+  background: #1E293B;
+}
+
+.offer-coupon-card h4 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.offer-coupon-card p {
+  font-size: 0.8rem;
+  color: #525866;
+  margin-bottom: 10px;
+}
+
+body[data-theme="dark"] .offer-coupon-card p {
+  color: rgba(248, 250, 252, 0.72);
+}
+
+.offer-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.offer-code-row code {
+  padding: 5px 10px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.07);
+  font-weight: 800;
+  font-size: 0.82rem;
+  letter-spacing: 0.06em;
+}
+
+body[data-theme="dark"] .offer-code-row code {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.offer-copy-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: none;
+  background: #121418;
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body[data-theme="dark"] .offer-copy-btn {
+  background: var(--orange-core);
+}
+
+.offer-auto-tag {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #10B981;
+}
+
+.site-footer-screen {
+  padding-bottom: 96px;
+}
+
+@media (max-width: 640px) {
+  .sticky-purchase-bar {
+    bottom: 8px;
+    padding: 0 8px;
+  }
+  .sticky-purchase-card {
+    padding: 7px 8px;
+    gap: 6px;
+    border-radius: 16px;
+  }
+  .sticky-variant-box {
+    min-width: 106px;
+    padding: 6px 8px;
+  }
+  .sticky-variant-name {
+    font-size: 0.68rem;
+  }
+  .sticky-variant-price {
+    font-size: 0.78rem;
+  }
+  .sticky-qty-stepper {
+    height: 40px;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  .sticky-add-cart-cta,
+  .sticky-buy-now-cta {
+    height: 40px;
+    padding: 0 11px;
+    font-size: 0.78rem;
+  }
+}

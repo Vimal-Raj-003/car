@@ -9,9 +9,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=92" />
+  <link rel="stylesheet" href="styles.css?v=93" />
 </head>
-<body>
+<body class="has-sticky-promo">
+
+  <!-- =====================================================================
+       UPDATE 02 — STICKY TOP PROMO / OFFER ANNOUNCEMENT BANNER
+       ===================================================================== -->
+  <div class="sticky-promo-bar" id="stickyPromoBar" role="region" aria-label="Promotional Offers">
+    <div class="sticky-promo-inner">
+      <div class="sticky-promo-left">
+        <span class="sticky-promo-icon" aria-hidden="true">
+          <svg viewBox="0 0 20 20" fill="none">
+            <rect x="2.5" y="2.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7" />
+            <rect x="11.5" y="2.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7" />
+            <rect x="2.5" y="11.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7" />
+            <path d="M14.5 11.8v5.4M11.8 14.5h5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="sticky-promo-text">
+          Get <strong>10% OFF on Direct Orders</strong> &nbsp;&bull;&nbsp; Buy 3 at <strong>30% OFF</strong>
+        </span>
+      </div>
+      <button type="button" class="sticky-offers-btn" id="openOffersBtn">
+        <span>Offers</span>
+        <span aria-hidden="true">&rsaquo;</span>
+      </button>
+    </div>
+  </div>
 
   <!-- =====================================================================
        CONTINUOUS TRAVELLING 4K PRODUCT RIG (STARTS IN ORANGE HERO -> FLIES TO CARS!)
@@ -718,20 +743,75 @@
     </footer>
   </main>
 
-  <!-- Sticky Mobile Buy Now Bar (Visible on Scroll for Instant Conversion) -->
-  <div class="mobile-sticky-cta" id="mobileStickyCta" aria-hidden="true">
-    <div class="sticky-cta-info">
-      <strong>SMILEDRIVE<sup>&reg;</sup> Car Tray</strong>
-      <span>20 KG Load &bull; 30-Sec Fit</span>
+  <!-- UPDATE 02: Persistent Sticky Bottom Purchase Bar (Desktop & Mobile) -->
+  <div class="sticky-purchase-bar" id="stickyPurchaseBar" role="region" aria-label="Quick Purchase Bar">
+    <div class="sticky-purchase-card">
+      <button type="button" class="sticky-variant-box" id="stickyVariantCycleBtn" title="Click to switch product variant">
+        <span class="sticky-variant-name" id="stickyVariantName">Seat Tray &middot; Black</span>
+        <strong class="sticky-variant-price" id="stickyVariantPrice">&#8377;2,849</strong>
+      </button>
+
+      <div class="sticky-qty-stepper" role="group" aria-label="Quantity selector">
+        <button type="button" class="sticky-qty-btn" id="stickyQtyDec" aria-label="Decrease quantity">&minus;</button>
+        <span class="sticky-qty-val" id="stickyQtyVal">1</span>
+        <button type="button" class="sticky-qty-btn" id="stickyQtyInc" aria-label="Increase quantity">+</button>
+      </div>
+
+      <button type="button" class="sticky-add-cart-cta" id="stickyAddCartBtn">
+        Add to Cart
+      </button>
+
+      <a
+        href="https://www.amazon.in/dp/B0CRPJM4RG"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sticky-buy-now-cta"
+        id="stickyBuyNowBtn"
+      >
+        Buy Now
+      </a>
     </div>
-    <a
-      href="https://www.amazon.in/dp/B0CRPJM4RG"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="sticky-cta-btn"
-    >
-      &#9889; Buy Now &rarr;
-    </a>
+  </div>
+
+  <!-- Offers Slide-Out Drawer (Triggered by Sticky Top Promo Banner "Offers >") -->
+  <div class="utility-drawer-backdrop" id="offersDrawer" aria-hidden="true">
+    <aside class="utility-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="offersDrawerTitle">
+      <div class="utility-modal-head">
+        <h3 id="offersDrawerTitle">Active SMILEDRIVE<sup>&reg;</sup> Offers</h3>
+        <button type="button" class="utility-close-btn" data-close-utility="offersDrawer" aria-label="Close offers">&times;</button>
+      </div>
+      <div class="drawer-items-body">
+        <div class="offer-coupon-card">
+          <div class="offer-badge-pill">RECOMMENDED</div>
+          <h4>Extra 10% OFF on Direct Website Orders</h4>
+          <p>Order directly on the official SMILEDRIVE® store and get instant 10% savings + priority dispatch.</p>
+          <div class="offer-code-row">
+            <code>DIRECT10</code>
+            <button type="button" class="offer-copy-btn" data-copy-code="DIRECT10">Copy Code</button>
+          </div>
+        </div>
+
+        <div class="offer-coupon-card">
+          <div class="offer-badge-pill is-gold">FAMILY BUNDLE</div>
+          <h4>Buy 3 at 30% OFF</h4>
+          <p>Equip both rear seats + trunk organizer — flat 30% discount when you add 3 or more items to your cart.</p>
+          <div class="offer-code-row">
+            <code>BUNDLE30</code>
+            <button type="button" class="offer-copy-btn" data-copy-code="BUNDLE30">Copy Code</button>
+          </div>
+        </div>
+
+        <div class="offer-coupon-card">
+          <div class="offer-badge-pill is-dark">FREE PERK</div>
+          <h4>Free Pan-India Shipping + 1-Year Warranty</h4>
+          <p>Zero shipping fees across India with hassle-free replacement coverage on all headrest locks.</p>
+          <div class="offer-code-row">
+            <code>AUTO-APPLIED</code>
+            <span class="offer-auto-tag">Active</span>
+          </div>
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- Clean Interactive Log In / Sign Up Modal -->
@@ -875,6 +955,6 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=92"></script>
+  <script src="cinema.js?v=93"></script>
 </body>
 </html>

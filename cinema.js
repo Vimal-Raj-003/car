@@ -534,13 +534,13 @@
     }
   }
 
-  // 6. Sticky Mobile Buy Now Bar (appears smoothly once user scrolls past Hero on mobile)
-  const mobileStickyCta = document.getElementById('mobileStickyCta');
+  // 6. Sticky Bottom Purchase Bar (appears smoothly on scroll for Desktop & Mobile)
+  const stickyPurchaseBar = document.getElementById('stickyPurchaseBar');
   function updateStickyCta() {
-    if (!mobileStickyCta) return;
-    const show = window.innerWidth <= 768 && (window.scrollY || 0) > 420;
-    mobileStickyCta.classList.toggle('is-visible', show);
-    mobileStickyCta.setAttribute('aria-hidden', show ? 'false' : 'true');
+    if (!stickyPurchaseBar) return;
+    const show = (window.scrollY || 0) > 260;
+    stickyPurchaseBar.classList.toggle('is-visible', show);
+    stickyPurchaseBar.setAttribute('aria-hidden', show ? 'false' : 'true');
   }
 
   window.addEventListener('scroll', function () {
@@ -736,7 +736,7 @@
   }
 
   function openUtility(id) {
-    ['searchModal', 'wishlistDrawer', 'cartDrawer'].forEach(function (other) {
+    ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer'].forEach(function (other) {
       const el = document.getElementById(other);
       if (el) {
         const active = other === id;
@@ -769,7 +769,7 @@
   document.querySelectorAll('[data-close-utility]').forEach(function (btn) {
     btn.addEventListener('click', closeAllUtilities);
   });
-  ['searchModal', 'wishlistDrawer', 'cartDrawer'].forEach(function (id) {
+  ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('click', function (e) {
@@ -777,6 +777,86 @@
       });
     }
   });
+
+  // =========================================================================
+  // 8. UPDATE 02: STICKY TOP OFFERS DRAWER + STICKY BOTTOM PURCHASE BAR
+  // =========================================================================
+  const openOffersBtn = document.getElementById('openOffersBtn');
+  if (openOffersBtn) {
+    openOffersBtn.addEventListener('click', function () {
+      openUtility('offersDrawer');
+    });
+  }
+
+  document.querySelectorAll('[data-copy-code]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const code = btn.getAttribute('data-copy-code');
+      if (navigator.clipboard && code) {
+        navigator.clipboard.writeText(code).catch(function () {});
+      }
+      const prev = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(function () { btn.textContent = prev; }, 1600);
+    });
+  });
+
+  const STICKY_VARIANTS = [
+    { productId: 'seat-tray', label: 'Seat Tray · Black', color: 'Matte Black', price: 2849, url: 'https://www.amazon.in/dp/B0CRPJM4RG' },
+    { productId: 'pu-organizer', label: 'PU Organizer · Beige', color: 'Luxury Beige', price: 1999, url: 'https://www.amazon.in/dp/B0HRFJF633' },
+    { productId: 'pu-organizer', label: 'PU Organizer · Black', color: 'Classic Black', price: 1999, url: 'https://www.amazon.in/dp/B0HRFVZ9C8' }
+  ];
+  let stickyVariantIdx = 0;
+  let stickyQty = 1;
+
+  const stickyVariantCycleBtn = document.getElementById('stickyVariantCycleBtn');
+  const stickyVariantName = document.getElementById('stickyVariantName');
+  const stickyVariantPrice = document.getElementById('stickyVariantPrice');
+  const stickyQtyDec = document.getElementById('stickyQtyDec');
+  const stickyQtyInc = document.getElementById('stickyQtyInc');
+  const stickyQtyVal = document.getElementById('stickyQtyVal');
+  const stickyAddCartBtn = document.getElementById('stickyAddCartBtn');
+  const stickyBuyNowBtn = document.getElementById('stickyBuyNowBtn');
+
+  function renderStickyBar() {
+    const v = STICKY_VARIANTS[stickyVariantIdx];
+    if (stickyVariantName) stickyVariantName.textContent = v.label;
+    if (stickyVariantPrice) stickyVariantPrice.textContent = formatINR(v.price * stickyQty);
+    if (stickyQtyVal) stickyQtyVal.textContent = String(stickyQty);
+    if (stickyBuyNowBtn) stickyBuyNowBtn.setAttribute('href', v.url);
+  }
+
+  if (stickyVariantCycleBtn) {
+    stickyVariantCycleBtn.addEventListener('click', function () {
+      stickyVariantIdx = (stickyVariantIdx + 1) % STICKY_VARIANTS.length;
+      renderStickyBar();
+    });
+  }
+  if (stickyQtyDec) {
+    stickyQtyDec.addEventListener('click', function () {
+      if (stickyQty > 1) {
+        stickyQty -= 1;
+        renderStickyBar();
+      }
+    });
+  }
+  if (stickyQtyInc) {
+    stickyQtyInc.addEventListener('click', function () {
+      if (stickyQty < 10) {
+        stickyQty += 1;
+        renderStickyBar();
+      }
+    });
+  }
+  if (stickyAddCartBtn) {
+    stickyAddCartBtn.addEventListener('click', function () {
+      const v = STICKY_VARIANTS[stickyVariantIdx];
+      for (let k = 0; k < stickyQty; k++) {
+        addToCart(v.productId, v.color, '');
+      }
+      openUtility('cartDrawer');
+    });
+  }
+  renderStickyBar();
 
   const SEARCH_INDEX = [
     { title: 'SMILEDRIVE® Seat Tray (Foldable Backseat Table)', meta: '20 KG Load • Matte Black • ₹2,849', href: '#models' },
