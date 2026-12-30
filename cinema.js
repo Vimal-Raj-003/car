@@ -406,8 +406,7 @@
     { dockId: 'dockHero', sectionId: 'overview', key: 'overview', fitScale: 1.00 },
     { dockId: 'dockFamily', sectionId: 'family', key: 'family', fitScale: 0.90 },
     { dockId: 'dockBusiness', sectionId: 'business', key: 'business', fitScale: 0.90 },
-    { dockId: 'dockElders', sectionId: 'elders', key: 'elders', fitScale: 0.90 },
-    { dockId: 'dockFinal', sectionId: 'models', key: 'models', fitScale: 1.03 }
+    { dockId: 'dockElders', sectionId: 'elders', key: 'elders', fitScale: 0.90 }
   ];
 
   let stops = [];
@@ -510,11 +509,11 @@
     let tilt = 0;
 
     if (sy >= lastStop.anchor) {
-      // Docked inside Product 01 Buy Now card (#dockFinal); scrolls naturally off-screen on 5th scroll (#footer)!
+      // Stop travelling animation at Elders (#dockElders); scrolls naturally off-screen afterwards!
       x = lastStop.docX;
       viewY = lastStop.docY - sy;
       size = lastStop.size;
-      syncNav('models');
+      syncNav('elders');
     } else {
       const loc = locate(sy);
       const stA = stops[loc.a];
