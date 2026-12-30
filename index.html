@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=99" />
+  <link rel="stylesheet" href="styles.css?v=101" />
 </head>
 <body class="has-sticky-promo">
 
@@ -95,9 +95,19 @@
         <div class="hero-ambient-glow" aria-hidden="true"></div>
         <div class="hero-grid-pattern" aria-hidden="true"></div>
 
-        <!-- 1. ARCHITECTURAL NOTCHED TOP HEADER (WHITE LEFT NAV TAB + ORANGE RIGHT UTILITY BAR) -->
+        <!-- 1. SIGNATURE TOP-LEFT SMOOTH S-CURVE CUTOUT (FLIPPED FROM ORIGINAL BOTTOM CURVE) -->
+        <div class="hero-top-s-cutout" aria-hidden="true">
+          <svg viewBox="0 0 1440 96" preserveAspectRatio="none">
+            <path
+              class="hero-cutout-path"
+              d="M0,0 L910,0 C852,0 838,68 780,68 L28,68 C12.5,68 0,80.5 0,96 Z"
+            />
+          </svg>
+        </div>
+
+        <!-- 1B. ARCHITECTURAL NOTCHED TOP HEADER (WHITE LEFT NAV TAB + ORANGE RIGHT UTILITY BAR) -->
         <header class="hero-topbar hero-notched-topbar" id="siteHeader">
-          <!-- Left White Cutout Tab: Brand + Navigation Links -->
+          <!-- Left White S-Curve Area: Brand + Navigation Links -->
           <div class="hero-nav-notch">
             <a href="#overview" class="brand-lockup" aria-label="SMILEDRIVE Home">
               <span class="brand-text">SMILEDRIVE<sup>&reg;</sup></span>
@@ -111,14 +121,6 @@
               <a href="about.html" class="nav-link">About Us</a>
               <a href="#faq" class="nav-link">FAQ</a>
             </nav>
-
-            <!-- Smooth Concave S-Curve Corner Joining Notch to Orange Card -->
-            <svg class="notch-curve-right" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path d="M0 0 H32 C14 0 0 14 0 32 Z" fill="currentColor" />
-            </svg>
-            <svg class="notch-curve-bottom" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-              <path d="M0 0 H28 C12 0 0 12 0 28 Z" fill="currentColor" />
-            </svg>
           </div>
 
           <!-- Right Raised Orange Bar: Utility Icons + Buy Now -->
@@ -467,7 +469,7 @@
                 loop
                 muted
                 playsinline
-                preload="auto"
+                preload="none"
                 class="car-scene-img card-loop-video"
                 aria-label="Family inside car on highway trip using SMILEDRIVE Matte-Black backseat trays for feeding toddler and kids drawing"
               ></video>
@@ -494,7 +496,7 @@
                 loop
                 muted
                 playsinline
-                preload="auto"
+                preload="none"
                 class="car-scene-img card-loop-video"
                 aria-label="Business executive inside car backseat typing on laptop placed on SMILEDRIVE Matte-Black backseat tray with coffee cup, smartphone and water bottle"
               ></video>
@@ -579,7 +581,7 @@
                 loop
                 muted
                 playsinline
-                preload="auto"
+                preload="none"
                 class="car-scene-img card-loop-video"
                 aria-label="Elderly Indian Uncle and Aunty relaxing inside car backseat with SMILEDRIVE Matte-Black backseat tray holding tablet, tea, water bottle and medicines"
               ></video>
