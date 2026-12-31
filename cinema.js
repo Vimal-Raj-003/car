@@ -1840,4 +1840,17 @@
       if (nudge && !isOpen) nudge.classList.add('is-hidden');
     }, 9000);
   })();
+
+  // Password Show / Hide Eye Toggle in Login Modal
+  const authPassInput = document.getElementById('authPasswordInput');
+  const authEyeToggle = document.getElementById('authEyeToggle');
+  if (authPassInput && authEyeToggle) {
+    authEyeToggle.addEventListener('click', function () {
+      const showing = authPassInput.type === 'text';
+      authPassInput.type = showing ? 'password' : 'text';
+      authEyeToggle.classList.toggle('is-visible', !showing);
+      authEyeToggle.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+      authEyeToggle.setAttribute('title', showing ? 'Show password' : 'Hide password');
+    });
+  }
 })();

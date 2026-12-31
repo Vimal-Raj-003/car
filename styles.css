@@ -7282,3 +7282,55 @@ body[data-theme="dark"] .sd-bot-form input {
     max-height: calc(100vh - 210px);
   }
 }
+
+/* Password Show / Hide Eye Toggle inside Login Modal */
+.auth-pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.auth-pass-wrap input {
+  width: 100%;
+  padding-right: 44px !important;
+}
+
+.auth-eye-btn {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: transparent;
+  color: #64748B;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.18s ease, background-color 0.18s ease;
+}
+
+.auth-eye-btn:hover {
+  color: var(--orange-core);
+  background: rgba(249, 118, 31, 0.08);
+}
+
+.auth-eye-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.auth-eye-btn .eye-closed-svg {
+  display: none;
+}
+
+.auth-eye-btn.is-visible .eye-open-svg {
+  display: none;
+}
+
+.auth-eye-btn.is-visible .eye-closed-svg {
+  display: block;
+}
