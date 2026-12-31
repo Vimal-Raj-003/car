@@ -5821,10 +5821,22 @@ body[data-theme="dark"] .sticky-add-cart-cta {
 }
 
 /* Compact Complete E-Commerce Footer Grid */
+.about-brand-section {
+  padding-bottom: 124px !important;
+}
+
 .site-footer-screen {
+  position: relative !important;
   min-height: auto !important;
   padding-top: 28px !important;
   padding-bottom: 18px !important;
+}
+
+.footer-corner-arrow {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  z-index: 10;
 }
 
 .footer-ecom-grid {
