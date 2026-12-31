@@ -2089,16 +2089,20 @@
       fetch('/api/visit', { method: 'POST' }).catch(function () {});
     }
 
-    // 2. Real Customer Log In / Sign Up against Rust + PostgreSQL (/api/auth/login & /api/auth/register)
+    // 2. Real Customer Log In (Name + WhatsApp) / Sign Up (Gmail + Password) against Rust + PostgreSQL
     const authFormEl = document.getElementById('authForm');
     const authModeTabs = document.getElementById('authModeTabs');
-    const authNameWrap = document.getElementById('authNameWrap');
     const authNameInput = document.getElementById('authNameInput');
+    const authWhatsappWrap = document.getElementById('authWhatsappWrap');
+    const authWhatsappInput = document.getElementById('authWhatsappInput');
+    const authEmailWrap = document.getElementById('authEmailWrap');
     const authEmailInput = document.getElementById('authEmailInput');
+    const authPassWrap = document.getElementById('authPassWrap');
     const authPassEl = document.getElementById('authPasswordInput');
     const authSubmitBtn = document.getElementById('authSubmitBtn');
     const authFeedback = document.getElementById('authFeedbackMsg');
     const authTitle = document.getElementById('authModalTitle');
+    const authSub = document.getElementById('authModalSub');
     const authLoggedInBox = document.getElementById('authLoggedInBox');
     const authUserName = document.getElementById('authUserName');
     const authUserEmail = document.getElementById('authUserEmail');
@@ -2107,16 +2111,19 @@
 
     function setAuthMode(mode) {
       authMode = mode;
-      if (authNameWrap) authNameWrap.hidden = mode !== 'register';
-      if (authSubmitBtn) authSubmitBtn.textContent = mode === 'register' ? 'Create Account' : 'Log In';
-      if (authTitle) authTitle.textContent = mode === 'register' ? 'Create Account' : 'Welcome Back';
+      const isReg = mode === 'register';
+      if (authWhatsappWrap) authWhatsappWrap.hidden = isReg;
+      if (authEmailWrap) authEmailWrap.hidden = !isReg;
+      if (authPassWrap) authPassWrap.hidden = !isReg;
+      if (authSubmitBtn) authSubmitBtn.textContent = isReg ? 'Create Account & Sign In →' : 'Log In Instantly →';
+      if (authTitle) authTitle.textContent = isReg ? 'Create Account' : 'Quick Log In';
+      if (authSub) authSub.textContent = isReg
+        ? 'Sign up with your Gmail & create a SMILEDRIVE® password.'
+        : 'Enter your name & WhatsApp number for instant access.';
       if (authFeedback) authFeedback.hidden = true;
       if (authModeTabs) {
         authModeTabs.querySelectorAll('.auth-tab-btn').forEach(function (b) {
-          const active = b.getAttribute('data-auth-mode') === mode;
-          b.style.background = active ? '#FFFFFF' : 'transparent';
-          b.style.color = active ? '#111317' : '#64748B';
-          b.style.boxShadow = active ? '0 2px 6px rgba(0,0,0,0.06)' : 'none';
+          b.classList.toggle('is-active', b.getAttribute('data-auth-mode') === mode);
         });
       }
     }
@@ -2129,7 +2136,8 @@
       if (authFormEl) authFormEl.hidden = loggedIn;
       if (authModeTabs) authModeTabs.style.display = loggedIn ? 'none' : 'flex';
       if (loggedIn && user) {
-        if (authTitle) authTitle.textContent = 'Signed In';
+        if (authTitle) authTitle.textContent = 'Account Active';
+        if (authSub) authSub.textContent = 'You are signed in to SMILEDRIVE®.';
         if (authUserName) authUserName.textContent = 'Welcome, ' + (user.name || 'Member') + '!';
         if (authUserEmail) authUserEmail.textContent = user.email || '';
       } else {
@@ -2152,64 +2160,69 @@
       });
     }
 
+    function showAuthFeedback(msg, isError) {
+      if (!authFeedback) return;
+      authFeedback.hidden = false;
+      authFeedback.style.color = isError ? '#DC2626' : '#059669';
+      authFeedback.style.background = isError ? 'rgba(220,38,38,0.08)' : 'rgba(5,150,105,0.1)';
+      authFeedback.textContent = msg;
+    }
+
     if (authFormEl) {
-      // Replace any legacy submit listener by capturing cleanly
       authFormEl.addEventListener('submit', function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
-        const email = authEmailInput ? authEmailInput.value.trim() : '';
-        const password = authPassEl ? authPassEl.value.trim() : '';
         const name = authNameInput ? authNameInput.value.trim() : '';
-        if (!email || !password) return;
+        if (authFeedback) authFeedback.hidden = true;
+
+        let endpoint = '/api/auth/whatsapp-login';
+        let payload = {};
+        if (authMode === 'login') {
+          const wa = authWhatsappInput ? authWhatsappInput.value.trim() : '';
+          if (name.length < 2) { showAuthFeedback('Please enter your full name.', true); return; }
+          if (wa.replace(/\D/g, '').length < 10) { showAuthFeedback('Please enter a valid 10-digit WhatsApp number.', true); return; }
+          endpoint = '/api/auth/whatsapp-login';
+          payload = { name: name, whatsapp: wa };
+        } else {
+          const email = authEmailInput ? authEmailInput.value.trim() : '';
+          const password = authPassEl ? authPassEl.value.trim() : '';
+          if (!email || !email.includes('@')) { showAuthFeedback('Please enter a valid Gmail address.', true); return; }
+          if (password.length < 4) { showAuthFeedback('Password must be at least 4 characters.', true); return; }
+          endpoint = '/api/auth/register';
+          payload = { name: name || undefined, email: email, password: password };
+        }
 
         if (authSubmitBtn) {
           authSubmitBtn.disabled = true;
-          authSubmitBtn.textContent = authMode === 'register' ? 'Creating...' : 'Signing In...';
+          authSubmitBtn.textContent = authMode === 'register' ? 'Creating Account...' : 'Logging In...';
         }
-        if (authFeedback) authFeedback.hidden = true;
 
-        const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
         fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: email, password: password, name: name || undefined })
+          body: JSON.stringify(payload)
         })
           .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
           .then(function (res) {
             if (authSubmitBtn) {
               authSubmitBtn.disabled = false;
-              authSubmitBtn.textContent = authMode === 'register' ? 'Create Account' : 'Log In';
+              authSubmitBtn.textContent = authMode === 'register' ? 'Create Account & Sign In →' : 'Log In Instantly →';
             }
             if (!res.ok) {
-              if (authFeedback) {
-                authFeedback.hidden = false;
-                authFeedback.style.color = '#DC2626';
-                authFeedback.textContent = res.data.error || 'Login failed. Please check credentials.';
-              }
+              showAuthFeedback(res.data.error || 'Could not sign in. Please try again.', true);
               return;
             }
             localStorage.setItem(TOKEN_KEY, res.data.token);
             localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
-            if (authFeedback) {
-              authFeedback.hidden = false;
-              authFeedback.style.color = '#059669';
-              authFeedback.textContent = res.data.message || 'Signed in!';
-            }
+            showAuthFeedback(res.data.message || 'Signed in!', false);
             renderLoggedInState();
-            if (res.data.user && res.data.user.role === 'superadmin') {
-              window.location.href = 'admin.html';
-            }
           })
           .catch(function () {
             if (authSubmitBtn) {
               authSubmitBtn.disabled = false;
-              authSubmitBtn.textContent = authMode === 'register' ? 'Create Account' : 'Log In';
+              authSubmitBtn.textContent = authMode === 'register' ? 'Create Account & Sign In →' : 'Log In Instantly →';
             }
-            if (authFeedback) {
-              authFeedback.hidden = false;
-              authFeedback.style.color = '#DC2626';
-              authFeedback.textContent = 'Server unreachable. Please try again.';
-            }
+            showAuthFeedback('Server unreachable. Please try again.', true);
           });
       }, true);
     }

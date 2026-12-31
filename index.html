@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=156" />
+  <link rel="stylesheet" href="styles.css?v=157" />
 </head>
 <body class="has-sticky-promo">
 
@@ -1088,35 +1088,51 @@
     </aside>
   </div>
 
-  <!-- Clean Interactive Log In / Sign Up Modal -->
+  <!-- Clean Professional Log In (Name + WhatsApp) / Sign Up (Gmail + Password) Modal -->
   <div class="auth-modal-backdrop" id="authModal" aria-hidden="true">
     <div class="auth-modal-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+      <div class="auth-top-accent" aria-hidden="true"></div>
       <button type="button" class="auth-close-btn" id="authCloseBtn" aria-label="Close">&times;</button>
       <span class="auth-kicker">SMILEDRIVE<sup>&reg;</sup> MEMBER ACCESS</span>
-      <h3 id="authModalTitle">Welcome Back</h3>
-      <p class="auth-sub" id="authModalSub">Sign in to view your SMILEDRIVE&reg; orders &amp; saved car fitment.</p>
-      <div class="auth-mode-tabs" id="authModeTabs" style="display:flex;gap:6px;margin:10px 0 14px;background:#F1F5F9;padding:4px;border-radius:10px;">
-        <button type="button" class="auth-tab-btn is-active" data-auth-mode="login" style="flex:1;height:34px;border-radius:8px;font-weight:700;font-size:0.8rem;cursor:pointer;background:#FFFFFF;color:#111317;box-shadow:0 2px 6px rgba(0,0,0,0.06);">Log In</button>
-        <button type="button" class="auth-tab-btn" data-auth-mode="register" style="flex:1;height:34px;border-radius:8px;font-weight:700;font-size:0.8rem;cursor:pointer;background:transparent;color:#64748B;">Sign Up</button>
+      <h3 id="authModalTitle">Quick Log In</h3>
+      <p class="auth-sub" id="authModalSub">Enter your name &amp; WhatsApp number for instant access.</p>
+
+      <div class="auth-mode-tabs" id="authModeTabs">
+        <button type="button" class="auth-tab-btn is-active" data-auth-mode="login">Log In</button>
+        <button type="button" class="auth-tab-btn" data-auth-mode="register">Sign Up</button>
       </div>
-      <div id="authLoggedInBox" hidden style="padding:14px;border-radius:14px;background:#F0FDF4;border:1px solid #BBF7D0;margin-bottom:12px;">
-        <strong id="authUserName" style="display:block;color:#166534;font-size:0.95rem;"></strong>
-        <span id="authUserEmail" style="display:block;color:#15803D;font-size:0.78rem;margin-bottom:10px;"></span>
-        <button type="button" id="authLogoutBtn" style="height:34px;padding:0 14px;border-radius:8px;background:#111317;color:#FFFFFF;font-size:0.76rem;font-weight:700;cursor:pointer;">Sign Out</button>
+
+      <div id="authLoggedInBox" class="auth-signed-card" hidden>
+        <div class="auth-signed-badge">&#10003; Signed In</div>
+        <strong id="authUserName"></strong>
+        <span id="authUserEmail"></span>
+        <button type="button" id="authLogoutBtn" class="auth-logout-btn">Sign Out</button>
       </div>
-      <form class="auth-form" id="authForm">
-        <label id="authNameWrap" hidden>
+
+      <form class="auth-form" id="authForm" novalidate>
+        <label id="authNameWrap">
           <span>Full Name</span>
-          <input type="text" id="authNameInput" placeholder="Your full name" />
+          <input type="text" id="authNameInput" placeholder="Enter your name" required />
         </label>
-        <label>
-          <span>Email Address</span>
-          <input type="email" id="authEmailInput" placeholder="you@example.com" required />
+
+        <!-- Shown ONLY in Log In tab -->
+        <label id="authWhatsappWrap">
+          <span>WhatsApp Number</span>
+          <div class="auth-phone-wrap">
+            <span class="auth-phone-prefix">+91</span>
+            <input type="tel" id="authWhatsappInput" placeholder="98765 43210" maxlength="14" />
+          </div>
         </label>
-        <label>
-          <span>Password</span>
+
+        <!-- Shown ONLY in Sign Up tab -->
+        <label id="authEmailWrap" hidden>
+          <span>Gmail Address</span>
+          <input type="email" id="authEmailInput" placeholder="yourname@gmail.com" />
+        </label>
+        <label id="authPassWrap" hidden>
+          <span>Create Website Password</span>
           <div class="auth-pass-wrap">
-            <input type="password" id="authPasswordInput" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required />
+            <input type="password" id="authPasswordInput" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" />
             <button type="button" class="auth-eye-btn" id="authEyeToggle" aria-label="Show password" title="Show password">
               <svg class="eye-open-svg" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M2.2 12s3.6-6.5 9.8-6.5S21.8 12 21.8 12s-3.6 6.5-9.8 6.5S2.2 12 2.2 12Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" />
@@ -1128,11 +1144,13 @@
             </button>
           </div>
         </label>
-        <p id="authFeedbackMsg" hidden style="font-size:0.78rem;font-weight:700;margin:2px 0 4px;"></p>
-        <button type="submit" class="auth-submit-btn" id="authSubmitBtn">Log In</button>
+
+        <p id="authFeedbackMsg" class="auth-feedback-msg" hidden></p>
+        <button type="submit" class="auth-submit-btn" id="authSubmitBtn">Log In Instantly &rarr;</button>
       </form>
-      <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(15,23,42,0.08);text-align:center;font-size:0.76rem;color:#64748B;">
-        Store Owner? <a href="admin.html" style="color:#EA580C;font-weight:700;text-decoration:none;">Super Admin Login &rarr;</a>
+
+      <div class="auth-admin-foot">
+        Store Owner? <a href="admin.html">Super Admin Login &rarr;</a>
       </div>
     </div>
   </div>
@@ -1400,6 +1418,6 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=149"></script>
+  <script src="cinema.js?v=150"></script>
 </body>
 </html>

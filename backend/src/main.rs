@@ -112,9 +112,11 @@ async fn init_db(pool: &Pool) {
                 password_hash TEXT NOT NULL,
                 role TEXT NOT NULL DEFAULT 'customer',
                 car_model TEXT NOT NULL DEFAULT 'Not specified',
+                whatsapp TEXT NOT NULL DEFAULT '',
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
                 last_login_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
+            ALTER TABLE users ADD COLUMN IF NOT EXISTS whatsapp TEXT NOT NULL DEFAULT '';
 
             CREATE TABLE IF NOT EXISTS products (
                 id BIGSERIAL PRIMARY KEY,
@@ -334,6 +336,55 @@ async fn health(State(state): State<Arc<AppState>>) -> Result<Json<HealthResp>, 
         status: "ok",
         engine: "rust-axum",
         database: "postgresql-16",
+    }))
+}
+
+#[derive(Deserialize)]
+struct WhatsappLoginReq {
+    name: String,
+    whatsapp: String,
+}
+
+async fn whatsapp_login(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<WhatsappLoginReq>,
+) -> Result<Json<AuthResp>, (StatusCode, Json<ApiError>)> {
+    let name = req.name.trim().to_string();
+    let digits: String = req.whatsapp.chars().filter(|c| c.is_ascii_digit()).collect();
+    if name.len() < 2 {
+        return Err(err_resp(StatusCode::BAD_REQUEST, "Please enter your name"));
+    }
+    if digits.len() < 10 {
+        return Err(err_resp(StatusCode::BAD_REQUEST, "Please enter a valid 10-digit WhatsApp number"));
+    }
+    let clean_wa = if digits.len() > 10 { format!("+{}", digits) } else { format!("+91{}", digits) };
+    let synthetic_email = format!("{}@whatsapp.smiledrive.in", digits);
+    let ph = hash_password(&digits, &make_salt());
+
+    let client = state.pool.get().await.map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let row = client
+        .query_one(
+            "INSERT INTO users (email, name, password_hash, role, car_model, whatsapp)
+             VALUES ($1, $2, $3, 'customer', 'Not checked yet', $4)
+             ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, whatsapp = EXCLUDED.whatsapp, last_login_at = NOW()
+             RETURNING id, email, name, role, car_model",
+            &[&synthetic_email, &name, &ph, &clean_wa],
+        )
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let user = UserDto {
+        id: row.get(0),
+        email: clean_wa.clone(),
+        name: row.get(2),
+        role: row.get(3),
+        car_model: row.get(4),
+    };
+    let token = sign_token(&state.jwt_secret, user.id, &user.email, &user.role);
+    Ok(Json(AuthResp {
+        token,
+        user,
+        message: format!("Welcome, {}! Signed in with WhatsApp.", name),
     }))
 }
 
@@ -780,6 +831,7 @@ async fn main() {
         .route("/api/health", get(health))
         .route("/api/visit", post(record_visit))
         .route("/api/auth/register", post(register_user))
+        .route("/api/auth/whatsapp-login", post(whatsapp_login))
         .route("/api/auth/login", post(login_user))
         .route("/api/auth/admin-login", post(admin_login))
         .route("/api/auth/me", get(auth_me))

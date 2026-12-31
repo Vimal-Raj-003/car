@@ -7515,3 +7515,206 @@ body[data-theme="dark"] .card-icon-btn {
   color: #F8FAFC;
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
+
+/* ==========================================================================
+   COMPACT, EXECUTIVE PROFESSIONAL POPUPS (AUTH, BUY CHANNEL, OFFER, POLICY)
+   ========================================================================== */
+.auth-modal-backdrop,
+.utility-modal-backdrop,
+.celebration-modal-backdrop {
+  padding: 24px 16px !important;
+}
+
+.auth-modal-card,
+.utility-modal-card {
+  position: relative;
+  width: 100% !important;
+  max-width: 410px !important;
+  max-height: calc(100vh - 56px) !important;
+  overflow-y: auto !important;
+  padding: 24px 24px 20px !important;
+  border-radius: 22px !important;
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.34) !important;
+}
+
+body[data-theme="dark"] .auth-modal-card,
+body[data-theme="dark"] .utility-modal-card {
+  background: #14171F !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.auth-top-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #FB8A3C, #F9761F, #EA580C);
+  border-radius: 22px 22px 0 0;
+}
+
+.auth-modal-card h3 {
+  font-size: 1.32rem !important;
+  margin: 4px 0 4px !important;
+}
+
+.auth-modal-card .auth-sub {
+  font-size: 0.78rem !important;
+  margin-bottom: 14px !important;
+  line-height: 1.45 !important;
+}
+
+.auth-mode-tabs {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #F1F5F9;
+}
+
+body[data-theme="dark"] .auth-mode-tabs {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.auth-tab-btn {
+  flex: 1;
+  height: 34px;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #64748B;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.auth-tab-btn.is-active {
+  background: #FFFFFF;
+  color: #111317;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+}
+
+.auth-form {
+  gap: 11px !important;
+}
+
+.auth-form label span {
+  font-size: 0.74rem !important;
+  margin-bottom: 4px !important;
+}
+
+.auth-form input {
+  height: 42px !important;
+  border-radius: 11px !important;
+  font-size: 0.85rem !important;
+}
+
+.auth-phone-wrap {
+  display: flex;
+  align-items: center;
+  border: 1.4px solid rgba(15, 23, 42, 0.15);
+  border-radius: 11px;
+  background: #F8FAFC;
+  overflow: hidden;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.auth-phone-wrap:focus-within {
+  border-color: var(--orange-core);
+  background: #FFFFFF;
+}
+
+.auth-phone-prefix {
+  padding: 0 12px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #334155;
+  border-right: 1px solid rgba(15, 23, 42, 0.1);
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.auth-phone-wrap input {
+  border: none !important;
+  background: transparent !important;
+  flex: 1;
+  padding: 0 12px !important;
+  outline: none !important;
+}
+
+.auth-submit-btn {
+  height: 44px !important;
+  border-radius: 12px !important;
+  background: linear-gradient(135deg, #FB8A3C, #EA580C) !important;
+  color: #FFFFFF !important;
+  font-size: 0.88rem !important;
+  font-weight: 800 !important;
+  box-shadow: 0 8px 20px rgba(249, 118, 31, 0.28) !important;
+}
+
+.auth-feedback-msg {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(220, 38, 38, 0.08);
+}
+
+.auth-signed-card {
+  padding: 16px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #F0FDF4, #ECFDF5);
+  border: 1px solid #BBF7D0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+
+.auth-signed-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #059669;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.auth-signed-card strong { font-size: 1rem; color: #14532D; }
+.auth-signed-card span { font-size: 0.78rem; color: #166534; margin-bottom: 8px; }
+
+.auth-logout-btn {
+  width: fit-content;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  background: #111317;
+  color: #FFFFFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.auth-admin-foot {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(15, 23, 42, 0.08);
+  text-align: center;
+  font-size: 0.74rem;
+  color: #64748B;
+}
+
+.auth-admin-foot a {
+  color: var(--orange-deep);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.celebration-modal-card {
+  max-width: 430px !important;
+  padding: 24px 22px 20px !important;
+  border-radius: 22px !important;
+}
