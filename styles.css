@@ -93,6 +93,20 @@ body.rig-ready.hero-scrolled .travelling-product-rig {
   opacity: 1;
 }
 
+.stage-engineering {
+  min-height: auto !important;
+  padding-top: 56px !important;
+  padding-bottom: 56px !important;
+}
+
+.models-showcase {
+  padding-top: 24px !important;
+}
+
+.models-top-banner {
+  margin-top: 0 !important;
+}
+
 .stage-engineering .stage-dock-slot {
   background: var(--orange-core);
   border-radius: 18px;
@@ -122,7 +136,21 @@ body.rig-ready.hero-scrolled .travelling-product-rig {
   visibility: visible;
 }
 
-body.rig-ready .stage-engineering .stage-dock-slot {
+body.rig-ready .stage-engineering {
+  min-height: auto !important;
+  padding-top: 56px !important;
+  padding-bottom: 56px !important;
+}
+
+.models-showcase {
+  padding-top: 24px !important;
+}
+
+.models-top-banner {
+  margin-top: 0 !important;
+}
+
+.stage-engineering .stage-dock-slot {
   background: var(--orange-core);
   border-radius: 18px;
   padding: 8px;
