@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=114" />
+  <link rel="stylesheet" href="styles.css?v=115" />
 </head>
 <body class="has-sticky-promo">
 
@@ -327,7 +327,7 @@
           </div>
         </div>
 
-        <!-- 2B. INTEGRATED HERO VEHICLE COMPATIBILITY SELECTOR BAR (ABOVE THE FOLD) -->
+        <!-- 2B. INTEGRATED HERO VEHICLE COMPATIBILITY SELECTOR BAR (CURVED PILL + DROPDOWN & TYPEABLE) -->
         <div class="hero-compat-dock" id="compatibility" aria-label="Vehicle Compatibility Selector">
           <form class="compat-filter-bar hero-compat-bar" id="vehicleCompatForm" novalidate>
             <label class="compat-field">
@@ -345,34 +345,56 @@
 
             <label class="compat-field">
               <span>Vehicle</span>
-              <select id="compatVehicleType">
-                <option value="">Type</option>
-                <option value="Hatchback">Hatchback</option>
-                <option value="Sedan">Sedan</option>
-                <option value="Compact SUV">Compact SUV</option>
-                <option value="SUV / MUV">SUV / MUV</option>
-              </select>
+              <input
+                type="text"
+                id="compatVehicleType"
+                list="compatVehicleTypeList"
+                placeholder="Type or select..."
+                autocomplete="off"
+              />
+              <datalist id="compatVehicleTypeList">
+                <option value="Hatchback"></option>
+                <option value="Sedan"></option>
+                <option value="Compact SUV"></option>
+                <option value="SUV / MUV"></option>
+                <option value="EV / Luxury"></option>
+              </datalist>
             </label>
 
             <label class="compat-field">
               <span>Make (OEM)</span>
-              <select id="compatOem" disabled>
-                <option value="">Make</option>
-              </select>
+              <input
+                type="text"
+                id="compatOem"
+                list="compatOemList"
+                placeholder="Type or select..."
+                autocomplete="off"
+              />
+              <datalist id="compatOemList"></datalist>
             </label>
 
             <label class="compat-field">
               <span>Model</span>
-              <select id="compatModel" disabled>
-                <option value="">Model</option>
-              </select>
+              <input
+                type="text"
+                id="compatModel"
+                list="compatModelList"
+                placeholder="Type or select..."
+                autocomplete="off"
+              />
+              <datalist id="compatModelList"></datalist>
             </label>
 
             <label class="compat-field">
               <span>Year</span>
-              <select id="compatYear" disabled>
-                <option value="">Year</option>
-              </select>
+              <input
+                type="text"
+                id="compatYear"
+                list="compatYearList"
+                placeholder="Year..."
+                autocomplete="off"
+              />
+              <datalist id="compatYearList"></datalist>
             </label>
 
             <button type="submit" class="compat-check-btn" id="compatCheckBtn">
@@ -1131,6 +1153,6 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=113"></script>
+  <script src="cinema.js?v=115"></script>
 </body>
 </html>

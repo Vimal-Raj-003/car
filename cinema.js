@@ -613,35 +613,53 @@
 
   const VEHICLE_MATRIX = {
     'Hatchback': {
-      'Maruti Suzuki': ['Swift', 'Baleno', 'WagonR', 'Alto K10', 'Ignis'],
+      'Maruti Suzuki': ['Swift', 'Baleno', 'WagonR', 'Alto K10', 'Ignis', 'Celerio'],
       'Hyundai': ['i20', 'Grand i10 Nios'],
-      'Tata': ['Altroz', 'Tiago'],
-      'Toyota': ['Glanza']
+      'Tata': ['Altroz', 'Tiago', 'Tiago EV'],
+      'Toyota': ['Glanza'],
+      'Renault': ['Kwid'],
+      'Citroen': ['C3', 'eC3']
     },
     'Sedan': {
       'Maruti Suzuki': ['Dzire', 'Ciaz'],
       'Honda': ['City', 'Amaze'],
       'Hyundai': ['Verna', 'Aura'],
-      'Volkswagen / Skoda': ['Virtus', 'Slavia']
+      'Tata': ['Tigor', 'Tigor EV'],
+      'Volkswagen': ['Virtus'],
+      'Skoda': ['Slavia']
     },
     'Compact SUV': {
       'Hyundai': ['Creta', 'Venue', 'Exter'],
-      'Tata': ['Nexon', 'Punch', 'Curvv'],
+      'Tata': ['Nexon', 'Nexon EV', 'Punch', 'Punch EV', 'Curvv'],
       'Maruti Suzuki': ['Brezza', 'Fronx', 'Grand Vitara'],
-      'Kia': ['Seltos', 'Sonet'],
-      'Mahindra': ['XUV 3XO']
+      'Kia': ['Seltos', 'Sonet', 'Syros'],
+      'Mahindra': ['XUV 3XO', 'XUV400'],
+      'Toyota': ['Urban Cruiser Hyryder', 'Taisor'],
+      'Honda': ['Elevate'],
+      'Skoda': ['Kushaq', 'Kylaq'],
+      'Volkswagen': ['Taigun'],
+      'Renault': ['Kiger'],
+      'Nissan': ['Magnite']
     },
     'SUV / MUV': {
-      'Mahindra': ['XUV700', 'Scorpio-N', 'Thar Roxx', 'Bolero Neo'],
+      'Mahindra': ['XUV700', 'Scorpio-N', 'Scorpio Classic', 'Thar Roxx', 'Bolero Neo', 'BE 6', 'XEV 9e'],
       'Tata': ['Harrier', 'Safari'],
-      'Toyota': ['Innova Hycross', 'Innova Crysta', 'Fortuner'],
-      'Maruti Suzuki': ['Ertiga', 'XL6'],
-      'Kia': ['Carens'],
-      'MG': ['Hector', 'Astor']
+      'Toyota': ['Innova Hycross', 'Innova Crysta', 'Fortuner', 'Rumion'],
+      'Maruti Suzuki': ['Ertiga', 'XL6', 'Invicto'],
+      'Kia': ['Carens', 'Carnival'],
+      'MG': ['Hector', 'Hector Plus', 'Astor', 'Windsor EV'],
+      'Jeep': ['Compass', 'Meridian']
+    },
+    'EV / Luxury': {
+      'BYD': ['Atto 3', 'Seal', 'eMAX 7'],
+      'MG': ['ZS EV', 'Windsor EV', 'Comet EV'],
+      'Mercedes-Benz': ['C-Class', 'E-Class', 'GLA', 'GLC'],
+      'BMW': ['3 Series', '5 Series', 'X1', 'X3', 'X5'],
+      'Audi': ['A4', 'A6', 'Q3', 'Q5']
     }
   };
 
-  const MFG_YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019 & Earlier'];
+  const MFG_YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020', '2019', '2018', '2017 & Earlier'];
 
   // State for Cart & Wishlist
   let cartItems = [
@@ -1144,13 +1162,16 @@
     setTimeout(tickTypewriter, 600);
   }
 
-  // Cascading Vehicle Compatibility Selector Logic
+  // Cascading + Typeable Vehicle Compatibility Selector Logic (Dropdown AND Free Typing!)
   const compatProduct = document.getElementById('compatProduct');
   const compatColor = document.getElementById('compatColor');
   const compatVehicleType = document.getElementById('compatVehicleType');
   const compatOem = document.getElementById('compatOem');
   const compatModel = document.getElementById('compatModel');
   const compatYear = document.getElementById('compatYear');
+  const compatOemList = document.getElementById('compatOemList');
+  const compatModelList = document.getElementById('compatModelList');
+  const compatYearList = document.getElementById('compatYearList');
   const vehicleCompatForm = document.getElementById('vehicleCompatForm');
   const compatResultCard = document.getElementById('compatResultCard');
   const compatResultHeadline = document.getElementById('compatResultHeadline');
@@ -1166,6 +1187,33 @@
     el.disabled = items.length === 0;
   }
 
+  function populateDatalist(listEl, items) {
+    if (!listEl) return;
+    const unique = Array.from(new Set(items));
+    listEl.innerHTML = unique.map(function (v) { return '<option value="' + v + '"></option>'; }).join('');
+  }
+
+  function getAllOems(vType) {
+    if (vType && VEHICLE_MATRIX[vType]) return Object.keys(VEHICLE_MATRIX[vType]);
+    const all = [];
+    Object.keys(VEHICLE_MATRIX).forEach(function (t) {
+      Object.keys(VEHICLE_MATRIX[t]).forEach(function (m) { all.push(m); });
+    });
+    return all;
+  }
+
+  function getAllModels(vType, oem) {
+    const models = [];
+    const types = (vType && VEHICLE_MATRIX[vType]) ? [vType] : Object.keys(VEHICLE_MATRIX);
+    types.forEach(function (t) {
+      const oems = (oem && VEHICLE_MATRIX[t][oem]) ? [oem] : Object.keys(VEHICLE_MATRIX[t]);
+      oems.forEach(function (m) {
+        (VEHICLE_MATRIX[t][m] || []).forEach(function (md) { models.push(md); });
+      });
+    });
+    return models;
+  }
+
   function syncColors() {
     if (!compatProduct || !compatColor) return;
     const prod = PRODUCTS_CATALOG[compatProduct.value] || PRODUCTS_CATALOG['seat-tray'];
@@ -1177,34 +1225,29 @@
     compatProduct.addEventListener('change', syncColors);
   }
 
+  // Initialize all datalists immediately so users can pick OR type any car right away!
+  populateDatalist(compatOemList, getAllOems(''));
+  populateDatalist(compatModelList, getAllModels('', ''));
+  populateDatalist(compatYearList, MFG_YEARS);
+
   if (compatVehicleType) {
-    compatVehicleType.addEventListener('change', function () {
-      const vType = compatVehicleType.value;
-      const oems = vType && VEHICLE_MATRIX[vType] ? Object.keys(VEHICLE_MATRIX[vType]) : [];
-      populateSelect(compatOem, oems, 'Select Make');
-      populateSelect(compatModel, [], 'Select Model');
-      populateSelect(compatYear, [], 'Select Year');
-      if (compatResultCard) compatResultCard.hidden = true;
-    });
+    const onTypeChange = function () {
+      const vType = compatVehicleType.value.trim();
+      populateDatalist(compatOemList, getAllOems(vType));
+      populateDatalist(compatModelList, getAllModels(vType, compatOem ? compatOem.value.trim() : ''));
+    };
+    compatVehicleType.addEventListener('input', onTypeChange);
+    compatVehicleType.addEventListener('change', onTypeChange);
   }
 
   if (compatOem) {
-    compatOem.addEventListener('change', function () {
-      const vType = compatVehicleType ? compatVehicleType.value : '';
-      const oem = compatOem.value;
-      const models = (vType && oem && VEHICLE_MATRIX[vType] && VEHICLE_MATRIX[vType][oem]) ? VEHICLE_MATRIX[vType][oem] : [];
-      populateSelect(compatModel, models, 'Select Model');
-      populateSelect(compatYear, [], 'Select Year');
-      if (compatResultCard) compatResultCard.hidden = true;
-    });
-  }
-
-  if (compatModel) {
-    compatModel.addEventListener('change', function () {
-      const years = compatModel.value ? MFG_YEARS : [];
-      populateSelect(compatYear, years, 'Select Year');
-      if (compatResultCard) compatResultCard.hidden = true;
-    });
+    const onOemChange = function () {
+      const vType = compatVehicleType ? compatVehicleType.value.trim() : '';
+      const oem = compatOem.value.trim();
+      populateDatalist(compatModelList, getAllModels(vType, oem));
+    };
+    compatOem.addEventListener('input', onOemChange);
+    compatOem.addEventListener('change', onOemChange);
   }
 
   function showFitmentResult() {
