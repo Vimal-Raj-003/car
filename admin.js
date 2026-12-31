@@ -89,14 +89,13 @@
 
   async function fetchLiveDashboard() {
     try {
-      const [overview, products, orders, customers, chats] = await Promise.all([
+      const [overview, products, orders, customers] = await Promise.all([
         apiFetch('/api/admin/overview'),
         apiFetch('/api/products'),
         apiFetch('/api/orders'),
-        apiFetch('/api/customers'),
-        apiFetch('/api/chats')
+        apiFetch('/api/customers')
       ]);
-      liveState = { overview, products, orders, customers, chats };
+      liveState = { overview, products, orders, customers, chats: [] };
       renderAll();
     } catch (e) {
       console.error('Admin load error:', e);
@@ -122,7 +121,6 @@
 
     document.getElementById('navProdCount').textContent = products.length;
     document.getElementById('navOrderCount').textContent = orders.length;
-    document.getElementById('navChatCount').textContent = chats.length;
     document.getElementById('demoModeLabel').textContent = demoMode ? 'Starter Data: ON' : 'Live Postgres Only';
 
     document.getElementById('kpiRevenue').textContent = formatINR(totalRevenue);
@@ -132,7 +130,6 @@
     document.getElementById('kpiVisitors').textContent = visitors;
     document.getElementById('kpiLoginsTag').textContent = customers.length + ' Registered (PG)';
     document.getElementById('kpiProducts').textContent = products.length;
-    document.getElementById('kpiChats').textContent = chats.length;
 
     document.getElementById('payTotalPaid').textContent = formatINR(totalRevenue);
     document.getElementById('payPaidCount').textContent = paidOrders.length + ' paid transactions';
@@ -212,18 +209,6 @@
           ${p.core ? '<span class="kpi-tag">Core Product</span>' : `<button type="button" class="del-prod-btn" data-del-prod="${p.id}">Remove</button>`}
         </div>
       </article>`).join('');
-
-    document.getElementById('botTotalChats').textContent = chats.length;
-    document.getElementById('botFitmentQs').textContent = chats.filter(c => /fit|car|creta|swift|nexon/i.test(c.q + c.topic)).length;
-    document.getElementById('botOfferQs').textContent = chats.filter(c => /offer|10%|20%|discount/i.test(c.q + c.topic)).length;
-    document.getElementById('chatLogsList').innerHTML = chats.length
-      ? chats.map(c => `
-        <div class="chat-log-item">
-          <div class="chat-log-top"><span>${c.topic || 'General'}</span><span>${c.time}</span></div>
-          <div class="chat-log-q">Customer: "${c.q}"</div>
-          <div class="chat-log-a">AI: ${c.a}</div>
-        </div>`).join('')
-      : '<p style="color:#64748B;font-size:0.84rem;padding:18px;text-align:center;">No live chat logs in PostgreSQL yet. Ask the AI Chatbot on your store!</p>';
 
     renderCharts(orders);
   }
@@ -466,11 +451,6 @@
     const btn = e.target.closest('[data-del-prod]');
     if (!btn) return;
     await apiFetch('/api/products/' + btn.dataset.delProd, { method: 'DELETE' });
-    fetchLiveDashboard();
-  });
-
-  document.getElementById('clearChatsBtn').addEventListener('click', async () => {
-    await apiFetch('/api/chats', { method: 'DELETE' });
     fetchLiveDashboard();
   });
 
