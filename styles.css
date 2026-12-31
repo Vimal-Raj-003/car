@@ -5935,35 +5935,41 @@ body[data-theme="dark"] .sticky-add-cart-cta {
 .site-footer-screen {
   position: relative !important;
   min-height: auto !important;
-  padding-top: 28px !important;
-  padding-bottom: 18px !important;
+  padding-top: 20px !important;
+  padding-bottom: 12px !important;
 }
 
 .footer-corner-arrow {
   position: absolute;
-  top: 20px;
+  top: 16px;
   right: 22px;
   z-index: 10;
 }
 
 .footer-ecom-grid {
   display: grid;
-  grid-template-columns: 1.45fr 0.85fr 0.95fr 1.05fr;
-  gap: 22px;
-  padding-bottom: 18px;
+  grid-template-columns: 1.4fr 1fr 0.95fr 1fr;
+  gap: 18px;
+  padding-bottom: 12px;
   border-bottom: none;
+}
+
+.footer-links-col:first-of-type ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  gap: 4px 18px;
 }
 
 .footer-social-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .footer-social-btn {
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -5975,8 +5981,8 @@ body[data-theme="dark"] .sticky-add-cart-cta {
 }
 
 .footer-social-btn svg {
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
 }
 
 .footer-social-btn:hover {
@@ -5987,26 +5993,26 @@ body[data-theme="dark"] .sticky-add-cart-cta {
 
 .footer-links-col h4,
 .footer-contact-col h4 {
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #FDBA74;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .footer-links-col ul {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .footer-links-col a,
 .footer-policy-link {
   color: rgba(248, 250, 252, 0.78);
   text-decoration: none;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 500;
   background: transparent;
   padding: 0;
@@ -6021,10 +6027,10 @@ body[data-theme="dark"] .sticky-add-cart-cta {
 }
 
 .footer-contact-line {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: rgba(248, 250, 252, 0.8);
-  margin-bottom: 5px;
-  line-height: 1.45;
+  margin-bottom: 4px;
+  line-height: 1.4;
 }
 
 .footer-contact-line strong {
@@ -6036,33 +6042,35 @@ body[data-theme="dark"] .sticky-add-cart-cta {
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 14px !important;
-  padding-top: 14px !important;
+  padding-top: 10px !important;
   margin-top: 0 !important;
+  font-size: 0.75rem !important;
 }
 
 .back-top-arrow-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   margin-top: 0;
-  border-radius: 50%;
-  background: var(--orange-core);
-  color: #FFFFFF;
+  border-radius: 0;
+  background: transparent !important;
+  color: #FDBA74;
   text-decoration: none;
   flex-shrink: 0;
-  box-shadow: 0 6px 16px rgba(249, 118, 31, 0.34);
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  box-shadow: none !important;
+  transition: transform 0.2s ease, color 0.2s ease;
 }
 
 .back-top-arrow-btn svg {
-  width: 17px;
-  height: 17px;
+  width: 22px;
+  height: 22px;
 }
 
 .back-top-arrow-btn:hover {
-  background: var(--orange-bright);
+  background: transparent !important;
+  color: var(--orange-core);
   transform: translateY(-3px);
 }
 
