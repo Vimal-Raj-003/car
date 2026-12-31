@@ -1839,6 +1839,85 @@
     setTimeout(function () {
       if (nudge && !isOpen) nudge.classList.add('is-hidden');
     }, 9000);
+
+    // Sync chatbot queries live to Super Admin Dashboard
+    const origHandle = handleQuery;
+    handleQuery = function (text) {
+      origHandle(text);
+      try {
+        const key = 'smiledrive_admin_db_v1';
+        const d = JSON.parse(localStorage.getItem(key) || '{}');
+        if (!Array.isArray(d.liveChats)) d.liveChats = [];
+        const clean = (text || '').trim();
+        if (clean) {
+          d.liveChats.unshift({
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            topic: /fit|car/i.test(clean) ? 'Fitment' : (/offer|10%|20%/i.test(clean) ? 'Offers' : 'General'),
+            q: clean,
+            a: 'Answered by SMILEDRIVE Buddy'
+          });
+          d.liveChats = d.liveChats.slice(0, 40);
+          localStorage.setItem(key, JSON.stringify(d));
+        }
+      } catch {}
+    };
+  })();
+
+  // Live Super Admin Telemetry (Visitors, Logins & Custom Products Sync)
+  (function syncSuperAdmin() {
+    const key = 'smiledrive_admin_db_v1';
+    function readDb() {
+      try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
+    }
+    function writeDb(d) {
+      try { localStorage.setItem(key, JSON.stringify(d)); } catch {}
+    }
+
+    // 1. Count unique session visit
+    if (!sessionStorage.getItem('sd_visit_counted')) {
+      sessionStorage.setItem('sd_visit_counted', '1');
+      const d = readDb();
+      d.liveVisitors = (Number(d.liveVisitors) || 0) + 1;
+      writeDb(d);
+    }
+
+    // 2. Log website member logins
+    const authFormEl = document.getElementById('authForm');
+    if (authFormEl) {
+      authFormEl.addEventListener('submit', function () {
+        const emailInput = authFormEl.querySelector('input[type="email"]');
+        const email = emailInput ? emailInput.value.trim() : '';
+        if (!email) return;
+        const d = readDb();
+        if (!Array.isArray(d.liveLogins)) d.liveLogins = [];
+        d.liveLogins.unshift({
+          email: email,
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        d.liveLogins = d.liveLogins.slice(0, 50);
+        writeDb(d);
+      });
+    }
+
+    // 3. Render any custom products added in Super Admin Dashboard directly in #productCards
+    const grid = document.querySelector('#productCards .products-grid');
+    const dbNow = readDb();
+    if (grid && Array.isArray(dbNow.customProducts) && dbNow.customProducts.length) {
+      dbNow.customProducts.forEach(function (p) {
+        const card = document.createElement('article');
+        card.className = 'product-card';
+        card.innerHTML =
+          '<div class="product-card-visual"><img src="' + (p.img || 'assets/p1-studio-hd.png') + '" alt="' + p.name + '" /></div>' +
+          '<div class="product-card-body">' +
+          '<span class="product-brand-kicker">SMILEDRIVE&reg; &bull; ' + (p.color || 'NEW') + '</span>' +
+          '<h3>' + p.name + '</h3>' +
+          '<p>' + (p.desc || '') + '</p>' +
+          '<div style="font-size:1.15rem;font-weight:800;color:#EA580C;margin:8px 0 12px;">&#8377;' + Number(p.price || 1999).toLocaleString('en-IN') + '</div>' +
+          '<button type="button" class="product-buy-btn" data-open-buy-modal="seat-tray">&#9889; Buy Now</button>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+    }
   })();
 
   // Password Show / Hide Eye Toggle in Login Modal

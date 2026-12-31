@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SMILEDRIVE® — Super Admin Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F05A10'/%3E%3Crect x='14' y='14' width='36' height='36' rx='8' stroke='%23111317' stroke-width='4.5' fill='none'/%3E%3Cpath d='M22 36h20' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css?v=1" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sb-backdrop" id="sbBackdrop"></div>
+
+  <div class="admin-shell">
+    <!-- SIDEBAR MENU -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sb-brand">
+        <a href="index.html" class="sb-logo">SMILEDRIVE<sup>&reg;</sup></a>
+        <span class="sb-role-pill">SUPER ADMIN</span>
+      </div>
+
+      <nav class="sb-nav" aria-label="Admin Navigation">
+        <button type="button" class="sb-item is-active" data-tab="overview">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="2" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="2" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="2" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="2" stroke="currentColor" stroke-width="2"/></svg>
+          <span>Overview</span>
+        </button>
+
+        <button type="button" class="sb-item" data-tab="products">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 2L3 7l9 5 9-5-9-5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M3 17l9 5 9-5M3 12l9 5 9-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Products</span>
+          <em class="sb-badge" id="navProdCount">3</em>
+        </button>
+
+        <button type="button" class="sb-item" data-tab="orders">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6 2h12l2 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7l2-5Z" stroke="currentColor" stroke-width="2"/><path d="M4 7h16M9 11a3 3 0 0 0 6 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Orders</span>
+          <em class="sb-badge" id="navOrderCount">0</em>
+        </button>
+
+        <button type="button" class="sb-item" data-tab="payments">
+          <svg viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="2.5" stroke="currentColor" stroke-width="2"/><path d="M2 10h20M6 15h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span>Payments</span>
+        </button>
+
+        <button type="button" class="sb-item" data-tab="customers">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3.5" stroke="currentColor" stroke-width="2"/><path d="M2.5 20c.8-3.5 3.3-5.2 6.5-5.2s5.7 1.7 6.5 5.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17.5" cy="9" r="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M16.5 14.8c2.4.4 4.2 1.8 4.8 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Customers &amp; Logins</span>
+        </button>
+
+        <button type="button" class="sb-item" data-tab="chatbot">
+          <img src="assets/smiledrive-bot.png" alt="" class="sb-bot-mini" />
+          <span>3D Chatbot</span>
+          <em class="sb-badge is-purple" id="navChatCount">0</em>
+        </button>
+
+        <button type="button" class="sb-item" data-tab="offers">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20.6 13.4L13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></svg>
+          <span>Offers &amp; Store</span>
+        </button>
+      </nav>
+
+      <div class="sb-footer">
+        <a href="index.html" target="_blank" class="sb-store-link">
+          <span>Open Live Store</span>
+          <span>&nearr;</span>
+        </a>
+        <div class="sb-admin-chip">
+          <span class="sb-avatar">SA</span>
+          <div>
+            <strong>Super Admin</strong>
+            <small>car.vimsenterprise.com</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="admin-main">
+      <!-- TOPBAR -->
+      <header class="admin-topbar">
+        <div class="tb-left">
+          <button type="button" class="tb-menu-btn" id="openSidebarBtn" aria-label="Open menu">
+            <span></span><span></span><span></span>
+          </button>
+          <div>
+            <h1 id="pageTitle">Overview</h1>
+            <p id="pageSub">Live SMILEDRIVE&reg; store summary</p>
+          </div>
+        </div>
+
+        <div class="tb-right">
+          <button type="button" class="tb-ghost-btn" id="toggleDemoBtn" title="Switch between Demo Starter Data and Live Only">
+            <span id="demoModeLabel">Starter Data: ON</span>
+          </button>
+          <button type="button" class="tb-primary-btn" id="quickAddProductBtn">+ Add Product</button>
+        </div>
+      </header>
+
+      <!-- TAB 1: OVERVIEW -->
+      <section class="tab-panel is-active" id="tab-overview">
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Revenue</span>
+            <strong class="kpi-val" id="kpiRevenue">&#8377;0</strong>
+            <span class="kpi-tag is-up" id="kpiRevenueTag">Paid orders</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Total Orders</span>
+            <strong class="kpi-val" id="kpiOrders">0</strong>
+            <span class="kpi-tag" id="kpiPaidTag">0 Paid</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Store Visitors</span>
+            <strong class="kpi-val" id="kpiVisitors">0</strong>
+            <span class="kpi-tag is-blue" id="kpiLoginsTag">0 Logged In</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Active Products</span>
+            <strong class="kpi-val" id="kpiProducts">3</strong>
+            <span class="kpi-tag is-orange">Live on store</span>
+          </article>
+          <article class="kpi-card is-bot-kpi" data-jump-tab="chatbot">
+            <div class="kpi-bot-row">
+              <div>
+                <span class="kpi-label">3D Buddy Chats</span>
+                <strong class="kpi-val" id="kpiChats">0</strong>
+                <span class="kpi-tag is-purple">Multi-color AI live</span>
+              </div>
+              <img src="assets/smiledrive-bot.png" alt="SMILEDRIVE Buddy" class="kpi-bot-img" />
+            </div>
+          </article>
+        </div>
+
+        <!-- CHARTS ROW -->
+        <div class="charts-grid">
+          <article class="panel-card is-wide">
+            <div class="panel-head">
+              <div>
+                <h3>Revenue &amp; Orders Trend</h3>
+                <span>Last 7 days performance</span>
+              </div>
+              <div class="seg-btns">
+                <button type="button" class="seg-btn is-active" data-range="7">7 Days</button>
+                <button type="button" class="seg-btn" data-range="30">30 Days</button>
+              </div>
+            </div>
+            <div class="chart-box">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>Sales Channels</h3>
+                <span>Direct vs Marketplaces</span>
+              </div>
+            </div>
+            <div class="chart-box is-donut">
+              <canvas id="channelChart"></canvas>
+            </div>
+          </article>
+        </div>
+
+        <!-- SECOND ROW: PRODUCT SALES BAR + RECENT ORDERS -->
+        <div class="charts-grid">
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>Top Products</h3>
+                <span>Units ordered</span>
+              </div>
+            </div>
+            <div class="chart-box is-bar">
+              <canvas id="productChart"></canvas>
+            </div>
+          </article>
+
+          <article class="panel-card is-wide">
+            <div class="panel-head">
+              <div>
+                <h3>Recent Orders</h3>
+                <span>Latest customer purchases</span>
+              </div>
+              <button type="button" class="link-btn" data-jump-tab="orders">View All &rarr;</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersBody"></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 2: PRODUCTS -->
+      <section class="tab-panel" id="tab-products">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>Store Products</h3>
+              <span>Added products sync directly to the live website</span>
+            </div>
+            <button type="button" class="tb-primary-btn" id="openAddProdModalBtn">+ Add New Product</button>
+          </div>
+          <div class="products-admin-grid" id="adminProductsGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ORDERS -->
+      <section class="tab-panel" id="tab-orders">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>All Orders</h3>
+              <span>Track buyers, channels &amp; delivery status</span>
+            </div>
+            <div class="head-actions">
+              <select id="orderStatusFilter" class="admin-select">
+                <option value="all">All Status</option>
+                <option value="Processing">Processing</option>
+                <option value="Shipped">Shipped</option>
+                <option value="Delivered">Delivered</option>
+              </select>
+              <button type="button" class="tb-ghost-btn" id="exportOrdersBtn">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Date</th>
+                  <th>Customer</th>
+                  <th>Product</th>
+                  <th>Qty</th>
+                  <th>Channel</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="allOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: PAYMENTS -->
+      <section class="tab-panel" id="tab-payments">
+        <div class="kpi-grid is-3">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Paid</span>
+            <strong class="kpi-val" id="payTotalPaid">&#8377;0</strong>
+            <span class="kpi-tag is-up" id="payPaidCount">0 transactions</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Pending / COD</span>
+            <strong class="kpi-val" id="payTotalPending">&#8377;0</strong>
+            <span class="kpi-tag is-orange" id="payPendingCount">0 pending</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Direct Website (10% OFF)</span>
+            <strong class="kpi-val" id="payDirectTotal">&#8377;0</strong>
+            <span class="kpi-tag is-blue">Highest margin</span>
+          </article>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>Payment Transactions</h3>
+              <span>UPI, Card, Razorpay &amp; Marketplace settlements</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Txn ID</th>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Method</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: CUSTOMERS & LOGINS -->
+      <section class="tab-panel" id="tab-customers">
+        <div class="kpi-grid is-3">
+          <article class="kpi-card">
+            <span class="kpi-label">Total Visitors</span>
+            <strong class="kpi-val" id="custVisitors">0</strong>
+            <span class="kpi-tag is-blue">Live store visits</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Logged-In Users</span>
+            <strong class="kpi-val" id="custLogins">0</strong>
+            <span class="kpi-tag is-up">Website logins</span>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Repeat Buyers</span>
+            <strong class="kpi-val" id="custBuyers">0</strong>
+            <span class="kpi-tag is-orange">Placed orders</span>
+          </article>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>Customers &amp; Login Activity</h3>
+              <span>Who visited, logged in, and ordered</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name / Email</th>
+                  <th>Car Model</th>
+                  <th>Logged In</th>
+                  <th>Orders</th>
+                  <th>Total Spent</th>
+                  <th>Last Active</th>
+                </tr>
+              </thead>
+              <tbody id="customersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: 3D CHATBOT MONITOR -->
+      <section class="tab-panel" id="tab-chatbot">
+        <div class="bot-admin-grid">
+          <article class="panel-card bot-showcase-card">
+            <div class="bot-stage-preview">
+              <span class="bot-aura-big"></span>
+              <img src="assets/smiledrive-bot.png" alt="SMILEDRIVE 3D Buddy" class="bot-img-big" />
+            </div>
+            <h3>SMILEDRIVE<sup>&reg;</sup> 3D Buddy</h3>
+            <p>Multi-color glowing AI assistant live on your store. Answers car fitment, 20 KG load, offers &amp; pricing.</p>
+            <div class="bot-mini-stats">
+              <div><strong id="botTotalChats">0</strong><span>Total Chats</span></div>
+              <div><strong id="botFitmentQs">0</strong><span>Fitment Qs</span></div>
+              <div><strong id="botOfferQs">0</strong><span>Offer Qs</span></div>
+            </div>
+            <a href="index.html" target="_blank" class="tb-primary-btn" style="text-decoration:none;justify-content:center;width:100%;">Test Live Chatbot &nearr;</a>
+          </article>
+
+          <article class="panel-card">
+            <div class="panel-head">
+              <div>
+                <h3>Live Customer Chat Logs</h3>
+                <span>Questions asked to your 3D Buddy</span>
+              </div>
+              <button type="button" class="tb-ghost-btn" id="clearChatsBtn">Clear Logs</button>
+            </div>
+            <div class="chat-logs-list" id="chatLogsList"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- TAB 7: OFFERS & STORE CONTROLS -->
+      <section class="tab-panel" id="tab-offers">
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>Active Store Offers</h3>
+              <span>Live on Top Promo Bar, Popup &amp; Offers Drawer</span>
+            </div>
+          </div>
+          <div class="offers-admin-grid">
+            <div class="offer-admin-box">
+              <span class="kpi-tag is-orange">DIRECT OFFER</span>
+              <h4>Get 10% OFF on Direct Orders</h4>
+              <p>Auto-applied on Official Website Direct checkout.</p>
+            </div>
+            <div class="offer-admin-box">
+              <span class="kpi-tag is-purple">BUNDLE OFFER</span>
+              <h4>Buy 2 at 20% OFF</h4>
+              <p>Auto-applied when customer adds 2+ items to cart.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT MODAL -->
+  <div class="admin-modal-bg" id="addProdModal" aria-hidden="true">
+    <div class="admin-modal-card" role="dialog" aria-modal="true">
+      <div class="admin-modal-head">
+        <h3>Add New Product</h3>
+        <button type="button" class="admin-modal-close" id="closeAddProdModal">&times;</button>
+      </div>
+      <form id="addProdForm" class="admin-form">
+        <label>
+          <span>Product Name</span>
+          <input type="text" id="prodName" placeholder="e.g. SMILEDRIVE® Headrest Neck Pillow" required />
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>Price (&#8377;)</span>
+            <input type="number" id="prodPrice" placeholder="1499" min="99" required />
+          </label>
+          <label>
+            <span>Color / Variant</span>
+            <input type="text" id="prodColor" placeholder="Matte Black" required />
+          </label>
+        </div>
+        <label>
+          <span>Short Description (1 line)</span>
+          <input type="text" id="prodDesc" placeholder="Memory foam ergonomic neck support • Fits all 2-rod headrests" required />
+        </label>
+        <label>
+          <span>Image URL (or leave default)</span>
+          <input type="text" id="prodImg" value="assets/p1-studio-hd.png" />
+        </label>
+        <button type="submit" class="tb-primary-btn" style="width:100%;justify-content:center;height:44px;">Save &amp; Publish to Store</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin.js?v=1"></script>
+</body>
+</html>
