@@ -2216,25 +2216,59 @@
 
     renderLoggedInState();
 
-    // 3. Load custom products published from Super Admin PostgreSQL directly into #productCards
-    const grid = document.querySelector('#productCards .products-grid');
+    // 3. Product Card Top-Right Wishlist & Add-to-Cart Icon Handlers
+    document.addEventListener('click', function (e) {
+      const wishBtn = e.target.closest('[data-card-wishlist]');
+      if (wishBtn) {
+        const pid = wishBtn.getAttribute('data-card-wishlist') || 'seat-tray';
+        const color = wishBtn.getAttribute('data-card-color') || 'Matte Black';
+        const prod = PRODUCTS_CATALOG[pid] || { name: wishBtn.getAttribute('data-card-name') || 'SMILEDRIVE® Product', price: Number(wishBtn.getAttribute('data-card-price')) || 1999 };
+        const existIdx = wishlistItems.findIndex(function (w) { return w.productId === pid && w.variant === color; });
+        if (existIdx >= 0) {
+          wishlistItems.splice(existIdx, 1);
+          wishBtn.classList.remove('is-wishlisted');
+        } else {
+          wishlistItems.push({ productId: pid, name: prod.name, variant: color, price: prod.price });
+          wishBtn.classList.add('is-wishlisted');
+        }
+        renderWishlist();
+        return;
+      }
+
+      const cartBtn = e.target.closest('[data-card-cart]');
+      if (cartBtn) {
+        const pid = cartBtn.getAttribute('data-card-cart') || 'seat-tray';
+        const color = cartBtn.getAttribute('data-card-color') || 'Matte Black';
+        addToCart(pid, color, '');
+        cartBtn.classList.add('is-added');
+        setTimeout(function () { cartBtn.classList.remove('is-added'); }, 900);
+        openUtility('cartDrawer');
+      }
+    });
+
+    // 4. Load custom products published from Super Admin PostgreSQL directly into .models-grid
+    const grid = document.querySelector('.models-grid');
     if (grid) {
       fetch('/api/products')
         .then(function (r) { return r.ok ? r.json() : []; })
         .then(function (list) {
           if (!Array.isArray(list)) return;
           list.filter(function (p) { return !p.core; }).forEach(function (p) {
+            const slug = p.slug || ('custom-' + p.id);
+            PRODUCTS_CATALOG[slug] = { name: p.name, price: Number(p.price || 1999), colors: [p.color || 'Standard'] };
             const card = document.createElement('article');
-            card.className = 'product-card';
+            card.className = 'model-card';
             card.innerHTML =
-              '<div class="product-card-visual"><img src="' + (p.img || 'assets/p1-studio-hd.png') + '" alt="' + p.name + '" /></div>' +
-              '<div class="product-card-body">' +
-              '<span class="product-brand-kicker">SMILEDRIVE&reg; &bull; ' + (p.color || 'NEW') + '</span>' +
-              '<h3>' + p.name + '</h3>' +
-              '<p>' + (p.desc || '') + '</p>' +
-              '<div style="font-size:1.15rem;font-weight:800;color:#EA580C;margin:8px 0 12px;">&#8377;' + Number(p.price || 1999).toLocaleString('en-IN') + '</div>' +
-              '<button type="button" class="product-buy-btn" data-open-buy-modal="seat-tray">&#9889; Buy Now</button>' +
-              '</div>';
+              '<div class="model-pedestal">' +
+              '<div class="card-quick-icons">' +
+              '<button type="button" class="card-icon-btn" data-card-wishlist="' + slug + '" data-card-color="' + (p.color || 'Standard') + '" title="Add to Wishlist"><svg viewBox="0 0 24 24" fill="none"><path d="M12 20.2s-7.4-4.7-9.1-9.1C1.8 8.2 3.6 5 6.8 5c1.9 0 3.4 1 5.2 2.9C13.8 6 15.3 5 17.2 5c3.2 0 5 3.2 3.9 6.1-1.7 4.4-9.1 9.1-9.1 9.1Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></button>' +
+              '<button type="button" class="card-icon-btn" data-card-cart="' + slug + '" data-card-color="' + (p.color || 'Standard') + '" title="Add to Cart"><svg viewBox="0 0 24 24" fill="none"><path d="M3 4.5h2.2l2.1 10.2a1.4 1.4 0 0 0 1.4 1.1h8.8a1.4 1.4 0 0 0 1.4-1.1L20.5 8H6.2" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.6" cy="19.6" r="1.4" fill="currentColor"/><circle cx="17.2" cy="19.6" r="1.4" fill="currentColor"/></svg></button>' +
+              '</div>' +
+              '<img src="' + (p.img || 'assets/p1-studio-hd.png') + '" alt="' + p.name + '" class="static-model-img" style="max-height:220px;object-fit:contain;" />' +
+              '</div>' +
+              '<div class="model-card-top"><span class="ecom-brand">SMILEDRIVE<sup>&reg;</sup> &bull; &#8377;' + Number(p.price || 1999).toLocaleString('en-IN') + '</span></div>' +
+              '<div class="model-content"><h3>' + p.name + '</h3><p class="model-purpose">' + (p.desc || '') + '</p>' +
+              '<button type="button" class="ecom-buy-btn" data-open-buy-modal="seat-tray"><span>Buy Now</span></button></div>';
             grid.appendChild(card);
           });
         })
