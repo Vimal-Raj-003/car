@@ -604,12 +604,20 @@
     }
   }
 
-  // 6. Matte-Black Quick Purchase Bar (always visible past Hero, rests cleanly ABOVE Footer!)
+  // 6. Sticky Header (Login, Wishlist, Cart, Nav) + Curved Orange Quick Purchase Bar
+  const siteHeaderEl = document.getElementById('siteHeader');
   const stickyPurchaseBar = document.getElementById('stickyPurchaseBar');
   const siteFooterEl = document.getElementById('footer');
   function updateStickyCta() {
+    const sy = window.scrollY || 0;
+    if (siteHeaderEl) {
+      const stuck = sy > 56;
+      siteHeaderEl.classList.toggle('is-stuck', stuck);
+      document.body.classList.toggle('has-stuck-header', stuck);
+    }
+
     if (!stickyPurchaseBar) return;
-    const show = (window.scrollY || 0) > 260;
+    const show = sy > 260;
     stickyPurchaseBar.classList.toggle('is-visible', show);
     stickyPurchaseBar.setAttribute('aria-hidden', show ? 'false' : 'true');
 

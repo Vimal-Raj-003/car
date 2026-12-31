@@ -6118,6 +6118,116 @@ body[data-theme="dark"] .policy-modal-body {
 }
 
 /* ==========================================================================
+   STICKY HEADER ON SCROLL (LOGIN, WISHLIST, CART, NAV & BUY NOW ALWAYS VISIBLE)
+   ========================================================================== */
+body.has-stuck-header .orange-hero-card {
+  padding-top: 54px;
+}
+
+.hero-notched-topbar.is-stuck {
+  position: fixed !important;
+  top: 44px;
+  left: 0;
+  right: 0;
+  z-index: 185;
+  height: 58px !important;
+  width: 100%;
+  padding: 0 clamp(14px, 3vw, 44px) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.09);
+  border-radius: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  animation: stickyNavSlide 0.22s ease;
+}
+
+@keyframes stickyNavSlide {
+  from {
+    transform: translateY(-10px);
+    opacity: 0.85;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+body[data-theme="dark"] .hero-notched-topbar.is-stuck {
+  background: rgba(18, 20, 26, 0.96) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.45);
+}
+
+.hero-notched-topbar.is-stuck .hero-nav-notch {
+  width: auto !important;
+  padding: 0 !important;
+  height: 58px !important;
+}
+
+.hero-notched-topbar.is-stuck .top-auth-actions {
+  flex: 0 0 auto !important;
+  padding: 0 !important;
+  gap: 12px !important;
+  justify-content: flex-end !important;
+}
+
+.hero-notched-topbar.is-stuck .utility-icon-btn,
+.hero-notched-topbar.is-stuck .theme-toggle-btn {
+  color: #1E293B !important;
+}
+
+.hero-notched-topbar.is-stuck .utility-icon-btn:hover,
+.hero-notched-topbar.is-stuck .theme-toggle-btn:hover {
+  color: var(--orange-core) !important;
+  background: rgba(249, 118, 31, 0.08) !important;
+}
+
+body[data-theme="dark"] .hero-notched-topbar.is-stuck .utility-icon-btn,
+body[data-theme="dark"] .hero-notched-topbar.is-stuck .theme-toggle-btn {
+  color: #F8FAFC !important;
+}
+
+.hero-notched-topbar.is-stuck .signup-pill-btn {
+  background: var(--orange-core) !important;
+  color: #FFFFFF !important;
+  border-color: var(--orange-core) !important;
+  box-shadow: 0 4px 14px rgba(249, 118, 31, 0.3) !important;
+}
+
+.hero-notched-topbar.is-stuck .signup-pill-btn:hover {
+  background: var(--orange-deep) !important;
+}
+
+.hero-notched-topbar.is-stuck .mobile-burger-btn {
+  color: #1E293B !important;
+  border-color: rgba(15, 23, 42, 0.2) !important;
+}
+
+.hero-notched-topbar.is-stuck .mobile-burger-btn span {
+  background: #1E293B !important;
+}
+
+body[data-theme="dark"] .hero-notched-topbar.is-stuck .mobile-burger-btn {
+  border-color: rgba(255, 255, 255, 0.24) !important;
+}
+
+body[data-theme="dark"] .hero-notched-topbar.is-stuck .mobile-burger-btn span {
+  background: #F8FAFC !important;
+}
+
+body.has-stuck-header .mobile-menu-panel.is-open {
+  position: fixed !important;
+  top: 102px !important;
+  left: 12px !important;
+  right: 12px !important;
+  z-index: 184 !important;
+}
+
+/* ==========================================================================
    MASTER RESPONSIVE SYSTEM — MOBILE (360-640px), TABLET (641-960px), LAPTOP
    ========================================================================== */
 @media (max-width: 1180px) {
@@ -6137,7 +6247,7 @@ body[data-theme="dark"] .policy-modal-body {
 }
 
 @media (max-width: 960px) {
-  .hero-card {
+  .orange-hero-card {
     border-radius: 32px !important;
   }
 
@@ -6223,68 +6333,87 @@ body[data-theme="dark"] .policy-modal-body {
   }
 
   /* 1. Top Promo Bar: clean, crisp, zero ugly clipping */
-  .promo-top-bar {
+  .sticky-promo-bar {
     height: 36px !important;
     padding: 0 10px !important;
   }
 
-  .promo-top-inner {
+  .sticky-promo-inner {
     gap: 6px !important;
     justify-content: space-between !important;
     width: 100% !important;
   }
 
-  .promo-pill-tag {
+  .sticky-promo-pill-tag {
     display: none !important;
   }
 
-  .promo-top-text {
+  .sticky-promo-text {
     font-size: 0.68rem !important;
     letter-spacing: 0 !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    flex: 1 1 auto !important;
   }
 
-  .promo-top-btn {
+  .sticky-offers-btn {
     padding: 4px 10px !important;
     font-size: 0.66rem !important;
     flex-shrink: 0 !important;
   }
 
   /* 2. Hero Outer Frame: sleek 24px corners, balanced screen margins */
-  .stage-hero {
+  .hero-white-frame {
     padding: 42px 8px 14px !important;
   }
 
-  .hero-card {
+  .orange-hero-card {
     border-radius: 24px !important;
-    overflow: visible !important;
   }
 
-  /* 3. Hero Header: seamless transparent row, neat non-overlapping icons */
-  .hero-header {
-    padding: 12px 14px 8px !important;
-    height: auto !important;
-    min-height: 54px !important;
+  /* 3. Hero Header: seamless row, neat non-overlapping icons + sticky support */
+  .hero-notched-topbar {
+    padding: 10px 14px 8px !important;
+    height: 52px !important;
     background: transparent !important;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
     border-radius: 24px 24px 0 0 !important;
   }
 
-  .brand-wordmark {
-    font-size: 0.98rem !important;
-    letter-spacing: 0.02em !important;
+  .hero-notched-topbar.is-stuck {
+    top: 36px !important;
+    height: 52px !important;
+    padding: 0 12px !important;
   }
 
-  .hero-header-right {
-    gap: 6px !important;
+  .hero-notched-topbar.is-stuck .brand-lockup,
+  .hero-notched-topbar.is-stuck .brand-text {
+    color: var(--orange-core) !important;
+  }
+
+  body.has-stuck-header .mobile-menu-panel.is-open {
+    top: 92px !important;
+  }
+
+  .hero-nav-notch {
+    width: auto !important;
     padding: 0 !important;
+    height: auto !important;
+  }
+
+  .brand-text {
+    font-size: 0.96rem !important;
+    letter-spacing: 0.08em !important;
+  }
+
+  .hero-notched-topbar .top-auth-actions {
+    flex: 0 0 auto !important;
+    padding: 0 !important;
+    gap: 6px !important;
     background: transparent !important;
   }
 
-  .header-utilities {
+  .hero-notched-topbar .header-utility-icons {
     gap: 4px !important;
   }
 
