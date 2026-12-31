@@ -1143,17 +1143,15 @@
     });
   }
 
-  document.querySelectorAll('[data-copy-code]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const code = btn.getAttribute('data-copy-code');
-      if (navigator.clipboard && code) {
-        navigator.clipboard.writeText(code).catch(function () {});
+  const offerAddThreeBtn = document.getElementById('offerAddThreeBtn');
+  if (offerAddThreeBtn) {
+    offerAddThreeBtn.addEventListener('click', function () {
+      for (let k = 0; k < 3; k++) {
+        addToCart('seat-tray', 'Matte Black (Buy 3 - 30% OFF)', '');
       }
-      const prev = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(function () { btn.textContent = prev; }, 1600);
+      openUtility('cartDrawer');
     });
-  });
+  }
 
   const STICKY_VARIANTS = [
     { productId: 'seat-tray', title: 'SMILEDRIVE® Foldable Backseat Tray', label: 'Seat Tray · Matte Black', color: 'Matte Black', price: 2849, img: 'assets/p1-bare-black-cutout.png?v=69', url: 'https://www.amazon.in/dp/B0CRPJM4RG' },
