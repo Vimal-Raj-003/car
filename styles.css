@@ -7428,13 +7428,14 @@ body[data-theme="dark"] .sd-bot-form input {
   min-width: auto !important;
 }
 
-/* Sleek Compact Minimal Hero Vehicle Compatibility Bar — LEFT-ALIGNED right below Hero Content */
+/* Sleek Compact Minimal Hero Vehicle Compatibility Bar — LEFT-ALIGNED tightly below Hero Content */
 @media (min-width: 961px) {
   .hero-compat-dock {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    padding: 4px 56px 22px 56px !important;
+    margin-top: -28px !important;
+    padding: 0 56px 26px 56px !important;
   }
 
   .hero-compat-bar {
