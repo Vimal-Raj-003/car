@@ -7465,15 +7465,18 @@ body[data-theme="dark"] .sd-bot-form input {
   }
 
   .orange-hero-card .hero-right-col {
-    padding-top: 4px !important;
+    padding-top: 0 !important;
+    margin-top: -54px !important;
+    align-items: flex-end !important;
+    padding-right: 6px !important;
   }
 
   .hero-compat-dock {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    margin-top: -54px !important;
-    padding: 0 56px 28px 56px !important;
+    margin-top: -16px !important;
+    padding: 0 56px 26px 56px !important;
     position: relative;
     z-index: 24;
   }
