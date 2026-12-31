@@ -1088,7 +1088,7 @@
     siteSearchInput.addEventListener('input', function () { renderSearch(siteSearchInput.value); });
   }
 
-  // Inline Hero Search Bar -> Syncs Directly With Search Modal
+  // Inline Hero Search Bar -> Syncs Directly With Search Modal + Live Typewriter Placeholder
   const heroInlineSearchForm = document.getElementById('heroInlineSearchForm');
   const heroInlineSearchInput = document.getElementById('heroInlineSearchInput');
   if (heroInlineSearchForm && heroInlineSearchInput) {
@@ -1102,6 +1102,46 @@
       }
       renderSearch(q);
     });
+
+    const TYPING_PHRASES = [
+      'Search "Seat Tray for Hyundai Creta"...',
+      'Search "20 KG Load Tested Laptop Stand"...',
+      'Search "PU Leather Backseat Organizer"...',
+      'Search "Kids Travel Food Tray"...',
+      'Search "Tata Nexon / Brezza Fitment"...'
+    ];
+    let pIdx = 0;
+    let cIdx = 0;
+    let deleting = false;
+
+    function tickTypewriter() {
+      if (document.activeElement === heroInlineSearchInput || heroInlineSearchInput.value.length > 0) {
+        setTimeout(tickTypewriter, 500);
+        return;
+      }
+      const phrase = TYPING_PHRASES[pIdx];
+      if (!deleting) {
+        cIdx++;
+        heroInlineSearchInput.setAttribute('placeholder', phrase.slice(0, cIdx) + '|');
+        if (cIdx >= phrase.length) {
+          deleting = true;
+          setTimeout(tickTypewriter, 1500);
+        } else {
+          setTimeout(tickTypewriter, 62);
+        }
+      } else {
+        cIdx--;
+        heroInlineSearchInput.setAttribute('placeholder', phrase.slice(0, cIdx) + (cIdx > 0 ? '|' : ''));
+        if (cIdx <= 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % TYPING_PHRASES.length;
+          setTimeout(tickTypewriter, 320);
+        } else {
+          setTimeout(tickTypewriter, 34);
+        }
+      }
+    }
+    setTimeout(tickTypewriter, 600);
   }
 
   // Cascading Vehicle Compatibility Selector Logic
