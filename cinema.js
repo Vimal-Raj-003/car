@@ -543,10 +543,21 @@
 
     const lastStop = stops[stops.length - 1];
 
-    // One-way downward animation only: once it reaches Elders OR user scrolls back up,
-    // lock every product permanently inside its own card (never flies backwards on scroll-up!)
+    // Stamp each orange dock card permanently with the product image as soon as the 3D product reaches it
+    for (let i = 1; i < stops.length; i++) {
+      if (sy >= stops[i].anchor) {
+        const slotEl = document.getElementById(stops[i].def.dockId);
+        if (slotEl) slotEl.classList.add('is-docked');
+      }
+    }
+
+    // One-way downward animation only: once it reaches Elders, stamp all cards & stop travelling animation permanently!
     if (sy >= lastStop.anchor) {
       rigJourneyCompleted = true;
+      for (let i = 1; i < stops.length; i++) {
+        const slotEl = document.getElementById(stops[i].def.dockId);
+        if (slotEl) slotEl.classList.add('is-docked');
+      }
     } else if (sy > maxRigDownScroll) {
       maxRigDownScroll = sy;
     } else if (maxRigDownScroll > 120 && sy < maxRigDownScroll - 24) {

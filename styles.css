@@ -7552,6 +7552,12 @@ html.is-scroll-locked body {
   overscroll-behavior: none !important;
 }
 
+/* Keep product image permanently visible inside each orange dock slot once the 3D tray lands there */
+body.rig-ready .stage-dock-slot.is-docked .fallback-product-img {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
 /* ==========================================================================
    COMPACT, EXECUTIVE PROFESSIONAL POPUPS (AUTH, BUY CHANNEL, OFFER, POLICY)
    ========================================================================== */
