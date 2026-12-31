@@ -411,8 +411,13 @@
     startHeroAssemblyVideo();
   }
 
-  // Wait until the Welcome Offer Popup closes before launching 3D product assembly!
-  if (!document.getElementById('welcomeOfferModal')) {
+  let welcomeAlreadyShown = false;
+  try {
+    welcomeAlreadyShown = sessionStorage.getItem('smiledrive_welcome_shown') === '1';
+  } catch (e) {}
+
+  // Wait until the Welcome Offer Popup closes before launching 3D product assembly (first visit only)!
+  if (!document.getElementById('welcomeOfferModal') || welcomeAlreadyShown) {
     triggerHeroAssemblyOnce();
   } else if (heroIntroVideo) {
     heroIntroVideo.pause();
@@ -1427,7 +1432,10 @@
     requestAnimationFrame(tick);
   }
 
-  if (welcomeModal) {
+  if (welcomeModal && !welcomeAlreadyShown) {
+    try {
+      sessionStorage.setItem('smiledrive_welcome_shown', '1');
+    } catch (e) {}
     setTimeout(function () {
       welcomeModal.classList.add('is-open');
       welcomeModal.setAttribute('aria-hidden', 'false');
