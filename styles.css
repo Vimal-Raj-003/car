@@ -4718,6 +4718,7 @@ body[data-theme="dark"] .hero-compat-bar .compat-field input {
   min-width: 175px;
   max-height: 210px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 120;
   padding: 6px;
   border-radius: 16px;

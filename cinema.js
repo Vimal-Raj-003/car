@@ -1361,6 +1361,13 @@
       renderOpts(inputEl.value);
     });
 
+    popoverEl.addEventListener('wheel', function (e) {
+      e.stopPropagation();
+    }, { passive: true });
+    popoverEl.addEventListener('touchmove', function (e) {
+      e.stopPropagation();
+    }, { passive: true });
+
     popoverEl.addEventListener('mousedown', function (e) {
       const btn = e.target.closest('.compat-popover-opt');
       if (!btn) return;
