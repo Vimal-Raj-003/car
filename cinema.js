@@ -604,24 +604,21 @@
     }
   }
 
-  // 6. Sticky Orange Curved Quick Purchase Bar (docks cleanly ABOVE the Footer!)
+  // 6. Full-Width Docked Sticky Purchase Bar (auto-hides cleanly when Footer enters viewport!)
   const stickyPurchaseBar = document.getElementById('stickyPurchaseBar');
   const siteFooterEl = document.getElementById('footer');
   function updateStickyCta() {
     if (!stickyPurchaseBar) return;
-    const show = (window.scrollY || 0) > 260;
+    const scrolledPastHero = (window.scrollY || 0) > 260;
+    let footerInView = false;
+    if (siteFooterEl) {
+      const fRect = siteFooterEl.getBoundingClientRect();
+      footerInView = fRect.top < (window.innerHeight || 800) - 20;
+    }
+    const show = scrolledPastHero && !footerInView;
     stickyPurchaseBar.classList.toggle('is-visible', show);
     stickyPurchaseBar.setAttribute('aria-hidden', show ? 'false' : 'true');
-
-    // Lift cleanly right ABOVE the Footer when Footer enters viewport so it never covers footer links!
-    if (siteFooterEl && show) {
-      const fRect = siteFooterEl.getBoundingClientRect();
-      const vh = window.innerHeight || 800;
-      const overlap = vh - fRect.top;
-      stickyPurchaseBar.style.bottom = overlap > 0 ? (overlap + 16) + 'px' : '14px';
-    } else {
-      stickyPurchaseBar.style.bottom = '14px';
-    }
+    stickyPurchaseBar.style.bottom = '0px';
   }
 
   window.addEventListener('scroll', function () {

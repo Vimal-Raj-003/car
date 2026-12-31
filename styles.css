@@ -5681,32 +5681,47 @@ body[data-theme="dark"] .usage-step-card p {
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 14px;
+  bottom: 0;
   z-index: 175;
-  padding: 0 18px;
-  background: transparent !important;
-  border-top: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-top: 1px solid rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.10) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
   pointer-events: none;
 }
 
 .sticky-purchase-bar.is-visible {
-  pointer-events: none;
+  pointer-events: auto;
+}
+
+body[data-theme="dark"] .sticky-purchase-bar {
+  background: rgba(18, 20, 26, 0.97) !important;
+  border-top-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 .sticky-purchase-inner {
   pointer-events: auto;
-  max-width: 1120px;
+  max-width: 1320px;
   margin: 0 auto;
-  padding: 10px 18px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1.4px solid rgba(15, 23, 42, 0.12);
-  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: 10px clamp(16px, 3vw, 36px);
+  border-radius: 0;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.sticky-qty-stepper,
+.sticky-add-cart-cta,
+.sticky-buy-now-cta {
+  border-radius: 10px !important;
+}
+
+.about-brand-section {
+  padding-bottom: 64px !important;
 }
 
 body[data-theme="dark"] .sticky-purchase-inner {
