@@ -1657,62 +1657,64 @@
       const cy = H * 0.5;
       const R = W * 0.44;
 
-      // Non-orange multi-color plasma palette (HSL hues: Cyan 190, Blue 222, Violet 272, Magenta 325, Mint/Emerald 160)
-      const HUES = [190, 272, 325, 160, 222];
+      // Blazing multi-color non-orange plasma palette (Cyan 188, Electric Blue 220, Neon Violet 276, Hot Magenta 326, Aurora Mint 158)
+      const HUES = [188, 276, 326, 158, 220];
       const filaments = [];
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 32; i++) {
         filaments.push({
-          angle: (i / 24) * Math.PI * 2,
-          radiusFrac: 0.44 + (i % 6) * 0.088,
-          arcLen: 1.35 + (i % 4) * 0.42,
-          speed: 0.022 + (1 - (i % 6) / 6) * 0.026,
-          width: 1.1 + (i % 3) * 0.85,
-          hueOffset: (i % 5) * 18,
-          phase: i * 0.7
+          angle: (i / 32) * Math.PI * 2,
+          radiusFrac: 0.42 + (i % 7) * 0.075,
+          arcLen: 1.7 + (i % 4) * 0.48,
+          speed: 0.028 + (1 - (i % 7) / 7) * 0.032,
+          width: 2.2 + (i % 3) * 1.35,
+          hueIdx: i % HUES.length,
+          phase: i * 0.65
         });
       }
 
       let t = 0;
       function draw() {
         vortexEnergy += (vortexTargetEnergy - vortexEnergy) * 0.08;
-        t += 0.016 * vortexEnergy;
+        t += 0.018 * vortexEnergy;
 
-        // Smooth multi-color hue cycle strictly avoiding orange/red/yellow (stays in 150°..335°)
-        const seg = (t * 0.24) % HUES.length;
+        const seg = (t * 0.32) % HUES.length;
         const i0 = Math.floor(seg);
         const i1 = (i0 + 1) % HUES.length;
         const frac = seg - i0;
         const baseHue = HUES[i0] + (HUES[i1] - HUES[i0]) * frac;
         const altHue = HUES[(i0 + 2) % HUES.length];
+        const thirdHue = HUES[(i0 + 3) % HUES.length];
 
         // Pure pitch-black cosmic background
         ctx.globalCompositeOperation = 'source-over';
-        ctx.fillStyle = '#030408';
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#020308';
         ctx.fillRect(0, 0, W, H);
 
-        // Additive luminescence for plasma filaments & opposing crescent flares
+        // Additive luminescence for blazing neon plasma filaments & flares
         ctx.globalCompositeOperation = 'lighter';
 
-        // Outer soft multi-color halo
-        const halo = ctx.createRadialGradient(cx, cy, R * 0.34, cx, cy, R * 1.04);
+        // Vivid multi-color outer bloom ring
+        const halo = ctx.createRadialGradient(cx, cy, R * 0.32, cx, cy, R * 1.06);
         halo.addColorStop(0, 'rgba(0,0,0,0)');
-        halo.addColorStop(0.45, 'hsla(' + baseHue.toFixed(0) + ', 95%, 56%, 0.26)');
-        halo.addColorStop(0.75, 'hsla(' + altHue.toFixed(0) + ', 90%, 48%, 0.12)');
+        halo.addColorStop(0.38, 'hsla(' + baseHue.toFixed(0) + ', 100%, 62%, 0.62)');
+        halo.addColorStop(0.62, 'hsla(' + altHue.toFixed(0) + ', 100%, 58%, 0.42)');
+        halo.addColorStop(0.84, 'hsla(' + thirdHue.toFixed(0) + ', 100%, 52%, 0.18)');
         halo.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
+        ctx.arc(cx, cy, R * 1.06, 0, Math.PI * 2);
         ctx.fill();
 
-        // Swirling clockwise spiral plasma ribbons (differential rotation: inner spins faster!)
+        // Swirling clockwise spiral plasma ribbons (all 5 neon hues blazing simultaneously + shifting!)
         for (let k = 0; k < filaments.length; k++) {
           const f = filaments[k];
           f.angle += f.speed * vortexEnergy;
-          const rStart = R * (0.42 + (f.radiusFrac - 0.42) * 0.92);
-          const rEnd = R * (f.radiusFrac + 0.14);
+          const rStart = R * (0.40 + (f.radiusFrac - 0.40) * 0.88);
+          const rEnd = R * (f.radiusFrac + 0.16);
           const steps = 16;
-          const hVal = Math.max(150, Math.min(338, baseHue + f.hueOffset * 0.65));
-          const alpha = (0.22 + 0.2 * Math.sin(t * 2.2 + f.phase)) * Math.min(1.4, vortexEnergy);
+          const hVal = HUES[(f.hueIdx + i0) % HUES.length];
+          const alpha = (0.48 + 0.32 * Math.sin(t * 2.6 + f.phase)) * Math.min(1.4, vortexEnergy);
 
           ctx.beginPath();
           for (let s = 0; s <= steps; s++) {
@@ -1724,24 +1726,32 @@
             if (s === 0) ctx.moveTo(px, py);
             else ctx.lineTo(px, py);
           }
-          ctx.strokeStyle = 'hsla(' + hVal.toFixed(0) + ', 96%, 62%, ' + alpha.toFixed(3) + ')';
+          ctx.strokeStyle = 'hsla(' + hVal + ', 100%, 66%, ' + alpha.toFixed(3) + ')';
           ctx.lineWidth = f.width * (W / 160);
           ctx.lineCap = 'round';
           ctx.stroke();
         }
 
-        // Two 180°-opposed pulsing white-hot + neon plasma crescent hotspots orbiting clockwise
-        const orbitA = t * 1.35;
-        const pulse = 0.78 + 0.28 * Math.sin(t * 3.1);
+        // Luminous neon inner accretion ring right around the event horizon
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.42, 0, Math.PI * 2);
+        ctx.strokeStyle = 'hsla(' + baseHue.toFixed(0) + ', 100%, 76%, 0.85)';
+        ctx.lineWidth = 2.6 * (W / 160);
+        ctx.stroke();
+
+        // Two 180°-opposed blazing white-hot + neon magenta/cyan crescent flares orbiting clockwise
+        const orbitA = t * 1.65;
+        const pulse = 0.85 + 0.28 * Math.sin(t * 3.4);
         for (let side = 0; side < 2; side++) {
           const a = orbitA + side * Math.PI;
-          const hx = cx + Math.cos(a) * (R * 0.46);
-          const hy = cy + Math.sin(a) * (R * 0.46);
-          const glowR = R * (0.34 * pulse);
+          const hx = cx + Math.cos(a) * (R * 0.45);
+          const hy = cy + Math.sin(a) * (R * 0.45);
+          const glowR = R * (0.42 * pulse);
+          const flareHue = side === 0 ? altHue : thirdHue;
           const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, glowR);
-          g.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
-          g.addColorStop(0.28, 'hsla(' + altHue.toFixed(0) + ', 100%, 72%, 0.78)');
-          g.addColorStop(0.62, 'hsla(' + baseHue.toFixed(0) + ', 96%, 55%, 0.32)');
+          g.addColorStop(0, 'rgba(255, 255, 255, 1.0)');
+          g.addColorStop(0.28, 'hsla(' + flareHue.toFixed(0) + ', 100%, 72%, 0.92)');
+          g.addColorStop(0.62, 'hsla(' + baseHue.toFixed(0) + ', 100%, 58%, 0.45)');
           g.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = g;
           ctx.beginPath();
@@ -1749,15 +1759,15 @@
           ctx.fill();
         }
 
-        // Pitch-black central event horizon (~36% diameter) with crisp glowing inner rim
+        // Pitch-black central event horizon (~36% diameter)
         ctx.globalCompositeOperation = 'source-over';
-        const core = ctx.createRadialGradient(cx, cy, R * 0.26, cx, cy, R * 0.42);
+        const core = ctx.createRadialGradient(cx, cy, R * 0.26, cx, cy, R * 0.40);
         core.addColorStop(0, '#000000');
-        core.addColorStop(0.76, '#000000');
+        core.addColorStop(0.78, '#000000');
         core.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = core;
         ctx.beginPath();
-        ctx.arc(cx, cy, R * 0.42, 0, Math.PI * 2);
+        ctx.arc(cx, cy, R * 0.40, 0, Math.PI * 2);
         ctx.fill();
 
         requestAnimationFrame(draw);
