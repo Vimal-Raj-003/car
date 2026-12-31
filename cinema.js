@@ -143,27 +143,18 @@
     });
   }
 
-  // 2. Interactive Log In / Sign Up Modal
+  // 2. Interactive Log In / Sign Up Modal (Open/Close only; auth flow handled by Rust+PG module below)
   const authModal = document.getElementById('authModal');
-  const authModalTitle = document.getElementById('authModalTitle');
-  const authSubmitBtn = document.getElementById('authSubmitBtn');
   const authCloseBtn = document.getElementById('authCloseBtn');
-  const authForm = document.getElementById('authForm');
 
-  document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      const mode = btn.getAttribute('data-open-auth');
-      if (!authModal) return;
-      if (authModalTitle) {
-        authModalTitle.textContent = mode === 'signup' ? 'Create Your Account' : 'Welcome Back';
-      }
-      if (authSubmitBtn) {
-        authSubmitBtn.textContent = mode === 'signup' ? 'Sign Up' : 'Log In';
-      }
-      authModal.classList.add('is-open');
-      authModal.setAttribute('aria-hidden', 'false');
-    });
-  });
+  function openAuthModal(mode) {
+    if (!authModal) return;
+    if (typeof window.__setSmileDriveAuthMode === 'function') {
+      window.__setSmileDriveAuthMode(mode === 'signup' ? 'register' : 'login');
+    }
+    authModal.classList.add('is-open');
+    authModal.setAttribute('aria-hidden', 'false');
+  }
 
   function closeAuthModal() {
     if (!authModal) return;
@@ -171,16 +162,16 @@
     authModal.setAttribute('aria-hidden', 'true');
   }
 
+  document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openAuthModal(btn.getAttribute('data-open-auth'));
+    });
+  });
+
   if (authCloseBtn) authCloseBtn.addEventListener('click', closeAuthModal);
   if (authModal) {
     authModal.addEventListener('click', function (e) {
       if (e.target === authModal) closeAuthModal();
-    });
-  }
-  if (authForm) {
-    authForm.addEventListener('submit', function (e) {
-      e.preventDefault();
-      closeAuthModal();
     });
   }
 
@@ -2129,23 +2120,31 @@
     const authTitle = document.getElementById('authModalTitle');
     const authSub = document.getElementById('authModalSub');
     const authLoggedInBox = document.getElementById('authLoggedInBox');
+    const authAvatarInitials = document.getElementById('authAvatarInitials');
+    const authOpenCartBtn = document.getElementById('authOpenCartBtn');
     const authUserName = document.getElementById('authUserName');
     const authUserEmail = document.getElementById('authUserEmail');
     const authLogoutBtn = document.getElementById('authLogoutBtn');
     let authMode = 'login';
 
+    function setElVisible(el, visible) {
+      if (!el) return;
+      el.hidden = !visible;
+      el.style.display = visible ? '' : 'none';
+    }
+
     function setAuthMode(mode) {
       authMode = mode;
       const isReg = mode === 'register';
-      if (authWhatsappWrap) authWhatsappWrap.hidden = isReg;
-      if (authEmailWrap) authEmailWrap.hidden = !isReg;
-      if (authPassWrap) authPassWrap.hidden = !isReg;
+      setElVisible(authWhatsappWrap, !isReg);
+      setElVisible(authEmailWrap, isReg);
+      setElVisible(authPassWrap, isReg);
       if (authSubmitBtn) authSubmitBtn.textContent = isReg ? 'Create Account & Sign In →' : 'Log In Instantly →';
       if (authTitle) authTitle.textContent = isReg ? 'Create Account' : 'Quick Log In';
       if (authSub) authSub.textContent = isReg
         ? 'Sign up with your Gmail & create a SMILEDRIVE® password.'
         : 'Enter your name & WhatsApp number for instant access.';
-      if (authFeedback) authFeedback.hidden = true;
+      setElVisible(authFeedback, false);
       if (authModeTabs) {
         authModeTabs.querySelectorAll('.auth-tab-btn').forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-auth-mode') === mode);
@@ -2157,17 +2156,37 @@
       let user = null;
       try { user = JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) {}
       const loggedIn = Boolean(user && localStorage.getItem(TOKEN_KEY));
-      if (authLoggedInBox) authLoggedInBox.hidden = !loggedIn;
-      if (authFormEl) authFormEl.hidden = loggedIn;
-      if (authModeTabs) authModeTabs.style.display = loggedIn ? 'none' : 'flex';
+      setElVisible(authLoggedInBox, loggedIn);
+      setElVisible(authFormEl, !loggedIn);
+      setElVisible(authModeTabs, !loggedIn);
       if (loggedIn && user) {
+        const displayName = (user.name || 'Member').trim();
+        const initials = displayName.split(/\s+/).slice(0, 2).map(function (p) { return p[0] ? p[0].toUpperCase() : ''; }).join('') || 'SD';
+        if (authAvatarInitials) authAvatarInitials.textContent = initials;
         if (authTitle) authTitle.textContent = 'Account Active';
-        if (authSub) authSub.textContent = 'You are signed in to SMILEDRIVE®.';
-        if (authUserName) authUserName.textContent = 'Welcome, ' + (user.name || 'Member') + '!';
-        if (authUserEmail) authUserEmail.textContent = user.email || '';
+        if (authSub) authSub.textContent = 'You are signed in to SMILEDRIVE® Official Store.';
+        if (authUserName) authUserName.textContent = 'Welcome, ' + displayName + '!';
+        if (authUserEmail) authUserEmail.textContent = user.email || user.whatsapp || '';
       } else {
         setAuthMode(authMode);
       }
+    }
+
+    window.__setSmileDriveAuthMode = function (mode) {
+      authMode = mode === 'register' ? 'register' : 'login';
+      renderLoggedInState();
+    };
+
+    if (authOpenCartBtn) {
+      authOpenCartBtn.addEventListener('click', function () {
+        const m = document.getElementById('authModal');
+        if (m) {
+          m.classList.remove('is-open');
+          m.setAttribute('aria-hidden', 'true');
+        }
+        const cartTrigger = document.querySelector('[data-open-cart]');
+        if (cartTrigger) cartTrigger.click();
+      });
     }
 
     if (authModeTabs) {
