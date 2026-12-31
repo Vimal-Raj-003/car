@@ -597,66 +597,57 @@
     </section>
 
     <!-- ===================================================================
-         UPDATE 04 — ENGINEERING, 20 KG LOAD TESTING & FEA SIMULATION VISUALS
+         UPDATE 04 — 20 KG LOAD TESTING & FEA STRESS SIMULATION (2-COL VIDEO STAGE)
+         Matches the exact Family / Business / Elders cinema video layout
          =================================================================== -->
-    <section class="engineering-proof-section" id="engineering" data-section="engineering">
-      <div class="stage-container">
-        <div class="eng-header">
-          <span class="compat-kicker">ENGINEERING &amp; STRUCTURAL VALIDATION</span>
-          <h2 class="eng-title">Tested for <span>20 KG Real-World Load</span> &amp; Zero-Wobble Rigidity.</h2>
-          <p class="eng-sub">Lightweight auto-playing endurance visuals demonstrating real weight resistance and Finite Element Analysis (FEA) stress-strain performance.</p>
-        </div>
+    <section class="car-scroll-stage stage-engineering" id="engineering" data-section="engineering">
+      <div class="stage-spotlight spot-cobalt" aria-hidden="true"></div>
 
-        <div class="eng-grid">
-          <!-- Visual 1: 20 KG Load Testing (HTML5 MP4 Autoplay Loop Muted Playsinline) -->
-          <article class="eng-card">
-            <div class="eng-media-frame">
+      <div class="stage-container">
+        <div class="stage-grid grid-reverse">
+          <!-- Left: Live Looping 20 KG Load Test + FEA Stress Simulation Video -->
+          <div class="stage-media-col">
+            <div class="car-cinema-card">
               <video
-                src="assets/smiledrive-car-seat-fitting-clean.mp4"
-                poster="assets/heavy-load-20kg.jpg"
+                src="assets/load-test-20kg.mp4"
                 autoplay
                 loop
                 muted
                 playsinline
                 preload="metadata"
-                class="eng-loop-video"
-                aria-label="SMILEDRIVE 20 KG Real-World Load Endurance Test"
+                class="car-scene-img card-loop-video"
+                aria-label="SMILEDRIVE 20 KG real-world steel weight load test and 3D FEA stress-strain simulation"
               ></video>
-              <span class="eng-live-badge"><i class="eng-dot"></i> 20 KG LOAD TEST &bull; LIVE LOOP</span>
-              <div class="eng-telemetry-strip">
-                <span><strong>20.0 KG</strong> Verified Load</span>
-                <span><strong>30-Sec</strong> Dual-Rod Lock</span>
-                <span><strong>0 Slip</strong> Textured ABS</span>
-              </div>
             </div>
-            <div class="eng-card-body">
-              <h3>20 KG Real-World Load Endurance Test</h3>
-              <p>Demonstrates continuous heavy-load support for laptops, steel tiffin carriers, and hot meal bowls without sagging or headrest slip during highway braking.</p>
-            </div>
-          </article>
+          </div>
 
-          <!-- Visual 2: FEA Stress-Strain Simulation (Smooth Auto-Playing Loop) -->
-          <article class="eng-card">
-            <div class="eng-media-frame eng-fea-frame">
-              <canvas
-                id="feaSimCanvas"
-                width="640"
-                height="380"
-                class="eng-fea-canvas"
-                aria-label="FEA Stress-Strain Deformation Analysis Simulation showing structural rigidity under 20 KG load"
-              ></canvas>
-              <span class="eng-live-badge is-fea"><i class="eng-dot"></i> FEA STRESS-STRAIN &bull; LIVE SIM</span>
-              <div class="eng-telemetry-strip">
-                <span><strong id="feaLoadReadout">20.0 KG</strong> Applied Force</span>
-                <span><strong id="feaDeflectReadout">0.84 mm</strong> Max Deflection</span>
-                <span><strong>2.8&times;</strong> Safety Factor</span>
+          <!-- Right: Matching Engineering Copy + Structural Proof Card -->
+          <div class="stage-info-col">
+            <h2 class="chapter-title">20 KG Load Tested.<br /><span>FEA Stress Verified.</span></h2>
+
+            <p class="chapter-desc">
+              Engineered for zero wobble under heavy real-world loads. Every SMILEDRIVE<sup>&reg;</sup> backseat tray is physically endurance-tested with dual 10 KG calibration weights (20 KG total) and structurally validated through 3D FEA stress-strain simulation.
+            </p>
+
+            <div class="dock-card">
+              <div class="stage-dock-slot">
+                <img
+                  src="assets/p1-bare-black-cutout.png?v=69"
+                  alt="SMILEDRIVE 20 KG Load Tested Car Backseat Tray"
+                  class="static-model-img"
+                />
+              </div>
+              <div class="dock-details">
+                <span class="dock-kicker">ENGINEERING &amp; LOAD PROOF</span>
+                <strong>Heavy-Duty ABS &amp; Dual-Rod Locking Frame</strong>
+                <ul>
+                  <li>Physically endurance-tested up to 20 KG with dual 10 KG steel weights — zero sagging</li>
+                  <li>3D FEA stress-strain validated tabletop ribs &amp; reinforced headrest clamp joints</li>
+                  <li>Textured anti-slide surface keeps laptops, hot meals &amp; bottles rock-steady on bumps</li>
+                </ul>
               </div>
             </div>
-            <div class="eng-card-body">
-              <h3>FEA Stress-Strain Deformation Simulation</h3>
-              <p>Finite Element Analysis (FEA) visualizes von Mises stress distribution across the reinforced ABS ribs and dual headrest clamps — proving structural rigidity under peak load.</p>
-            </div>
-          </article>
+          </div>
         </div>
       </div>
     </section>
@@ -1149,6 +1140,6 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=120"></script>
+  <script src="cinema.js?v=121"></script>
 </body>
 </html>
