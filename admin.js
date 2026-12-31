@@ -1,12 +1,41 @@
 (function () {
   'use strict';
 
-  const DB_KEY = 'smiledrive_admin_db_v1';
-  const AUTH_KEY = 'smiledrive_superadmin_auth';
-  const ADMIN_ID = 'admin@smiledrive.in';
-  const ADMIN_PASS = 'SmileDrive@2026';
+  const TOKEN_KEY = 'smiledrive_admin_token';
+  const DEMO_KEY = 'smiledrive_admin_demo_mode';
 
-  // Super Admin Login Gate
+  const STARTER_ORDERS = [
+    { id: 0, order_code: 'SD-1048', date: 'Today, 2:15 PM', customer: 'Karthik Rajan', email: 'karthik.r@gmail.com', car: 'Hyundai Creta', product: 'Foldable Backseat Tray', qty: 2, channel: 'Website Direct', amount: 4558, payment: 'Paid', method: 'UPI (Razorpay)', status: 'Processing' },
+    { id: 0, order_code: 'SD-1047', date: 'Today, 11:40 AM', customer: 'Priya Menon', email: 'priya.menon@outlook.com', car: 'Toyota Innova Hycross', product: 'Foldable Backseat Tray', qty: 1, channel: 'Website Direct', amount: 2564, payment: 'Paid', method: 'Card (Razorpay)', status: 'Shipped' },
+    { id: 0, order_code: 'SD-1046', date: 'Yesterday', customer: 'Arjun Nair', email: 'arjun.nair@gmail.com', car: 'Tata Nexon', product: 'PU Leather Organizer (Beige)', qty: 1, channel: 'Amazon India', amount: 1999, payment: 'Paid', method: 'Amazon Pay', status: 'Delivered' },
+    { id: 0, order_code: 'SD-1045', date: 'Yesterday', customer: 'Divya Sharma', email: 'divya.s@gmail.com', car: 'Maruti Swift', product: 'Foldable Backseat Tray', qty: 1, channel: 'Website Direct', amount: 2564, payment: 'Paid', method: 'UPI (Razorpay)', status: 'Delivered' },
+    { id: 0, order_code: 'SD-1044', date: '2 days ago', customer: 'Suresh Kumar', email: 'suresh.k@yahoo.com', car: 'Mahindra XUV700', product: 'PU Leather Organizer (Black)', qty: 2, channel: 'Flipkart', amount: 3998, payment: 'Pending', method: 'COD', status: 'Shipped' },
+    { id: 0, order_code: 'SD-1043', date: '3 days ago', customer: 'Meera Iyer', email: 'meera.iyer@gmail.com', car: 'Kia Seltos', product: 'Foldable Backseat Tray', qty: 1, channel: 'Amazon India', amount: 2849, payment: 'Paid', method: 'Card', status: 'Delivered' }
+  ];
+
+  let demoMode = localStorage.getItem(DEMO_KEY) !== '0';
+  let currentRange = 7;
+  let revenueChart, channelChart, productChart;
+  let liveState = { overview: { visitors: 0, total_users: 0 }, products: [], orders: [], customers: [], chats: [] };
+
+  function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ''; }
+  function authHeaders() {
+    return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + getToken() };
+  }
+
+  async function apiFetch(path, opts) {
+    const res = await fetch(path, Object.assign({ headers: authHeaders() }, opts || {}));
+    const data = await res.json().catch(() => ({}));
+    if (res.status === 401 || res.status === 403) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      syncAuthGate();
+      throw new Error(data.error || 'Unauthorized');
+    }
+    if (!res.ok) throw new Error(data.error || 'Request failed');
+    return data;
+  }
+
+  // Super Admin Real Rust + Postgres Login Gate
   const loginGate = document.getElementById('adminLoginGate');
   const loginForm = document.getElementById('adminLoginForm');
   const loginErr = document.getElementById('adminLoginErr');
@@ -15,10 +44,10 @@
   const adminLogoutBtn = document.getElementById('adminLogoutBtn');
 
   function syncAuthGate() {
-    const ok = sessionStorage.getItem(AUTH_KEY) === '1';
+    const ok = Boolean(getToken());
     if (loginGate) loginGate.classList.toggle('is-hidden', ok);
+    if (ok) fetchLiveDashboard();
   }
-  syncAuthGate();
 
   if (adminEyeBtn && loginPassInput) {
     adminEyeBtn.addEventListener('click', () => {
@@ -27,135 +56,51 @@
   }
 
   if (loginForm) {
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const idVal = (document.getElementById('adminLoginId').value || '').trim().toLowerCase();
-      const pwVal = (loginPassInput.value || '').trim();
-      if (idVal === ADMIN_ID && pwVal === ADMIN_PASS) {
-        sessionStorage.setItem(AUTH_KEY, '1');
-        if (loginErr) loginErr.hidden = true;
+      const email = (document.getElementById('adminLoginId').value || '').trim();
+      const password = (loginPassInput.value || '').trim();
+      if (loginErr) loginErr.hidden = true;
+      try {
+        const res = await fetch('/api/auth/admin-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.token) {
+          if (loginErr) { loginErr.textContent = data.error || 'Invalid Admin ID or Password.'; loginErr.hidden = false; }
+          return;
+        }
+        sessionStorage.setItem(TOKEN_KEY, data.token);
         syncAuthGate();
-      } else {
-        if (loginErr) loginErr.hidden = false;
+      } catch {
+        if (loginErr) { loginErr.textContent = 'Rust API unreachable. Please retry.'; loginErr.hidden = false; }
       }
     });
   }
 
   if (adminLogoutBtn) {
     adminLogoutBtn.addEventListener('click', () => {
-      sessionStorage.removeItem(AUTH_KEY);
+      sessionStorage.removeItem(TOKEN_KEY);
       syncAuthGate();
     });
   }
 
-  const DEFAULT_PRODUCTS = [
-    {
-      id: 'seat-tray',
-      name: 'SMILEDRIVE® Foldable Backseat Tray',
-      price: 2849,
-      color: 'Matte Black',
-      desc: '20 KG load-tested ABS desk • 360° phone holder, cup slot & bottle ring',
-      img: 'assets/p1-bare-black-cutout.png',
-      core: true
-    },
-    {
-      id: 'pu-beige',
-      name: 'SMILEDRIVE® PU Leather Organizer',
-      price: 1999,
-      color: 'Luxury Beige',
-      desc: 'Wipe-clean quilted PU leather • Foldable tray & multi-storage pockets',
-      img: 'assets/p2-leather-beige-cutout.png',
-      core: true
-    },
-    {
-      id: 'pu-black',
-      name: 'SMILEDRIVE® PU Leather Organizer',
-      price: 1999,
-      color: 'Classic Black',
-      desc: 'Premium matte-black PU leather • Universal 2-rod headrest straps',
-      img: 'assets/p2-leather-black-cutout.png',
-      core: true
+  async function fetchLiveDashboard() {
+    try {
+      const [overview, products, orders, customers, chats] = await Promise.all([
+        apiFetch('/api/admin/overview'),
+        apiFetch('/api/products'),
+        apiFetch('/api/orders'),
+        apiFetch('/api/customers'),
+        apiFetch('/api/chats')
+      ]);
+      liveState = { overview, products, orders, customers, chats };
+      renderAll();
+    } catch (e) {
+      console.error('Admin load error:', e);
     }
-  ];
-
-  const STARTER_ORDERS = [
-    { id: 'SD-1048', date: 'Today, 2:15 PM', customer: 'Karthik Rajan', email: 'karthik.r@gmail.com', car: 'Hyundai Creta', product: 'Foldable Backseat Tray', qty: 2, channel: 'Website Direct', amount: 4558, payment: 'Paid', method: 'UPI (Razorpay)', status: 'Processing' },
-    { id: 'SD-1047', date: 'Today, 11:40 AM', customer: 'Priya Menon', email: 'priya.menon@outlook.com', car: 'Toyota Innova Hycross', product: 'Foldable Backseat Tray', qty: 1, channel: 'Website Direct', amount: 2564, payment: 'Paid', method: 'Card (Razorpay)', status: 'Shipped' },
-    { id: 'SD-1046', date: 'Yesterday', customer: 'Arjun Nair', email: 'arjun.nair@gmail.com', car: 'Tata Nexon', product: 'PU Leather Organizer (Beige)', qty: 1, channel: 'Amazon India', amount: 1999, payment: 'Paid', method: 'Amazon Pay', status: 'Delivered' },
-    { id: 'SD-1045', date: 'Yesterday', customer: 'Divya Sharma', email: 'divya.s@gmail.com', car: 'Maruti Swift', product: 'Foldable Backseat Tray', qty: 1, channel: 'Website Direct', amount: 2564, payment: 'Paid', method: 'UPI (Razorpay)', status: 'Delivered' },
-    { id: 'SD-1044', date: '2 days ago', customer: 'Suresh Kumar', email: 'suresh.k@yahoo.com', car: 'Mahindra XUV700', product: 'PU Leather Organizer (Black)', qty: 2, channel: 'Flipkart', amount: 3998, payment: 'Pending', method: 'COD', status: 'Shipped' },
-    { id: 'SD-1043', date: '3 days ago', customer: 'Meera Iyer', email: 'meera.iyer@gmail.com', car: 'Kia Seltos', product: 'Foldable Backseat Tray', qty: 1, channel: 'Amazon India', amount: 2849, payment: 'Paid', method: 'Card', status: 'Delivered' }
-  ];
-
-  const STARTER_CUSTOMERS = [
-    { name: 'Karthik Rajan', email: 'karthik.r@gmail.com', car: 'Hyundai Creta', loggedIn: true, orders: 2, spent: 4558, lastActive: '15 mins ago' },
-    { name: 'Priya Menon', email: 'priya.menon@outlook.com', car: 'Toyota Innova Hycross', loggedIn: true, orders: 1, spent: 2564, lastActive: '2 hrs ago' },
-    { name: 'Ranjith V.', email: 'ranjith@vimsenterprise.com', car: 'Tata Safari', loggedIn: true, orders: 0, spent: 0, lastActive: 'Just now' },
-    { name: 'Arjun Nair', email: 'arjun.nair@gmail.com', car: 'Tata Nexon', loggedIn: false, orders: 1, spent: 1999, lastActive: 'Yesterday' },
-    { name: 'Divya Sharma', email: 'divya.s@gmail.com', car: 'Maruti Swift', loggedIn: true, orders: 1, spent: 2564, lastActive: 'Yesterday' }
-  ];
-
-  const STARTER_CHATS = [
-    { time: 'Just now', topic: 'Fitment', q: 'Will this fit Hyundai Creta 2024?', a: 'Confirmed universal 2-rod headrest fitment + 30-sec tool-free setup.' },
-    { time: '18 mins ago', topic: 'Offers', q: 'What offers are available today?', a: 'Shared 10% OFF Direct Orders & Buy 2 at 20% OFF deals.' },
-    { time: '1 hr ago', topic: 'Load Test', q: 'Can it hold a 15-inch laptop without shaking?', a: 'Explained 20 KG dual-weight load test & 3D FEA stress verification.' },
-    { time: '3 hrs ago', topic: 'Products', q: 'Compare Seat Tray vs PU Organizer', a: 'Compared ₹2,849 Foldable Tray vs ₹1,999 PU Leather Organizer.' }
-  ];
-
-  function loadDB() {
-    let db = {};
-    try { db = JSON.parse(localStorage.getItem(DB_KEY) || '{}'); } catch { db = {}; }
-    if (typeof db.demoMode !== 'boolean') db.demoMode = true;
-    if (!Array.isArray(db.customProducts)) db.customProducts = [];
-    if (!Array.isArray(db.liveOrders)) db.liveOrders = [];
-    if (!Array.isArray(db.liveLogins)) db.liveLogins = [];
-    if (!Array.isArray(db.liveChats)) db.liveChats = [];
-    if (typeof db.liveVisitors !== 'number') db.liveVisitors = 0;
-    return db;
-  }
-
-  function saveDB(db) {
-    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch {}
-  }
-
-  let db = loadDB();
-  let currentRange = 7;
-  let revenueChart, channelChart, productChart;
-
-  function getProducts() {
-    return DEFAULT_PRODUCTS.concat(db.customProducts);
-  }
-
-  function getOrders() {
-    return db.demoMode ? db.liveOrders.concat(STARTER_ORDERS) : db.liveOrders.slice();
-  }
-
-  function getCustomers() {
-    const map = new Map();
-    const base = db.demoMode ? STARTER_CUSTOMERS : [];
-    base.forEach(c => map.set(c.email, Object.assign({}, c)));
-    db.liveLogins.forEach(l => {
-      const existing = map.get(l.email);
-      if (existing) {
-        existing.loggedIn = true;
-        existing.lastActive = l.time || 'Just now';
-      } else {
-        map.set(l.email, {
-          name: l.email.split('@')[0],
-          email: l.email,
-          car: l.car || 'Not checked yet',
-          loggedIn: true,
-          orders: 0,
-          spent: 0,
-          lastActive: l.time || 'Just now'
-        });
-      }
-    });
-    return Array.from(map.values());
-  }
-
-  function getChats() {
-    return db.demoMode ? db.liveChats.concat(STARTER_CHATS) : db.liveChats.slice();
   }
 
   function formatINR(num) {
@@ -163,68 +108,60 @@
   }
 
   function renderAll() {
-    const products = getProducts();
-    const orders = getOrders();
-    const customers = getCustomers();
-    const chats = getChats();
-    const visitors = (db.demoMode ? 184 : 0) + db.liveVisitors;
+    const products = liveState.products || [];
+    const orders = demoMode ? (liveState.orders || []).concat(STARTER_ORDERS) : (liveState.orders || []);
+    const customers = liveState.customers || [];
+    const chats = liveState.chats || [];
+    const visitors = (demoMode ? 184 : 0) + Number(liveState.overview.visitors || 0);
 
     const paidOrders = orders.filter(o => o.payment === 'Paid');
     const pendingOrders = orders.filter(o => o.payment !== 'Paid');
     const totalRevenue = paidOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
     const pendingRevenue = pendingOrders.reduce((s, o) => s + Number(o.amount || 0), 0);
     const directRevenue = paidOrders.filter(o => o.channel === 'Website Direct').reduce((s, o) => s + Number(o.amount || 0), 0);
-    const loggedInCount = customers.filter(c => c.loggedIn).length;
 
-    // Sidebar badges & Demo toggle
     document.getElementById('navProdCount').textContent = products.length;
     document.getElementById('navOrderCount').textContent = orders.length;
     document.getElementById('navChatCount').textContent = chats.length;
-    document.getElementById('demoModeLabel').textContent = db.demoMode ? 'Starter Data: ON' : 'Live Data Only';
+    document.getElementById('demoModeLabel').textContent = demoMode ? 'Starter Data: ON' : 'Live Postgres Only';
 
-    // Overview KPIs
     document.getElementById('kpiRevenue').textContent = formatINR(totalRevenue);
     document.getElementById('kpiRevenueTag').textContent = paidOrders.length + ' paid orders';
     document.getElementById('kpiOrders').textContent = orders.length;
     document.getElementById('kpiPaidTag').textContent = paidOrders.length + ' Paid • ' + pendingOrders.length + ' Pending';
     document.getElementById('kpiVisitors').textContent = visitors;
-    document.getElementById('kpiLoginsTag').textContent = loggedInCount + ' Logged In';
+    document.getElementById('kpiLoginsTag').textContent = customers.length + ' Registered (PG)';
     document.getElementById('kpiProducts').textContent = products.length;
     document.getElementById('kpiChats').textContent = chats.length;
 
-    // Payments KPIs
     document.getElementById('payTotalPaid').textContent = formatINR(totalRevenue);
     document.getElementById('payPaidCount').textContent = paidOrders.length + ' paid transactions';
     document.getElementById('payTotalPending').textContent = formatINR(pendingRevenue);
     document.getElementById('payPendingCount').textContent = pendingOrders.length + ' pending / COD';
     document.getElementById('payDirectTotal').textContent = formatINR(directRevenue);
 
-    // Customers KPIs
     document.getElementById('custVisitors').textContent = visitors;
-    document.getElementById('custLogins').textContent = loggedInCount;
-    document.getElementById('custBuyers').textContent = customers.filter(c => c.orders > 0).length;
+    document.getElementById('custLogins').textContent = customers.length;
+    document.getElementById('custBuyers').textContent = customers.filter(c => Number(c.orders) > 0).length;
 
-    // Recent Orders (Overview)
-    const recentBody = document.getElementById('recentOrdersBody');
-    recentBody.innerHTML = orders.length
+    document.getElementById('recentOrdersBody').innerHTML = orders.length
       ? orders.slice(0, 5).map(o => `
         <tr>
-          <td><strong>${o.id}</strong></td>
+          <td><strong>${o.order_code}</strong></td>
           <td>${o.customer}</td>
           <td>${o.product}</td>
           <td><strong>${formatINR(o.amount)}</strong></td>
           <td><span class="status-pill ${o.payment === 'Paid' ? 'is-paid' : 'is-pending'}">${o.payment}</span></td>
           <td><span class="status-pill is-${o.status.toLowerCase()}">${o.status}</span></td>
         </tr>`).join('')
-      : '<tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">No orders yet. Orders placed on the store will appear here live.</td></tr>';
+      : '<tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">No orders in PostgreSQL yet.</td></tr>';
 
-    // All Orders Table
     const filterVal = document.getElementById('orderStatusFilter').value;
     const filteredOrders = filterVal === 'all' ? orders : orders.filter(o => o.status === filterVal);
     document.getElementById('allOrdersBody').innerHTML = filteredOrders.length
       ? filteredOrders.map(o => `
         <tr>
-          <td><strong>${o.id}</strong></td>
+          <td><strong>${o.order_code}</strong></td>
           <td>${o.date}</td>
           <td><strong>${o.customer}</strong><br><small style="color:#64748B">${o.car || ''}</small></td>
           <td>${o.product}</td>
@@ -232,7 +169,7 @@
           <td>${o.channel}</td>
           <td><strong>${formatINR(o.amount)}</strong></td>
           <td>
-            <select class="admin-select order-status-sel" data-oid="${o.id}">
+            <select class="admin-select order-status-sel" data-oid="${o.id}" ${o.id === 0 ? 'disabled' : ''}>
               <option ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
               <option ${o.status === 'Shipped' ? 'selected' : ''}>Shipped</option>
               <option ${o.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
@@ -241,12 +178,11 @@
         </tr>`).join('')
       : '<tr><td colspan="8" style="text-align:center;color:#64748B;padding:24px;">No matching orders.</td></tr>';
 
-    // Payments Table
     document.getElementById('paymentsBody').innerHTML = orders.length
       ? orders.map((o, idx) => `
         <tr>
           <td><code>TXN-${9021 + idx}</code></td>
-          <td><strong>${o.id}</strong></td>
+          <td><strong>${o.order_code}</strong></td>
           <td>${o.customer}</td>
           <td>${o.method || 'UPI'}</td>
           <td><strong>${formatINR(o.amount)}</strong></td>
@@ -254,20 +190,18 @@
         </tr>`).join('')
       : '<tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">No payment records yet.</td></tr>';
 
-    // Customers Table
     document.getElementById('customersBody').innerHTML = customers.length
       ? customers.map(c => `
         <tr>
           <td><strong>${c.name}</strong><br><small style="color:#64748B">${c.email}</small></td>
           <td>${c.car}</td>
-          <td><span class="status-pill ${c.loggedIn ? 'is-paid' : 'is-pending'}">${c.loggedIn ? 'Yes' : 'Guest'}</span></td>
+          <td><span class="status-pill is-paid">${c.role === 'superadmin' ? 'Admin' : 'Verified'}</span></td>
           <td>${c.orders}</td>
           <td><strong>${formatINR(c.spent)}</strong></td>
-          <td>${c.lastActive}</td>
+          <td>${c.last_active}</td>
         </tr>`).join('')
-      : '<tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">No customer logins yet.</td></tr>';
+      : '<tr><td colspan="6" style="text-align:center;color:#64748B;padding:24px;">No registered users in PostgreSQL yet.</td></tr>';
 
-    // Products Grid
     document.getElementById('adminProductsGrid').innerHTML = products.map(p => `
       <article class="prod-admin-card">
         <div class="prod-admin-thumb"><img src="${p.img}" alt="${p.name}" /></div>
@@ -279,7 +213,6 @@
         </div>
       </article>`).join('');
 
-    // Chatbot Logs
     document.getElementById('botTotalChats').textContent = chats.length;
     document.getElementById('botFitmentQs').textContent = chats.filter(c => /fit|car|creta|swift|nexon/i.test(c.q + c.topic)).length;
     document.getElementById('botOfferQs').textContent = chats.filter(c => /offer|10%|20%|discount/i.test(c.q + c.topic)).length;
@@ -288,9 +221,9 @@
         <div class="chat-log-item">
           <div class="chat-log-top"><span>${c.topic || 'General'}</span><span>${c.time}</span></div>
           <div class="chat-log-q">Customer: "${c.q}"</div>
-          <div class="chat-log-a">Buddy: ${c.a}</div>
+          <div class="chat-log-a">AI: ${c.a}</div>
         </div>`).join('')
-      : '<p style="color:#64748B;font-size:0.84rem;padding:18px;text-align:center;">No chat logs yet. Ask the 3D Buddy on your store to see live logs here!</p>';
+      : '<p style="color:#64748B;font-size:0.84rem;padding:18px;text-align:center;">No live chat logs in PostgreSQL yet. Ask the AI Chatbot on your store!</p>';
 
     renderCharts(orders);
   }
@@ -312,13 +245,13 @@
       boxPadding: 5
     };
 
-    // 1. Executive Mixed Area + Order Volume Chart
+    const liveSum = (liveState.orders || []).reduce((s, o) => s + Number(o.amount || 0), 0);
     const labels7 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'];
-    const rev7 = db.demoMode ? [2849, 4558, 3998, 2564, 5128, 4563, 7122] : [0, 0, 0, 0, 0, 0, orders.reduce((s, o) => s + Number(o.amount || 0), 0)];
-    const ord7 = db.demoMode ? [1, 2, 2, 1, 2, 2, 3] : [0, 0, 0, 0, 0, 0, orders.length];
+    const rev7 = demoMode ? [2849, 4558, 3998, 2564, 5128, 4563, 7122 + liveSum] : [0, 0, 0, 0, 0, 0, liveSum];
+    const ord7 = demoMode ? [1, 2, 2, 1, 2, 2, 3 + (liveState.orders || []).length] : [0, 0, 0, 0, 0, 0, (liveState.orders || []).length];
     const labels30 = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
-    const rev30 = db.demoMode ? [14245, 19890, 24560, 30782] : [0, 0, 0, orders.reduce((s, o) => s + Number(o.amount || 0), 0)];
-    const ord30 = db.demoMode ? [6, 8, 10, 13] : [0, 0, 0, orders.length];
+    const rev30 = demoMode ? [14245, 19890, 24560, 30782 + liveSum] : [0, 0, 0, liveSum];
+    const ord30 = demoMode ? [6, 8, 10, 13 + (liveState.orders || []).length] : [0, 0, 0, (liveState.orders || []).length];
 
     const ctx1 = document.getElementById('revenueChart').getContext('2d');
     if (revenueChart) revenueChart.destroy();
@@ -377,48 +310,30 @@
             beginAtZero: true,
             border: { display: false },
             grid: { color: 'rgba(15, 23, 42, 0.05)', tickLength: 0 },
-            ticks: {
-              padding: 8,
-              font: { size: 11, weight: '600' },
-              callback: (v) => v >= 1000 ? '₹' + (v / 1000) + 'k' : '₹' + v
-            }
+            ticks: { padding: 8, font: { size: 11, weight: '600' }, callback: (v) => v >= 1000 ? '₹' + (v / 1000) + 'k' : '₹' + v }
           },
-          y1: {
-            display: false,
-            beginAtZero: true,
-            suggestedMax: currentRange === 7 ? 8 : 25
-          },
-          x: {
-            border: { display: false },
-            grid: { display: false },
-            ticks: { font: { size: 11, weight: '600' } }
-          }
+          y1: { display: false, beginAtZero: true, suggestedMax: currentRange === 7 ? 8 : 25 },
+          x: { border: { display: false }, grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } }
         }
       }
     });
 
-    // 2. Executive Thin-Ring Sales Channels Donut + Percentage Breakdown
-    const directCnt = orders.filter(o => o.channel === 'Website Direct').length || (db.demoMode ? 3 : 0);
-    const amzCnt = orders.filter(o => o.channel === 'Amazon India').length || (db.demoMode ? 2 : 0);
-    const flpCnt = orders.filter(o => o.channel === 'Flipkart').length || (db.demoMode ? 1 : 0);
+    const directCnt = orders.filter(o => o.channel === 'Website Direct').length;
+    const amzCnt = orders.filter(o => o.channel === 'Amazon India').length;
+    const flpCnt = orders.filter(o => o.channel === 'Flipkart').length;
     const totalCh = directCnt + amzCnt + flpCnt;
+    document.getElementById('donutCenterVal').textContent = totalCh;
 
-    const centerEl = document.getElementById('donutCenterVal');
-    if (centerEl) centerEl.textContent = totalCh;
-
-    const legendEl = document.getElementById('channelLegendList');
-    if (legendEl) {
-      const pct = (n) => totalCh ? Math.round((n / totalCh) * 100) + '%' : '0%';
-      legendEl.innerHTML = [
-        { name: 'Website Direct (10% OFF)', cnt: directCnt, color: '#F9761F' },
-        { name: 'Amazon India', cnt: amzCnt, color: '#0F172A' },
-        { name: 'Flipkart', cnt: flpCnt, color: '#7C3AED' }
-      ].map(item => `
-        <div class="ch-leg-row">
-          <span class="ch-leg-left"><i class="ch-dot" style="background:${item.color}"></i>${item.name}</span>
-          <span class="ch-leg-val">${item.cnt} <small style="color:#64748B;font-weight:600">(${pct(item.cnt)})</small></span>
-        </div>`).join('');
-    }
+    const pct = (n) => totalCh ? Math.round((n / totalCh) * 100) + '%' : '0%';
+    document.getElementById('channelLegendList').innerHTML = [
+      { name: 'Website Direct (10% OFF)', cnt: directCnt, color: '#F9761F' },
+      { name: 'Amazon India', cnt: amzCnt, color: '#0F172A' },
+      { name: 'Flipkart', cnt: flpCnt, color: '#7C3AED' }
+    ].map(item => `
+      <div class="ch-leg-row">
+        <span class="ch-leg-left"><i class="ch-dot" style="background:${item.color}"></i>${item.name}</span>
+        <span class="ch-leg-val">${item.cnt} <small style="color:#64748B;font-weight:600">(${pct(item.cnt)})</small></span>
+      </div>`).join('');
 
     const ctx2 = document.getElementById('channelChart').getContext('2d');
     if (channelChart) channelChart.destroy();
@@ -426,27 +341,11 @@
       type: 'doughnut',
       data: {
         labels: ['Website Direct', 'Amazon India', 'Flipkart'],
-        datasets: [{
-          data: [directCnt, amzCnt, flpCnt],
-          backgroundColor: ['#F9761F', '#0F172A', '#7C3AED'],
-          borderWidth: 0,
-          borderRadius: 8,
-          spacing: 4,
-          hoverOffset: 4
-        }]
+        datasets: [{ data: [directCnt, amzCnt, flpCnt], backgroundColor: ['#F9761F', '#0F172A', '#7C3AED'], borderWidth: 0, borderRadius: 8, spacing: 4 }]
       },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        cutout: '76%',
-        plugins: {
-          legend: { display: false },
-          tooltip: proTooltip
-        }
-      }
+      options: { responsive: true, maintainAspectRatio: false, cutout: '76%', plugins: { legend: { display: false }, tooltip: proTooltip } }
     });
 
-    // 3. Executive Horizontal Rounded Product Performance Chart
     const trayUnits = orders.filter(o => /tray/i.test(o.product)).reduce((s, o) => s + Number(o.qty || 1), 0);
     const beigeUnits = orders.filter(o => /beige/i.test(o.product)).reduce((s, o) => s + Number(o.qty || 1), 0);
     const blackUnits = orders.filter(o => /black/i.test(o.product)).reduce((s, o) => s + Number(o.qty || 1), 0);
@@ -457,48 +356,29 @@
       type: 'bar',
       data: {
         labels: ['Seat Tray (Black)', 'PU Organizer (Beige)', 'PU Organizer (Black)'],
-        datasets: [{
-          label: 'Units Ordered',
-          data: [trayUnits, beigeUnits, blackUnits],
-          backgroundColor: ['#F9761F', '#7C3AED', '#0F172A'],
-          borderRadius: 999,
-          borderSkipped: false,
-          barThickness: 18
-        }]
+        datasets: [{ label: 'Units Ordered', data: [trayUnits, beigeUnits, blackUnits], backgroundColor: ['#F9761F', '#7C3AED', '#0F172A'], borderRadius: 999, borderSkipped: false, barThickness: 18 }]
       },
       options: {
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: proTooltip
-        },
+        plugins: { legend: { display: false }, tooltip: proTooltip },
         scales: {
-          x: {
-            beginAtZero: true,
-            border: { display: false },
-            ticks: { stepSize: 1, font: { size: 11, weight: '600' } },
-            grid: { color: 'rgba(15, 23, 42, 0.05)' }
-          },
-          y: {
-            border: { display: false },
-            grid: { display: false },
-            ticks: { font: { size: 11, weight: '700' }, color: '#0F172A' }
-          }
+          x: { beginAtZero: true, border: { display: false }, ticks: { stepSize: 1, font: { size: 11, weight: '600' } }, grid: { color: 'rgba(15, 23, 42, 0.05)' } },
+          y: { border: { display: false }, grid: { display: false }, ticks: { font: { size: 11, weight: '700' }, color: '#0F172A' } }
         }
       }
     });
   }
 
-  // Navigation Tabs
+  // Tabs & Navigation
   const TITLES = {
-    overview: ['Overview', 'Live SMILEDRIVE® store summary'],
-    products: ['Products', 'Manage & publish products to your live website'],
+    overview: ['Overview', 'Live Rust + PostgreSQL store summary'],
+    products: ['Products', 'Manage & publish products directly in PostgreSQL'],
     orders: ['Orders', 'Track customer orders & shipping status'],
     payments: ['Payments', 'Paid & pending transactions breakdown'],
-    customers: ['Customers & Logins', 'Visitors, logged-in users & repeat buyers'],
-    chatbot: ['3D Chatbot Monitor', 'Live SMILEDRIVE® Buddy multi-color AI activity'],
+    customers: ['Customers & Logins', 'Verified PostgreSQL users & buyers'],
+    chatbot: ['AI Chatbot Monitor', 'Live PostgreSQL chat logs'],
     offers: ['Offers & Store', 'Active direct & bundle offers']
   };
 
@@ -512,56 +392,42 @@
     closeSidebar();
   }
 
-  document.querySelectorAll('.sb-item').forEach(btn => {
-    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-  });
-  document.querySelectorAll('[data-jump-tab]').forEach(el => {
-    el.addEventListener('click', () => switchTab(el.dataset.jumpTab));
-  });
+  document.querySelectorAll('.sb-item').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+  document.querySelectorAll('[data-jump-tab]').forEach(el => el.addEventListener('click', () => switchTab(el.dataset.jumpTab)));
 
-  // Mobile Sidebar
   const sidebar = document.getElementById('adminSidebar');
   const backdrop = document.getElementById('sbBackdrop');
   function closeSidebar() { sidebar.classList.remove('is-open'); backdrop.classList.remove('is-open'); }
-  document.getElementById('openSidebarBtn').addEventListener('click', () => {
-    sidebar.classList.add('is-open');
-    backdrop.classList.add('is-open');
-  });
+  document.getElementById('openSidebarBtn').addEventListener('click', () => { sidebar.classList.add('is-open'); backdrop.classList.add('is-open'); });
   backdrop.addEventListener('click', closeSidebar);
 
-  // Range Toggle
   document.querySelectorAll('.seg-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('is-active'));
       btn.classList.add('is-active');
       currentRange = Number(btn.dataset.range);
-      renderCharts(getOrders());
+      renderCharts(demoMode ? (liveState.orders || []).concat(STARTER_ORDERS) : (liveState.orders || []));
     });
   });
 
-  // Starter Demo Data Toggle
   document.getElementById('toggleDemoBtn').addEventListener('click', () => {
-    db.demoMode = !db.demoMode;
-    saveDB(db);
+    demoMode = !demoMode;
+    localStorage.setItem(DEMO_KEY, demoMode ? '1' : '0');
     renderAll();
   });
 
-  // Order Filter & Status Update
   document.getElementById('orderStatusFilter').addEventListener('change', renderAll);
-  document.getElementById('allOrdersBody').addEventListener('change', (e) => {
+  document.getElementById('allOrdersBody').addEventListener('change', async (e) => {
     const sel = e.target.closest('.order-status-sel');
-    if (!sel) return;
-    const oid = sel.dataset.oid;
-    const target = db.liveOrders.find(o => o.id === oid) || STARTER_ORDERS.find(o => o.id === oid);
-    if (target) target.status = sel.value;
-    saveDB(db);
-    renderAll();
+    if (!sel || sel.dataset.oid === '0') return;
+    await apiFetch('/api/orders/' + sel.dataset.oid, { method: 'PATCH', body: JSON.stringify({ status: sel.value }) });
+    fetchLiveDashboard();
   });
 
-  // CSV Export
   document.getElementById('exportOrdersBtn').addEventListener('click', () => {
     const rows = [['Order ID', 'Date', 'Customer', 'Product', 'Qty', 'Channel', 'Amount', 'Payment', 'Status']];
-    getOrders().forEach(o => rows.push([o.id, o.date, o.customer, o.product, o.qty, o.channel, o.amount, o.payment, o.status]));
+    const all = demoMode ? (liveState.orders || []).concat(STARTER_ORDERS) : (liveState.orders || []);
+    all.forEach(o => rows.push([o.order_code, o.date, o.customer, o.product, o.qty, o.channel, o.amount, o.payment, o.status]));
     const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -569,58 +435,44 @@
     a.click();
   });
 
-  // Add Product Modal
   const addModal = document.getElementById('addProdModal');
-  function openAddModal() { addModal.classList.add('is-open'); addModal.setAttribute('aria-hidden', 'false'); }
-  function closeAddModal() { addModal.classList.remove('is-open'); addModal.setAttribute('aria-hidden', 'true'); }
+  const openAddModal = () => { addModal.classList.add('is-open'); addModal.setAttribute('aria-hidden', 'false'); };
+  const closeAddModal = () => { addModal.classList.remove('is-open'); addModal.setAttribute('aria-hidden', 'true'); };
   document.getElementById('quickAddProductBtn').addEventListener('click', openAddModal);
   document.getElementById('openAddProdModalBtn').addEventListener('click', openAddModal);
   document.getElementById('closeAddProdModal').addEventListener('click', closeAddModal);
   addModal.addEventListener('click', (e) => { if (e.target === addModal) closeAddModal(); });
 
-  document.getElementById('addProdForm').addEventListener('submit', (e) => {
+  document.getElementById('addProdForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const prod = {
-      id: 'custom-' + Date.now(),
-      name: document.getElementById('prodName').value.trim(),
-      price: Number(document.getElementById('prodPrice').value) || 1999,
-      color: document.getElementById('prodColor').value.trim() || 'Matte Black',
-      desc: document.getElementById('prodDesc').value.trim(),
-      img: document.getElementById('prodImg').value.trim() || 'assets/p1-studio-hd.png',
-      core: false
-    };
-    db.customProducts.push(prod);
-    saveDB(db);
+    await apiFetch('/api/products', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: document.getElementById('prodName').value.trim(),
+        price: Number(document.getElementById('prodPrice').value) || 1999,
+        color: document.getElementById('prodColor').value.trim() || 'Matte Black',
+        desc: document.getElementById('prodDesc').value.trim(),
+        img: document.getElementById('prodImg').value.trim() || 'assets/p1-studio-hd.png'
+      })
+    });
     e.target.reset();
     document.getElementById('prodImg').value = 'assets/p1-studio-hd.png';
     closeAddModal();
     switchTab('products');
-    renderAll();
+    fetchLiveDashboard();
   });
 
-  // Remove Custom Product
-  document.getElementById('adminProductsGrid').addEventListener('click', (e) => {
+  document.getElementById('adminProductsGrid').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-del-prod]');
     if (!btn) return;
-    db.customProducts = db.customProducts.filter(p => p.id !== btn.dataset.delProd);
-    saveDB(db);
-    renderAll();
+    await apiFetch('/api/products/' + btn.dataset.delProd, { method: 'DELETE' });
+    fetchLiveDashboard();
   });
 
-  // Clear Live Chat Logs
-  document.getElementById('clearChatsBtn').addEventListener('click', () => {
-    db.liveChats = [];
-    saveDB(db);
-    renderAll();
+  document.getElementById('clearChatsBtn').addEventListener('click', async () => {
+    await apiFetch('/api/chats', { method: 'DELETE' });
+    fetchLiveDashboard();
   });
 
-  // Auto-refresh when store updates localStorage in another tab
-  window.addEventListener('storage', (e) => {
-    if (e.key === DB_KEY) {
-      db = loadDB();
-      renderAll();
-    }
-  });
-
-  renderAll();
+  syncAuthGate();
 })();

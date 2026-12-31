@@ -1038,11 +1038,24 @@
       <button type="button" class="auth-close-btn" id="authCloseBtn" aria-label="Close">&times;</button>
       <span class="auth-kicker">SMILEDRIVE<sup>&reg;</sup> MEMBER ACCESS</span>
       <h3 id="authModalTitle">Welcome Back</h3>
-      <p class="auth-sub">Sign in to view your SMILEDRIVE&reg; orders &amp; saved car fitment.</p>
+      <p class="auth-sub" id="authModalSub">Sign in to view your SMILEDRIVE&reg; orders &amp; saved car fitment.</p>
+      <div class="auth-mode-tabs" id="authModeTabs" style="display:flex;gap:6px;margin:10px 0 14px;background:#F1F5F9;padding:4px;border-radius:10px;">
+        <button type="button" class="auth-tab-btn is-active" data-auth-mode="login" style="flex:1;height:34px;border-radius:8px;font-weight:700;font-size:0.8rem;cursor:pointer;background:#FFFFFF;color:#111317;box-shadow:0 2px 6px rgba(0,0,0,0.06);">Log In</button>
+        <button type="button" class="auth-tab-btn" data-auth-mode="register" style="flex:1;height:34px;border-radius:8px;font-weight:700;font-size:0.8rem;cursor:pointer;background:transparent;color:#64748B;">Sign Up</button>
+      </div>
+      <div id="authLoggedInBox" hidden style="padding:14px;border-radius:14px;background:#F0FDF4;border:1px solid #BBF7D0;margin-bottom:12px;">
+        <strong id="authUserName" style="display:block;color:#166534;font-size:0.95rem;"></strong>
+        <span id="authUserEmail" style="display:block;color:#15803D;font-size:0.78rem;margin-bottom:10px;"></span>
+        <button type="button" id="authLogoutBtn" style="height:34px;padding:0 14px;border-radius:8px;background:#111317;color:#FFFFFF;font-size:0.76rem;font-weight:700;cursor:pointer;">Sign Out</button>
+      </div>
       <form class="auth-form" id="authForm">
+        <label id="authNameWrap" hidden>
+          <span>Full Name</span>
+          <input type="text" id="authNameInput" placeholder="Your full name" />
+        </label>
         <label>
           <span>Email Address</span>
-          <input type="email" placeholder="you@example.com" required />
+          <input type="email" id="authEmailInput" placeholder="you@example.com" required />
         </label>
         <label>
           <span>Password</span>
@@ -1059,7 +1072,8 @@
             </button>
           </div>
         </label>
-        <button type="submit" class="auth-submit-btn" id="authSubmitBtn">Continue</button>
+        <p id="authFeedbackMsg" hidden style="font-size:0.78rem;font-weight:700;margin:2px 0 4px;"></p>
+        <button type="submit" class="auth-submit-btn" id="authSubmitBtn">Log In</button>
       </form>
       <div style="margin-top:14px;padding-top:12px;border-top:1px solid rgba(15,23,42,0.08);text-align:center;font-size:0.76rem;color:#64748B;">
         Store Owner? <a href="admin.html" style="color:#EA580C;font-weight:700;text-decoration:none;">Super Admin Login &rarr;</a>
@@ -1335,6 +1349,6 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=145"></script>
+  <script src="cinema.js?v=146"></script>
 </body>
 </html>

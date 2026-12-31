@@ -1963,88 +1963,185 @@
       });
     }
 
-    // Auto-hide speech nudge gently after 9 seconds
-    setTimeout(function () {
-      if (nudge && !isOpen) nudge.classList.add('is-hidden');
-    }, 9000);
-
-    // Sync chatbot queries live to Super Admin Dashboard
+    // Sync chatbot queries live to Rust + PostgreSQL API
     const origHandle = handleQuery;
     handleQuery = function (text) {
       origHandle(text);
-      try {
-        const key = 'smiledrive_admin_db_v1';
-        const d = JSON.parse(localStorage.getItem(key) || '{}');
-        if (!Array.isArray(d.liveChats)) d.liveChats = [];
-        const clean = (text || '').trim();
-        if (clean) {
-          d.liveChats.unshift({
-            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-            topic: /fit|car/i.test(clean) ? 'Fitment' : (/offer|10%|20%/i.test(clean) ? 'Offers' : 'General'),
-            q: clean,
-            a: 'Answered by SMILEDRIVE Buddy'
-          });
-          d.liveChats = d.liveChats.slice(0, 40);
-          localStorage.setItem(key, JSON.stringify(d));
-        }
-      } catch {}
+      const clean = (text || '').trim();
+      if (clean) {
+        const topic = /fit|car/i.test(clean) ? 'Fitment' : (/offer|10%|20%/i.test(clean) ? 'Offers' : 'General');
+        fetch('/api/chats', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic: topic, q: clean, a: 'Answered by SMILEDRIVE AI' })
+        }).catch(function () {});
+      }
     };
   })();
 
-  // Live Super Admin Telemetry (Visitors, Logins & Custom Products Sync)
-  (function syncSuperAdmin() {
-    const key = 'smiledrive_admin_db_v1';
-    function readDb() {
-      try { return JSON.parse(localStorage.getItem(key) || '{}'); } catch { return {}; }
-    }
-    function writeDb(d) {
-      try { localStorage.setItem(key, JSON.stringify(d)); } catch {}
+  // =========================================================================
+  // REAL RUST + POSTGRESQL BACKEND INTEGRATION (AUTH, VISITS & LIVE PRODUCTS)
+  // =========================================================================
+  (function initRustBackendBridge() {
+    const TOKEN_KEY = 'smiledrive_user_token';
+    const USER_KEY = 'smiledrive_user_profile';
+
+    // 1. Record live visit in PostgreSQL (once per session)
+    if (!sessionStorage.getItem('sd_pg_visit')) {
+      sessionStorage.setItem('sd_pg_visit', '1');
+      fetch('/api/visit', { method: 'POST' }).catch(function () {});
     }
 
-    // 1. Count unique session visit
-    if (!sessionStorage.getItem('sd_visit_counted')) {
-      sessionStorage.setItem('sd_visit_counted', '1');
-      const d = readDb();
-      d.liveVisitors = (Number(d.liveVisitors) || 0) + 1;
-      writeDb(d);
-    }
-
-    // 2. Log website member logins
+    // 2. Real Customer Log In / Sign Up against Rust + PostgreSQL (/api/auth/login & /api/auth/register)
     const authFormEl = document.getElementById('authForm');
-    if (authFormEl) {
-      authFormEl.addEventListener('submit', function () {
-        const emailInput = authFormEl.querySelector('input[type="email"]');
-        const email = emailInput ? emailInput.value.trim() : '';
-        if (!email) return;
-        const d = readDb();
-        if (!Array.isArray(d.liveLogins)) d.liveLogins = [];
-        d.liveLogins.unshift({
-          email: email,
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+    const authModeTabs = document.getElementById('authModeTabs');
+    const authNameWrap = document.getElementById('authNameWrap');
+    const authNameInput = document.getElementById('authNameInput');
+    const authEmailInput = document.getElementById('authEmailInput');
+    const authPassEl = document.getElementById('authPasswordInput');
+    const authSubmitBtn = document.getElementById('authSubmitBtn');
+    const authFeedback = document.getElementById('authFeedbackMsg');
+    const authTitle = document.getElementById('authModalTitle');
+    const authLoggedInBox = document.getElementById('authLoggedInBox');
+    const authUserName = document.getElementById('authUserName');
+    const authUserEmail = document.getElementById('authUserEmail');
+    const authLogoutBtn = document.getElementById('authLogoutBtn');
+    let authMode = 'login';
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      if (authNameWrap) authNameWrap.hidden = mode !== 'register';
+      if (authSubmitBtn) authSubmitBtn.textContent = mode === 'register' ? 'Create Account' : 'Log In';
+      if (authTitle) authTitle.textContent = mode === 'register' ? 'Create Account' : 'Welcome Back';
+      if (authFeedback) authFeedback.hidden = true;
+      if (authModeTabs) {
+        authModeTabs.querySelectorAll('.auth-tab-btn').forEach(function (b) {
+          const active = b.getAttribute('data-auth-mode') === mode;
+          b.style.background = active ? '#FFFFFF' : 'transparent';
+          b.style.color = active ? '#111317' : '#64748B';
+          b.style.boxShadow = active ? '0 2px 6px rgba(0,0,0,0.06)' : 'none';
         });
-        d.liveLogins = d.liveLogins.slice(0, 50);
-        writeDb(d);
+      }
+    }
+
+    function renderLoggedInState() {
+      let user = null;
+      try { user = JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) {}
+      const loggedIn = Boolean(user && localStorage.getItem(TOKEN_KEY));
+      if (authLoggedInBox) authLoggedInBox.hidden = !loggedIn;
+      if (authFormEl) authFormEl.hidden = loggedIn;
+      if (authModeTabs) authModeTabs.style.display = loggedIn ? 'none' : 'flex';
+      if (loggedIn && user) {
+        if (authTitle) authTitle.textContent = 'Signed In';
+        if (authUserName) authUserName.textContent = 'Welcome, ' + (user.name || 'Member') + '!';
+        if (authUserEmail) authUserEmail.textContent = user.email || '';
+      } else {
+        setAuthMode(authMode);
+      }
+    }
+
+    if (authModeTabs) {
+      authModeTabs.addEventListener('click', function (e) {
+        const btn = e.target.closest('.auth-tab-btn');
+        if (btn) setAuthMode(btn.getAttribute('data-auth-mode'));
       });
     }
 
-    // 3. Render any custom products added in Super Admin Dashboard directly in #productCards
-    const grid = document.querySelector('#productCards .products-grid');
-    const dbNow = readDb();
-    if (grid && Array.isArray(dbNow.customProducts) && dbNow.customProducts.length) {
-      dbNow.customProducts.forEach(function (p) {
-        const card = document.createElement('article');
-        card.className = 'product-card';
-        card.innerHTML =
-          '<div class="product-card-visual"><img src="' + (p.img || 'assets/p1-studio-hd.png') + '" alt="' + p.name + '" /></div>' +
-          '<div class="product-card-body">' +
-          '<span class="product-brand-kicker">SMILEDRIVE&reg; &bull; ' + (p.color || 'NEW') + '</span>' +
-          '<h3>' + p.name + '</h3>' +
-          '<p>' + (p.desc || '') + '</p>' +
-          '<div style="font-size:1.15rem;font-weight:800;color:#EA580C;margin:8px 0 12px;">&#8377;' + Number(p.price || 1999).toLocaleString('en-IN') + '</div>' +
-          '<button type="button" class="product-buy-btn" data-open-buy-modal="seat-tray">&#9889; Buy Now</button>' +
-          '</div>';
-        grid.appendChild(card);
+    if (authLogoutBtn) {
+      authLogoutBtn.addEventListener('click', function () {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+        renderLoggedInState();
       });
+    }
+
+    if (authFormEl) {
+      // Replace any legacy submit listener by capturing cleanly
+      authFormEl.addEventListener('submit', function (e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const email = authEmailInput ? authEmailInput.value.trim() : '';
+        const password = authPassEl ? authPassEl.value.trim() : '';
+        const name = authNameInput ? authNameInput.value.trim() : '';
+        if (!email || !password) return;
+
+        if (authSubmitBtn) {
+          authSubmitBtn.disabled = true;
+          authSubmitBtn.textContent = authMode === 'register' ? 'Creating...' : 'Signing In...';
+        }
+        if (authFeedback) authFeedback.hidden = true;
+
+        const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+        fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: email, password: password, name: name || undefined })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (authSubmitBtn) {
+              authSubmitBtn.disabled = false;
+              authSubmitBtn.textContent = authMode === 'register' ? 'Create Account' : 'Log In';
+            }
+            if (!res.ok) {
+              if (authFeedback) {
+                authFeedback.hidden = false;
+                authFeedback.style.color = '#DC2626';
+                authFeedback.textContent = res.data.error || 'Login failed. Please check credentials.';
+              }
+              return;
+            }
+            localStorage.setItem(TOKEN_KEY, res.data.token);
+            localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
+            if (authFeedback) {
+              authFeedback.hidden = false;
+              authFeedback.style.color = '#059669';
+              authFeedback.textContent = res.data.message || 'Signed in!';
+            }
+            renderLoggedInState();
+            if (res.data.user && res.data.user.role === 'superadmin') {
+              window.location.href = 'admin.html';
+            }
+          })
+          .catch(function () {
+            if (authSubmitBtn) {
+              authSubmitBtn.disabled = false;
+              authSubmitBtn.textContent = authMode === 'register' ? 'Create Account' : 'Log In';
+            }
+            if (authFeedback) {
+              authFeedback.hidden = false;
+              authFeedback.style.color = '#DC2626';
+              authFeedback.textContent = 'Server unreachable. Please try again.';
+            }
+          });
+      }, true);
+    }
+
+    renderLoggedInState();
+
+    // 3. Load custom products published from Super Admin PostgreSQL directly into #productCards
+    const grid = document.querySelector('#productCards .products-grid');
+    if (grid) {
+      fetch('/api/products')
+        .then(function (r) { return r.ok ? r.json() : []; })
+        .then(function (list) {
+          if (!Array.isArray(list)) return;
+          list.filter(function (p) { return !p.core; }).forEach(function (p) {
+            const card = document.createElement('article');
+            card.className = 'product-card';
+            card.innerHTML =
+              '<div class="product-card-visual"><img src="' + (p.img || 'assets/p1-studio-hd.png') + '" alt="' + p.name + '" /></div>' +
+              '<div class="product-card-body">' +
+              '<span class="product-brand-kicker">SMILEDRIVE&reg; &bull; ' + (p.color || 'NEW') + '</span>' +
+              '<h3>' + p.name + '</h3>' +
+              '<p>' + (p.desc || '') + '</p>' +
+              '<div style="font-size:1.15rem;font-weight:800;color:#EA580C;margin:8px 0 12px;">&#8377;' + Number(p.price || 1999).toLocaleString('en-IN') + '</div>' +
+              '<button type="button" class="product-buy-btn" data-open-buy-modal="seat-tray">&#9889; Buy Now</button>' +
+              '</div>';
+            grid.appendChild(card);
+          });
+        })
+        .catch(function () {});
     }
   })();
 

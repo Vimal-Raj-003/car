@@ -1,9 +1,49 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: car-vimsenterprise-pg
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: smiledrive
+      POSTGRES_PASSWORD: SmileDrivePG_2026!
+      POSTGRES_DB: smiledrive_db
+    volumes:
+      - smiledrive_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smiledrive -d smiledrive_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  rust-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: car-vimsenterprise-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: smiledrive
+      PGPASSWORD: SmileDrivePG_2026!
+      PGDATABASE: smiledrive_db
+      ADMIN_EMAIL: admin@smiledrive.in
+      ADMIN_PASSWORD: SmileDrive@2026
+      JWT_SECRET: smiledrive-rust-pg-jwt-2026
+
   web:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: car-vimsenterprise-web
     restart: unless-stopped
+    depends_on:
+      - rust-api
     ports:
       - "127.0.0.1:4085:80"
+
+volumes:
+  smiledrive_pg_data:
