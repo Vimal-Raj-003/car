@@ -957,8 +957,8 @@
       body: 'We offer Free Pan-India Shipping on all direct website orders. Orders are dispatched within 24–48 business hours and typically delivered within 3–6 working days across India with live tracking.'
     },
     warranty: {
-      title: 'Returns & 1-Year Warranty',
-      body: 'Every SMILEDRIVE® product is backed by a 1-Year Hassle-Free Replacement Warranty covering manufacturing defects and locking-clamp issues, plus a 7-day easy return window for unused items in original packaging.'
+      title: 'Returns & Customer Support',
+      body: 'Need help with installation, fitment, or an order? Reach out to support@smiledrive.in (Mon–Sat, 10 AM – 7 PM IST) for quick assistance and hassle-free returns on unused items in original packaging.'
     }
   };
   const policyModalTitle = document.getElementById('policyModalTitle');
