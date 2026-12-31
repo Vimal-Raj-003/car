@@ -2152,6 +2152,33 @@
       }
     }
 
+    function showStoreToast(message) {
+      let toast = document.getElementById('sdGlobalToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'sdGlobalToast';
+        toast.className = 'sd-global-toast';
+        document.body.appendChild(toast);
+      }
+      toast.innerHTML = '<span class="sd-toast-check">&#10003;</span><span>' + message + '</span>';
+      toast.classList.add('is-visible');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(function () {
+        toast.classList.remove('is-visible');
+      }, 3200);
+    }
+
+    function updateHeaderAccountBadge(user) {
+      document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
+        btn.classList.toggle('is-logged-in', Boolean(user));
+        if (user && user.name) {
+          btn.setAttribute('title', 'Signed in as ' + user.name);
+        } else {
+          btn.setAttribute('title', 'Log In / Sign Up');
+        }
+      });
+    }
+
     function renderLoggedInState() {
       let user = null;
       try { user = JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) {}
@@ -2159,6 +2186,7 @@
       setElVisible(authLoggedInBox, loggedIn);
       setElVisible(authFormEl, !loggedIn);
       setElVisible(authModeTabs, !loggedIn);
+      updateHeaderAccountBadge(loggedIn ? user : null);
       if (loggedIn && user) {
         const displayName = (user.name || 'Member').trim();
         const initials = displayName.split(/\s+/).slice(0, 2).map(function (p) { return p[0] ? p[0].toUpperCase() : ''; }).join('') || 'SD';
@@ -2258,8 +2286,19 @@
             }
             localStorage.setItem(TOKEN_KEY, res.data.token);
             localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
-            showAuthFeedback(res.data.message || 'Signed in!', false);
             renderLoggedInState();
+            const m = document.getElementById('authModal');
+            if (m) {
+              m.classList.remove('is-open');
+              m.setAttribute('aria-hidden', 'true');
+            }
+            const firstName = ((res.data.user && res.data.user.name) || 'Member').split(/\s+/)[0];
+            showStoreToast(authMode === 'register'
+              ? 'Account created! Welcome to SMILEDRIVE®, ' + firstName + '.'
+              : 'Welcome back, ' + firstName + '! You are logged in.');
+            if (window.location.pathname && !/\/(index\.html)?$/.test(window.location.pathname)) {
+              window.location.href = 'index.html';
+            }
           })
           .catch(function () {
             if (authSubmitBtn) {
