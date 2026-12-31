@@ -6863,18 +6863,19 @@ body.has-stuck-header .mobile-menu-panel.is-open {
 
 .sd-bot-root {
   position: fixed;
-  right: 20px;
-  bottom: 84px;
+  right: 18px;
+  bottom: 18px;
   z-index: 210;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   pointer-events: none;
+  transition: bottom 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sd-bot-nudge {
   pointer-events: auto;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   padding: 7px 13px;
   border-radius: 16px 16px 4px 16px;
   background: rgba(255, 255, 255, 0.96);
@@ -6903,11 +6904,26 @@ body[data-theme="dark"] .sd-bot-nudge {
   border-color: rgba(167, 139, 250, 0.45);
 }
 
+@keyframes sdBubbleAlive {
+  0%, 100% { transform: translateY(0) scale(1, 1) rotate(-1.5deg); }
+  25%      { transform: translateY(-5px) scale(1.03, 0.97) rotate(1deg); }
+  50%      { transform: translateY(-8px) scale(0.98, 1.03) rotate(2deg); }
+  75%      { transform: translateY(-3px) scale(1.02, 0.98) rotate(-0.5deg); }
+}
+
+@keyframes sdBubbleColorCycle {
+  0%   { filter: hue-rotate(0deg) saturate(1.18) brightness(1.04) drop-shadow(0 10px 22px rgba(139, 92, 246, 0.52)); }
+  25%  { filter: hue-rotate(46deg) saturate(1.24) brightness(1.06) drop-shadow(0 10px 24px rgba(236, 72, 153, 0.54)); }
+  50%  { filter: hue-rotate(-52deg) saturate(1.22) brightness(1.05) drop-shadow(0 10px 24px rgba(6, 182, 212, 0.56)); }
+  75%  { filter: hue-rotate(24deg) saturate(1.22) brightness(1.05) drop-shadow(0 10px 24px rgba(168, 85, 247, 0.54)); }
+  100% { filter: hue-rotate(0deg) saturate(1.18) brightness(1.04) drop-shadow(0 10px 22px rgba(139, 92, 246, 0.52)); }
+}
+
 .sd-bot-launcher {
   pointer-events: auto;
   position: relative;
-  width: 90px;
-  height: 95px;
+  width: 82px;
+  height: 82px;
   background: transparent !important;
   border: none !important;
   box-shadow: none !important;
@@ -6917,7 +6933,29 @@ body[data-theme="dark"] .sd-bot-nudge {
   align-items: center;
   justify-content: center;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-  animation: sdBotFloat 3.4s ease-in-out infinite;
+  animation: sdBubbleAlive 4.2s ease-in-out infinite;
+}
+
+.sd-bot-launcher:hover {
+  transform: scale(1.1) translateY(-4px);
+}
+
+.sd-bubble-stage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.sd-bubble-real-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  animation: sdBubbleColorCycle 7.5s ease-in-out infinite;
+}
 }
 
 .sd-bot-launcher:hover {
