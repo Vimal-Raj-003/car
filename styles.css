@@ -5737,11 +5737,9 @@ body[data-theme="dark"] .usage-spec-chip {
   bottom: 0;
   z-index: 175;
   padding: 0;
-  background: rgba(18, 20, 24, 0.97) !important;
-  border-top: 2px solid var(--orange-core) !important;
-  box-shadow: 0 -10px 32px rgba(18, 20, 24, 0.28) !important;
-  backdrop-filter: blur(14px) !important;
-  -webkit-backdrop-filter: blur(14px) !important;
+  background: linear-gradient(135deg, #FB8A3C 0%, #F9761F 55%, #EA580C 100%) !important;
+  border-top: 1.5px solid rgba(255, 255, 255, 0.4) !important;
+  box-shadow: 0 -10px 30px rgba(154, 42, 0, 0.28) !important;
   pointer-events: none;
 }
 
@@ -5773,43 +5771,43 @@ body[data-theme="dark"] .usage-spec-chip {
 }
 
 .sticky-purchase-bar .sticky-variant-pill {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  color: rgba(255, 255, 255, 0.92) !important;
+  background: rgba(18, 20, 24, 0.22) !important;
+  border: 1px solid rgba(255, 255, 255, 0.55) !important;
+  color: #FFFFFF !important;
 }
 
 .sticky-purchase-bar .sticky-direct-tag {
-  color: #34D399 !important;
+  color: #FEF08A !important;
 }
 
 .sticky-purchase-bar .sticky-qty-stepper {
-  background: rgba(255, 255, 255, 0.1) !important;
-  border: 1px solid rgba(255, 255, 255, 0.24) !important;
-  color: #FFFFFF !important;
+  background: #FFFFFF !important;
+  border: none !important;
+  color: #111317 !important;
   border-radius: 10px !important;
 }
 
 .sticky-purchase-bar .sticky-add-cart-cta {
-  background: transparent !important;
-  color: #FFFFFF !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
+  background: #FFFFFF !important;
+  color: #121418 !important;
+  border: none !important;
   border-radius: 10px !important;
 }
 
 .sticky-purchase-bar .sticky-add-cart-cta:hover {
-  background: #FFFFFF !important;
-  color: #121418 !important;
+  background: #FFF7ED !important;
+  color: #EA580C !important;
 }
 
 .sticky-purchase-bar .sticky-buy-now-cta {
-  background: var(--orange-core) !important;
+  background: #121418 !important;
   color: #FFFFFF !important;
   border-radius: 10px !important;
-  box-shadow: 0 6px 20px rgba(249, 118, 31, 0.42) !important;
+  box-shadow: 0 6px 18px rgba(18, 20, 24, 0.34) !important;
 }
 
 .sticky-purchase-bar .sticky-buy-now-cta:hover {
-  background: var(--orange-bright) !important;
+  background: #272B34 !important;
 }
 
 .about-brand-section {
