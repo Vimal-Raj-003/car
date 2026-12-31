@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=149" />
+  <link rel="stylesheet" href="styles.css?v=150" />
 </head>
 <body class="has-sticky-promo">
 
@@ -91,7 +91,7 @@
          SECTION 01 — NEW ORANGE + MATTE-BLACK ANIMATED HERO HEADER
          =================================================================== -->
     <div class="hero-white-frame snap-screen" id="overview" data-section="overview">
-      <section class="orange-hero-card">
+      <section class="orange-hero-card" id="orangeHeroCard">
         <div class="hero-ambient-glow" aria-hidden="true"></div>
         <div class="hero-grid-pattern" aria-hidden="true"></div>
 
@@ -346,11 +346,11 @@
             </label>
 
             <label class="compat-field compat-combo-field">
-              <span>Vehicle</span>
+              <span>Type</span>
               <input
                 type="text"
                 id="compatVehicleType"
-                placeholder="Type or select..."
+                placeholder="SUV, Sedan..."
                 autocomplete="off"
                 data-combo="vehicle"
               />
@@ -358,11 +358,11 @@
             </label>
 
             <label class="compat-field compat-combo-field">
-              <span>Make (OEM)</span>
+              <span>Brand</span>
               <input
                 type="text"
                 id="compatOem"
-                placeholder="Type or select..."
+                placeholder="Maruti, Tata..."
                 autocomplete="off"
                 data-combo="oem"
               />
@@ -374,7 +374,7 @@
               <input
                 type="text"
                 id="compatModel"
-                placeholder="Type or select..."
+                placeholder="Creta, Swift..."
                 autocomplete="off"
                 data-combo="model"
               />
@@ -386,7 +386,7 @@
               <input
                 type="text"
                 id="compatYear"
-                placeholder="Year..."
+                placeholder="2024"
                 autocomplete="off"
                 data-combo="year"
               />
@@ -394,7 +394,7 @@
             </label>
 
             <button type="submit" class="compat-check-btn" id="compatCheckBtn">
-              Verify Fit
+              Check Fit
             </button>
           </form>
 
