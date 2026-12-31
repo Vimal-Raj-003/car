@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About Us — SMILEDRIVE® Smart Car Backseat Accessories</title>
-  <meta name="description" content="Learn about SMILEDRIVE® — Indian automotive cabin engineering built for mess-free family dining, mobile laptop work, and elder comfort." />
+  <meta name="description" content="Trusted by 10,000+ Indian car owners — learn how SMILEDRIVE® engineers 20 KG load-tested car backseat trays and organizers." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23F05A10'/%3E%3Crect x='14' y='14' width='36' height='36' rx='8' stroke='%23111317' stroke-width='4.5' fill='none'/%3E%3Cpath d='M22 36h20' stroke='%23FFFFFF' stroke-width='4.5' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=106" />
+  <link rel="stylesheet" href="styles.css?v=117" />
   <style>
     body { background: #F8F9FB; color: #111317; }
     .about-page-header-wrap {
@@ -21,15 +21,19 @@
       max-width: 1440px;
       margin: 0 auto;
     }
-    .about-hero-band {
-      max-width: 1180px;
+    .about-wrap {
+      max-width: 1200px;
       margin: 0 auto;
-      padding: 56px clamp(18px, 4vw, 40px) 44px;
+      padding: 40px clamp(16px, 3.6vw, 36px) 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
     }
-    .about-hero-card {
+    /* Trust Hero Card with Real Product Studio Visual */
+    .about-trust-hero {
       background: #FFFFFF;
       border-radius: 28px;
-      padding: clamp(28px, 4.5vw, 56px);
+      padding: clamp(26px, 4vw, 48px);
       border: 1px solid rgba(15, 23, 42, 0.08);
       box-shadow: 0 18px 46px rgba(15, 23, 42, 0.06);
       display: grid;
@@ -37,62 +41,189 @@
       gap: 36px;
       align-items: center;
     }
-    .about-hero-card h1 {
-      font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+    .about-trust-hero h1 {
+      font-size: clamp(1.8rem, 3.1vw, 2.65rem);
       font-weight: 800;
-      line-height: 1.12;
+      line-height: 1.14;
       color: #111317;
-      margin: 8px 0 16px;
+      margin: 8px 0 14px;
     }
-    .about-hero-card p {
-      font-size: 0.98rem;
+    .about-trust-hero h1 span { color: var(--orange-core); }
+    .about-trust-hero p {
+      font-size: 0.95rem;
       color: #475569;
-      line-height: 1.7;
-      margin-bottom: 14px;
+      line-height: 1.65;
+      margin-bottom: 18px;
     }
-    .about-pillars {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 0 clamp(18px, 4vw, 40px) 64px;
+    .trust-check-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 14px;
+      margin-bottom: 22px;
+    }
+    .trust-check-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #1E293B;
+      background: #F8FAFC;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.07);
+    }
+    .trust-check-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.14);
+      color: #059669;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.78rem;
+      flex-shrink: 0;
+    }
+    .about-visual-showcase {
+      position: relative;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #FFF7ED 0%, #FFEDD5 100%);
+      border: 1.5px solid rgba(249, 118, 31, 0.22);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .about-visual-showcase img {
+      width: 100%;
+      max-width: 310px;
+      height: auto;
+      object-fit: contain;
+      filter: drop-shadow(0 20px 30px rgba(18, 20, 24, 0.25));
+    }
+    .verified-float-badge {
+      margin-top: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: #121418;
+      color: #FFFFFF;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(18, 20, 24, 0.25);
+    }
+    .verified-float-badge span { color: #FDE047; }
+
+    /* Numbers Trust Strip */
+    .trust-metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .metric-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px 18px;
+      text-align: center;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.04);
+    }
+    .metric-card strong {
+      display: block;
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--orange-core);
+      line-height: 1.15;
+    }
+    .metric-card span {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-top: 4px;
+    }
+
+    /* Real-World Indian Car Usage Gallery */
+    .section-kicker-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 20px;
+    }
+    .section-kicker-head h2 {
+      font-size: clamp(1.45rem, 2.5vw, 2rem);
+      font-weight: 800;
+      color: #111317;
+      margin: 6px 0 8px;
+    }
+    .section-kicker-head p {
+      font-size: 0.9rem;
+      color: #525866;
+    }
+    .real-usage-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
     }
-    .pillar-card {
+    .usage-photo-card {
       background: #FFFFFF;
       border-radius: 22px;
-      padding: 26px;
+      overflow: hidden;
       border: 1px solid rgba(15, 23, 42, 0.08);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.05);
     }
-    .pillar-num {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      color: var(--orange-core);
-      margin-bottom: 8px;
+    .usage-photo-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
     }
-    .pillar-card h3 {
-      font-size: 1.1rem;
+    .usage-photo-body {
+      padding: 18px 20px 22px;
+    }
+    .usage-photo-body h3 {
+      font-size: 1.02rem;
       font-weight: 800;
       color: #111317;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
-    .pillar-card p {
-      font-size: 0.88rem;
+    .usage-photo-body p {
+      font-size: 0.85rem;
       color: #525866;
-      line-height: 1.62;
+      line-height: 1.55;
     }
-    .about-cta-strip {
-      max-width: 1180px;
-      margin: 0 auto 64px;
-      padding: 0 clamp(18px, 4vw, 40px);
+
+    /* Verified Customer Voices */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
     }
+    .review-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 22px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .review-stars { color: #F59E0B; font-size: 0.95rem; letter-spacing: 2px; }
+    .review-quote { font-size: 0.87rem; color: #334155; line-height: 1.6; }
+    .review-author strong { display: block; font-size: 0.86rem; color: #111317; }
+    .review-author span { font-size: 0.75rem; color: #059669; font-weight: 700; }
+
+    /* Bottom CTA */
     .about-cta-box {
       background: linear-gradient(135deg, #121418 0%, #1F242D 100%);
       color: #FFFFFF;
-      border-radius: 24px;
+      border-radius: 26px;
       padding: 32px clamp(22px, 4vw, 44px);
       display: flex;
       align-items: center;
@@ -100,22 +231,15 @@
       gap: 20px;
       flex-wrap: wrap;
     }
-    .about-cta-box h2 {
-      font-size: 1.45rem;
-      font-weight: 800;
-      margin-bottom: 6px;
-    }
-    .about-cta-box p {
-      font-size: 0.9rem;
-      color: rgba(248, 250, 252, 0.78);
-    }
+    .about-cta-box h2 { font-size: 1.45rem; font-weight: 800; margin-bottom: 6px; }
+    .about-cta-box p { font-size: 0.9rem; color: rgba(248, 250, 252, 0.78); }
     .about-cta-btn {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       height: 46px;
       padding: 0 24px;
-      border-radius: 12px;
+      border-radius: 999px;
       background: var(--orange-core);
       color: #FFFFFF;
       text-decoration: none;
@@ -123,26 +247,25 @@
       font-size: 0.9rem;
     }
     .about-cta-btn:hover { background: var(--orange-deep); }
-    @media (max-width: 900px) {
-      .about-hero-card, .about-pillars { grid-template-columns: 1fr; }
+
+    @media (max-width: 960px) {
+      .about-trust-hero, .real-usage-grid, .reviews-grid { grid-template-columns: 1fr; }
+      .trust-metrics-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .trust-check-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body class="has-sticky-promo">
 
   <div class="sticky-promo-bar" role="region" aria-label="Promotional Offers">
+    <div class="sticky-promo-shimmer" aria-hidden="true"></div>
     <div class="sticky-promo-inner">
       <div class="sticky-promo-left">
-        <span class="sticky-promo-icon" aria-hidden="true">
-          <svg viewBox="0 0 20 20" fill="none">
-            <rect x="2.5" y="2.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-            <rect x="11.5" y="2.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-            <rect x="2.5" y="11.5" width="6" height="6" rx="1.5" stroke="currentColor" stroke-width="1.7" />
-            <path d="M14.5 11.8v5.4M11.8 14.5h5.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
-          </svg>
-        </span>
+        <span class="sticky-promo-pill-tag">LIVE OFFER</span>
         <span class="sticky-promo-text">
-          Get <strong>10% OFF on Direct Orders</strong> &nbsp;&bull;&nbsp; Buy 3 at <strong>30% OFF</strong>
+          Get <strong>EXTRA 10% OFF</strong> on Direct Orders &nbsp;&bull;&nbsp; Buy 3 at <strong>30% OFF</strong>
         </span>
       </div>
       <a href="index.html#models" class="sticky-offers-btn" style="text-decoration:none;">
@@ -173,66 +296,133 @@
     </header>
   </div>
 
-  <main>
-    <section class="about-hero-band">
-      <div class="about-hero-card">
-        <div>
-          <span class="compat-kicker">ABOUT SMILEDRIVE<sup>&reg;</sup></span>
-          <h1>Engineered for Smarter, Mess-Free Indian Road Trips.</h1>
-          <p>
-            SMILEDRIVE<sup>&reg;</sup> designs heavy-duty, thoughtfully engineered car cabin accessories that transform every backseat into a stable dining table, laptop workstation, and entertainment hub.
-          </p>
-          <p>
-            Built specifically for real Indian highway conditions and daily city commutes, our products combine 20 KG load-tested ABS engineering, FEA-verified structural rigidity, and tool-free 30-second universal fitment across hatchbacks, sedans, and SUVs.
-          </p>
+  <main class="about-wrap">
+    <!-- 1. TRUST HERO WITH REAL PRODUCT STUDIO IMAGE -->
+    <section class="about-trust-hero">
+      <div>
+        <span class="compat-kicker">ABOUT SMILEDRIVE<sup>&reg;</sup> &bull; BUILT FOR INDIAN ROADS</span>
+        <h1>Trusted by Indian Families, <span>Professionals &amp; Travelers.</span></h1>
+        <p>
+          We started SMILEDRIVE<sup>&reg;</sup> with one clear mission: make every backseat ride comfortable, organized, and spill-free. Instead of flimsy plastic trays that shake on speed breakers, every SMILEDRIVE<sup>&reg;</sup> workstation is engineered with heavy-duty ABS, dual-rod headrest locks, and real 20 KG endurance testing.
+        </p>
+
+        <div class="trust-check-grid">
+          <div class="trust-check-item"><i class="trust-check-icon">&#10003;</i> 20 KG Lab Load-Tested</div>
+          <div class="trust-check-item"><i class="trust-check-icon">&#10003;</i> 1-Year Replacement Warranty</div>
+          <div class="trust-check-item"><i class="trust-check-icon">&#10003;</i> Verified Amazon Bestseller</div>
+          <div class="trust-check-item"><i class="trust-check-icon">&#10003;</i> Free Pan-India Shipping</div>
         </div>
-        <div class="about-stats-grid">
-          <div class="about-stat-tile">
-            <strong>20 KG</strong>
-            <span>Real-World Load Tested</span>
-          </div>
-          <div class="about-stat-tile">
-            <strong>30 Sec</strong>
-            <span>Tool-Free Headrest Lock</span>
-          </div>
-          <div class="about-stat-tile">
-            <strong>98%+</strong>
-            <span>Indian Car Compatibility</span>
-          </div>
-          <div class="about-stat-tile">
-            <strong>&#9733; Top Rated</strong>
-            <span>Verified Amazon Bestseller</span>
-          </div>
+
+        <a href="index.html#compatibility" class="about-cta-btn">Check Fitment for Your Car &rarr;</a>
+      </div>
+
+      <div class="about-visual-showcase">
+        <img src="assets/p1-studio-hd.png" alt="SMILEDRIVE Heavy-Duty 20 KG Car Backseat Tray" />
+        <div class="verified-float-badge">
+          <span>&#9733; 4.6 / 5</span> &bull; 10,000+ Happy Indian Car Owners
         </div>
       </div>
     </section>
 
-    <section class="about-pillars">
-      <div class="pillar-card">
-        <span class="pillar-num">01 &bull; ENGINEERING</span>
-        <h3>20 KG Endurance &amp; FEA Rigidity</h3>
-        <p>Every tray undergoes real-world 20 KG static &amp; bump-load testing plus Finite Element Analysis (FEA) stress-strain validation so laptops and hot meals stay rock-steady.</p>
+    <!-- 2. KEY TRUST NUMBERS -->
+    <section class="trust-metrics-strip" aria-label="Brand Trust Highlights">
+      <div class="metric-card">
+        <strong>10,000+</strong>
+        <span>Indian Cars Upgraded</span>
       </div>
-      <div class="pillar-card">
-        <span class="pillar-num">02 &bull; UNIVERSAL FIT</span>
-        <h3>Fits Standard 2-Rod Headrests</h3>
-        <p>Clamps securely onto metal headrest poles with dual rear rubber stabilizer knobs and folds completely flat (~4 cm) to preserve full rear legroom.</p>
+      <div class="metric-card">
+        <strong>20 KG</strong>
+        <span>Verified Load Endurance</span>
       </div>
-      <div class="pillar-card">
-        <span class="pillar-num">03 &bull; DIRECT VALUE</span>
-        <h3>Extra 10% Off Direct Orders</h3>
-        <p>Available on Amazon, Flipkart, and directly on our official store — with extra 10% direct savings, free Pan-India delivery, and 1-year warranty support.</p>
+      <div class="metric-card">
+        <strong>30 Sec</strong>
+        <span>Tool-Free Installation</span>
+      </div>
+      <div class="metric-card">
+        <strong>1 Year</strong>
+        <span>Hassle-Free Warranty</span>
       </div>
     </section>
 
-    <section class="about-cta-strip">
-      <div class="about-cta-box">
-        <div>
-          <h2>Ready to Upgrade Your Car Backseat?</h2>
-          <p>Verify compatibility for your exact car make, model &amp; year in seconds.</p>
-        </div>
-        <a href="index.html#compatibility" class="about-cta-btn">Check Car Fitment &rarr;</a>
+    <!-- 3. REAL-LIFE PHOTO PROOF -->
+    <section>
+      <div class="section-kicker-head">
+        <span class="compat-kicker">REAL-WORLD ENGINEERING</span>
+        <h2>Designed for Every Passenger in Your Car</h2>
+        <p>Tested across Indian highways, city traffic, and long family road trips.</p>
       </div>
+
+      <div class="real-usage-grid">
+        <article class="usage-photo-card">
+          <img src="assets/family-hot-food-hd.jpg" alt="Indian family enjoying mess-free meals in car backseat" />
+          <div class="usage-photo-body">
+            <h3>Mess-Free Family Road Trips</h3>
+            <p>Hot food bowls, kids snacks, and colouring books stay rock-steady without spilling on car seats.</p>
+          </div>
+        </article>
+
+        <article class="usage-photo-card">
+          <img src="assets/scene-business-black.jpg" alt="Executive working on laptop in car backseat" />
+          <div class="usage-photo-body">
+            <h3>Steady Mobile Laptop Office</h3>
+            <p>Turn airport rides and daily commutes into productive work hours with zero wobble under 15–16&rdquo; laptops.</p>
+          </div>
+        </article>
+
+        <article class="usage-photo-card">
+          <img src="assets/scene-elders-black.jpg" alt="Elderly couple relaxing comfortably in car backseat" />
+          <div class="usage-photo-body">
+            <h3>Hands-Free Comfort for Elders</h3>
+            <p>Keeps tea, drinking water, reading glasses, medicines, and entertainment right at eye level.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. VERIFIED CUSTOMER VOICES -->
+    <section>
+      <div class="section-kicker-head">
+        <span class="compat-kicker">CUSTOMER TRUST</span>
+        <h2>What Verified Indian Buyers Say</h2>
+      </div>
+
+      <div class="reviews-grid">
+        <article class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-quote">&ldquo;Fitted on our Hyundai Creta in literally 30 seconds. My kids eat lunch and draw comfortably on Bengaluru–Mysuru trips with zero mess.&rdquo;</p>
+          <div class="review-author">
+            <strong>Karthik R. &bull; Bengaluru</strong>
+            <span>&#10003; Verified Buyer (Hyundai Creta)</span>
+          </div>
+        </article>
+
+        <article class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-quote">&ldquo;Super sturdy build — holds my 16-inch MacBook and coffee mug without shaking even on rough roads. Folds completely flat when not needed.&rdquo;</p>
+          <div class="review-author">
+            <strong>Priya S. &bull; Mumbai</strong>
+            <span>&#10003; Verified Buyer (Tata Nexon)</span>
+          </div>
+        </article>
+
+        <article class="review-card">
+          <div class="review-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+          <p class="review-quote">&ldquo;Bought two for our Innova Hycross for my parents. They love keeping their spectacles, tea cup, and tablet right in front of them.&rdquo;</p>
+          <div class="review-author">
+            <strong>Suresh M. &bull; Chennai</strong>
+            <span>&#10003; Verified Buyer (Toyota Innova)</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. DIRECT STORE CTA -->
+    <section class="about-cta-box">
+      <div>
+        <h2>Save Extra 10% When You Order Direct</h2>
+        <p>Backed by our 1-year replacement warranty, free Pan-India delivery &amp; instant car fitment check.</p>
+      </div>
+      <a href="index.html#models" class="about-cta-btn">Explore Products &rarr;</a>
     </section>
   </main>
 
