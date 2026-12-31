@@ -530,11 +530,34 @@
     });
   }
 
+  let rigJourneyCompleted = false;
+  let maxRigDownScroll = 0;
+
   function updateRig() {
     const sy = window.scrollY || 0;
     if (!rig || window.innerWidth <= 980 || stops.length < 2) {
       document.body.classList.remove('rig-ready');
       document.body.classList.remove('hero-scrolled');
+      return;
+    }
+
+    const lastStop = stops[stops.length - 1];
+
+    // One-way downward animation only: once it reaches Elders OR user scrolls back up,
+    // lock every product permanently inside its own card (never flies backwards on scroll-up!)
+    if (sy >= lastStop.anchor) {
+      rigJourneyCompleted = true;
+    } else if (sy > maxRigDownScroll) {
+      maxRigDownScroll = sy;
+    } else if (maxRigDownScroll > 120 && sy < maxRigDownScroll - 24) {
+      rigJourneyCompleted = true;
+    }
+
+    if (rigJourneyCompleted) {
+      document.body.classList.remove('rig-ready');
+      document.body.classList.remove('hero-scrolled');
+      const loc = locate(sy);
+      syncNav((loc.u > 0.5 ? stops[loc.b] : stops[loc.a]).def.key);
       return;
     }
 
@@ -545,35 +568,26 @@
       document.body.classList.add('hero-scrolled');
     }
 
-    const lastStop = stops[stops.length - 1];
     let x;
     let viewY;
     let size;
     let tilt = 0;
 
-    if (sy >= lastStop.anchor) {
-      // Stop travelling animation at Elders (#dockElders); scrolls naturally off-screen afterwards!
-      x = lastStop.docX;
-      viewY = lastStop.docY - sy;
-      size = lastStop.size;
-      syncNav('elders');
-    } else {
-      const loc = locate(sy);
-      const stA = stops[loc.a];
-      const stB = stops[loc.b];
-      const e = smooth(loc.u);
-      const arc = (loc.a === loc.b) ? 0 : Math.sin(Math.PI * loc.u);
+    const loc = locate(sy);
+    const stA = stops[loc.a];
+    const stB = stops[loc.b];
+    const e = smooth(loc.u);
+    const arc = (loc.a === loc.b) ? 0 : Math.sin(Math.PI * loc.u);
 
-      x = stA.docX + (stB.docX - stA.docX) * e;
-      const interpDocY = stA.docY + (stB.docY - stA.docY) * e;
-      viewY = interpDocY - sy;
-      size = (stA.size + (stB.size - stA.size) * e) * (1 + 0.06 * arc);
-      if (loc.a !== loc.b) {
-        const dirSign = stB.docX >= stA.docX ? 1 : -1;
-        tilt = dirSign * 3.2 * arc;
-      }
-      syncNav((loc.u > 0.5 ? stB : stA).def.key);
+    x = stA.docX + (stB.docX - stA.docX) * e;
+    const interpDocY = stA.docY + (stB.docY - stA.docY) * e;
+    viewY = interpDocY - sy;
+    size = (stA.size + (stB.size - stA.size) * e) * (1 + 0.06 * arc);
+    if (loc.a !== loc.b) {
+      const dirSign = stB.docX >= stA.docX ? 1 : -1;
+      tilt = dirSign * 3.2 * arc;
     }
+    syncNav((loc.u > 0.5 ? stB : stA).def.key);
 
     rig.style.width = size.toFixed(1) + 'px';
     rig.style.height = size.toFixed(1) + 'px';
