@@ -8265,6 +8265,139 @@ body[data-theme="dark"] .auth-split-card .auth-admin-foot {
     justify-content: center;
   }
 }
+
+/* Amazon / Flipkart / Nykaa Style Compact Header Account Dropdown (When Logged In) */
+.sd-account-dropdown {
+  position: fixed;
+  top: 96px;
+  right: 24px;
+  width: 236px;
+  z-index: 9990;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+  padding: 10px;
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.sd-account-dropdown.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+body[data-theme="dark"] .sd-account-dropdown {
+  background: #161B26;
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+.sd-acc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 10px;
+  border-bottom: 1px solid #F1F5F9;
+  margin-bottom: 6px;
+}
+
+body[data-theme="dark"] .sd-acc-head {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.sd-acc-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FB8A3C, #EA580C);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.sd-acc-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sd-acc-info strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #0F172A;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-theme="dark"] .sd-acc-info strong {
+  color: #F8FAFC;
+}
+
+.sd-acc-info span {
+  font-size: 0.7rem;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sd-acc-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sd-acc-item {
+  width: 100%;
+  text-align: left;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.sd-acc-item:hover {
+  background: #F8FAFC;
+  color: #0F172A;
+}
+
+body[data-theme="dark"] .sd-acc-item {
+  color: #CBD5E1;
+}
+
+body[data-theme="dark"] .sd-acc-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #FFFFFF;
+}
+
+.sd-acc-item.is-logout {
+  color: #DC2626;
+  margin-top: 4px;
+  border-top: 1px solid #F1F5F9;
+  border-radius: 0 0 10px 10px;
+  padding-top: 10px;
+}
+
+body[data-theme="dark"] .sd-acc-item.is-logout {
+  border-top-color: rgba(255, 255, 255, 0.08);
+  color: #F87171;
+}
 }
 
 .auth-admin-foot {

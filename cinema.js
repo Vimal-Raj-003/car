@@ -163,7 +163,11 @@
   }
 
   document.querySelectorAll('[data-open-auth]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
+    btn.addEventListener('click', function (e) {
+      if (typeof window.__handleSmileDriveAccountClick === 'function') {
+        const handled = window.__handleSmileDriveAccountClick(btn, e);
+        if (handled) return;
+      }
       openAuthModal(btn.getAttribute('data-open-auth'));
     });
   });
@@ -2179,23 +2183,111 @@
       });
     }
 
+    function getLoggedInUser() {
+      try {
+        const u = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+        if (u && localStorage.getItem(TOKEN_KEY)) return u;
+      } catch (e) {}
+      return null;
+    }
+
+    function closeAccountDropdown() {
+      const dd = document.getElementById('sdAccountDropdown');
+      if (dd) dd.classList.remove('is-open');
+    }
+
+    function ensureAccountDropdown() {
+      let dd = document.getElementById('sdAccountDropdown');
+      if (dd) return dd;
+      dd = document.createElement('div');
+      dd.id = 'sdAccountDropdown';
+      dd.className = 'sd-account-dropdown';
+      dd.innerHTML =
+        '<div class="sd-acc-head">' +
+          '<div class="sd-acc-avatar" id="sdAccAvatar">SD</div>' +
+          '<div class="sd-acc-info">' +
+            '<strong id="sdAccName">Member</strong>' +
+            '<span id="sdAccSub"></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sd-acc-menu">' +
+          '<button type="button" class="sd-acc-item" data-acc-act="cart">My Cart</button>' +
+          '<button type="button" class="sd-acc-item" data-acc-act="wishlist">My Wishlist</button>' +
+          '<button type="button" class="sd-acc-item" data-acc-act="offers">10% &amp; 20% Offers</button>' +
+          '<a href="admin.html" class="sd-acc-item">Super Admin</a>' +
+          '<button type="button" class="sd-acc-item is-logout" data-acc-act="logout">Sign Out</button>' +
+        '</div>';
+      document.body.appendChild(dd);
+
+      dd.addEventListener('click', function (e) {
+        const item = e.target.closest('[data-acc-act]');
+        if (!item) return;
+        const act = item.getAttribute('data-acc-act');
+        closeAccountDropdown();
+        if (act === 'cart') {
+          const btn = document.querySelector('[data-open-cart]');
+          if (btn) btn.click();
+        } else if (act === 'wishlist') {
+          const btn = document.querySelector('[data-open-wishlist]');
+          if (btn) btn.click();
+        } else if (act === 'offers') {
+          const btn = document.querySelector('[data-open-offers]');
+          if (btn) btn.click();
+        } else if (act === 'logout') {
+          localStorage.removeItem(TOKEN_KEY);
+          localStorage.removeItem(USER_KEY);
+          renderLoggedInState();
+          showStoreToast('Signed out successfully.');
+        }
+      });
+
+      document.addEventListener('click', function (e) {
+        if (!dd.classList.contains('is-open')) return;
+        if (e.target.closest('#sdAccountDropdown') || e.target.closest('[data-open-auth]')) return;
+        closeAccountDropdown();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') closeAccountDropdown();
+      });
+
+      return dd;
+    }
+
+    window.__handleSmileDriveAccountClick = function (anchorBtn) {
+      const user = getLoggedInUser();
+      if (!user) return false; // Not logged in -> open Login/SignUp split popup
+      const dd = ensureAccountDropdown();
+      const wasOpen = dd.classList.contains('is-open');
+      if (wasOpen) {
+        closeAccountDropdown();
+        return true;
+      }
+      const displayName = (user.name || 'Member').trim();
+      const initials = displayName.split(/\s+/).slice(0, 2).map(function (p) { return p[0] ? p[0].toUpperCase() : ''; }).join('') || 'SD';
+      const avEl = document.getElementById('sdAccAvatar');
+      const nmEl = document.getElementById('sdAccName');
+      const sbEl = document.getElementById('sdAccSub');
+      if (avEl) avEl.textContent = initials;
+      if (nmEl) nmEl.textContent = displayName;
+      if (sbEl) sbEl.textContent = user.whatsapp || user.email || 'SMILEDRIVE® Member';
+
+      const rect = anchorBtn.getBoundingClientRect();
+      dd.style.top = Math.round(rect.bottom + 10) + 'px';
+      dd.style.right = Math.max(12, Math.round(window.innerWidth - rect.right)) + 'px';
+      dd.classList.add('is-open');
+      return true;
+    };
+
     function renderLoggedInState() {
-      let user = null;
-      try { user = JSON.parse(localStorage.getItem(USER_KEY) || 'null'); } catch (e) {}
-      const loggedIn = Boolean(user && localStorage.getItem(TOKEN_KEY));
-      setElVisible(authLoggedInBox, loggedIn);
-      setElVisible(authFormEl, !loggedIn);
-      setElVisible(authModeTabs, !loggedIn);
+      const user = getLoggedInUser();
+      const loggedIn = Boolean(user);
+      // Never show the old giant "Account Active" box inside login popup
+      setElVisible(authLoggedInBox, false);
+      setElVisible(authFormEl, true);
+      setElVisible(authModeTabs, true);
       updateHeaderAccountBadge(loggedIn ? user : null);
-      if (loggedIn && user) {
-        const displayName = (user.name || 'Member').trim();
-        const initials = displayName.split(/\s+/).slice(0, 2).map(function (p) { return p[0] ? p[0].toUpperCase() : ''; }).join('') || 'SD';
-        if (authAvatarInitials) authAvatarInitials.textContent = initials;
-        if (authTitle) authTitle.textContent = 'Account Active';
-        if (authSub) authSub.textContent = 'You are signed in to SMILEDRIVE® Official Store.';
-        if (authUserName) authUserName.textContent = 'Welcome, ' + displayName + '!';
-        if (authUserEmail) authUserEmail.textContent = user.email || user.whatsapp || '';
-      } else {
+      if (!loggedIn) {
         setAuthMode(authMode);
       }
     }
@@ -2294,11 +2386,8 @@
             }
             const firstName = ((res.data.user && res.data.user.name) || 'Member').split(/\s+/)[0];
             showStoreToast(authMode === 'register'
-              ? 'Account created! Welcome to SMILEDRIVE®, ' + firstName + '.'
-              : 'Welcome back, ' + firstName + '! You are logged in.');
-            if (window.location.pathname && !/\/(index\.html)?$/.test(window.location.pathname)) {
-              window.location.href = 'index.html';
-            }
+              ? 'Sign Up Successful! Welcome, ' + firstName + '.'
+              : 'Login Successful! Welcome, ' + firstName + '.');
           })
           .catch(function () {
             if (authSubmitBtn) {
