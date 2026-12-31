@@ -640,6 +640,9 @@
     updateRig();
     updateStickyCta();
   });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', updateStickyCta, { passive: true });
+  }
   window.addEventListener('load', function () {
     measureStops();
     updateRig();
