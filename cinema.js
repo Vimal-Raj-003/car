@@ -684,21 +684,76 @@
       'Renault': ['Kiger'],
       'Nissan': ['Magnite']
     },
-    'SUV / MUV': {
-      'Mahindra': ['XUV700', 'Scorpio-N', 'Scorpio Classic', 'Thar Roxx', 'Bolero Neo', 'BE 6', 'XEV 9e'],
-      'Tata': ['Harrier', 'Safari'],
-      'Toyota': ['Innova Hycross', 'Innova Crysta', 'Fortuner', 'Rumion'],
+    'Mid-Size SUV': {
+      'Hyundai': ['Creta', 'Alcazar'],
+      'Kia': ['Seltos'],
+      'Maruti Suzuki': ['Grand Vitara'],
+      'Toyota': ['Urban Cruiser Hyryder'],
+      'Tata': ['Harrier', 'Curvv'],
+      'Mahindra': ['XUV700', 'Scorpio-N'],
+      'Honda': ['Elevate'],
+      'Skoda': ['Kushaq'],
+      'Volkswagen': ['Taigun'],
+      'MG': ['Hector', 'Astor']
+    },
+    'Full-Size SUV': {
+      'Toyota': ['Fortuner', 'Land Cruiser'],
+      'Mahindra': ['XUV700', 'Scorpio-N', 'Thar Roxx'],
+      'Tata': ['Safari'],
+      'MG': ['Gloster'],
+      'Jeep': ['Meridian', 'Wrangler'],
+      'Skoda': ['Kodiaq'],
+      'Volkswagen': ['Tiguan']
+    },
+    'MUV / MPV': {
+      'Toyota': ['Innova Hycross', 'Innova Crysta', 'Rumion', 'Vellfire'],
       'Maruti Suzuki': ['Ertiga', 'XL6', 'Invicto'],
       'Kia': ['Carens', 'Carnival'],
-      'MG': ['Hector', 'Hector Plus', 'Astor', 'Windsor EV'],
-      'Jeep': ['Compass', 'Meridian']
+      'Renault': ['Triber'],
+      'Mahindra': ['Marazzo', 'Bolero Neo+']
     },
-    'EV / Luxury': {
-      'BYD': ['Atto 3', 'Seal', 'eMAX 7'],
+    'Crossover': {
+      'Maruti Suzuki': ['Fronx', 'S-Presso'],
+      'Toyota': ['Urban Cruiser Taisor'],
+      'Hyundai': ['i20 Active', 'Exter'],
+      'Citroen': ['C3 Aircross']
+    },
+    'Coupe SUV': {
+      'Tata': ['Curvv', 'Curvv EV'],
+      'Citroen': ['Basalt'],
+      'Mahindra': ['BE 6', 'XEV 9e']
+    },
+    'Electric (EV)': {
+      'Tata': ['Nexon EV', 'Punch EV', 'Tiago EV', 'Tigor EV', 'Curvv EV'],
       'MG': ['ZS EV', 'Windsor EV', 'Comet EV'],
-      'Mercedes-Benz': ['C-Class', 'E-Class', 'GLA', 'GLC'],
+      'Mahindra': ['XUV400', 'BE 6', 'XEV 9e'],
+      'Hyundai': ['Creta Electric', 'IONIQ 5'],
+      'BYD': ['Atto 3', 'Seal', 'eMAX 7'],
+      'Kia': ['EV6']
+    },
+    'Hybrid': {
+      'Toyota': ['Innova Hycross', 'Urban Cruiser Hyryder', 'Camry'],
+      'Maruti Suzuki': ['Grand Vitara', 'Invicto'],
+      'Honda': ['City e:HEV']
+    },
+    'Luxury Car': {
+      'Mercedes-Benz': ['C-Class', 'E-Class', 'GLA', 'GLC', 'GLE'],
       'BMW': ['3 Series', '5 Series', 'X1', 'X3', 'X5'],
-      'Audi': ['A4', 'A6', 'Q3', 'Q5']
+      'Audi': ['A4', 'A6', 'Q3', 'Q5', 'Q7'],
+      'Volvo': ['XC40', 'XC60', 'XC90'],
+      'Lexus': ['ES', 'NX', 'RX']
+    },
+    'Pickup / 4x4': {
+      'Toyota': ['Hilux'],
+      'Isuzu': ['D-Max V-Cross'],
+      'Mahindra': ['Thar Roxx', 'Scorpio-N 4XPLOR'],
+      'Force': ['Gurkha 5-Door']
+    },
+    'Commercial / Taxi': {
+      'Maruti Suzuki': ['Dzire Tour', 'Ertiga Tour', 'WagonR Tour'],
+      'Toyota': ['Innova Crysta', 'Etios'],
+      'Hyundai': ['Aura CNG'],
+      'Tata': ['XPRES-T EV']
     }
   };
 
