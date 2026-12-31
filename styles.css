@@ -5849,6 +5849,31 @@ body[data-theme="dark"] .usage-step-card p {
   color: #FFFFFF;
 }
 
+.back-top-arrow-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  margin-top: 12px;
+  border-radius: 50%;
+  background: var(--orange-core);
+  color: #FFFFFF;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(249, 118, 31, 0.34);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.back-top-arrow-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.back-top-arrow-btn:hover {
+  background: var(--orange-bright);
+  transform: translateY(-3px);
+}
+
 .policy-modal-body {
   margin-top: 14px;
   font-size: 0.86rem;
