@@ -5037,13 +5037,14 @@ body[data-theme="dark"] .hero-nav-notch .nav-link.is-active {
 }
 
 .hero-search-go {
-  height: 30px;
-  padding: 0 14px;
+  height: 32px;
+  min-width: 104px;
+  padding: 0 26px;
   border-radius: 999px;
   border: none;
   background: #121418;
   color: #FFFFFF;
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 800;
   cursor: pointer;
   flex-shrink: 0;
