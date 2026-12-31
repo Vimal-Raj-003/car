@@ -2,6 +2,51 @@
   'use strict';
 
   const DB_KEY = 'smiledrive_admin_db_v1';
+  const AUTH_KEY = 'smiledrive_superadmin_auth';
+  const ADMIN_ID = 'admin@smiledrive.in';
+  const ADMIN_PASS = 'SmileDrive@2026';
+
+  // Super Admin Login Gate
+  const loginGate = document.getElementById('adminLoginGate');
+  const loginForm = document.getElementById('adminLoginForm');
+  const loginErr = document.getElementById('adminLoginErr');
+  const loginPassInput = document.getElementById('adminLoginPass');
+  const adminEyeBtn = document.getElementById('adminEyeBtn');
+  const adminLogoutBtn = document.getElementById('adminLogoutBtn');
+
+  function syncAuthGate() {
+    const ok = sessionStorage.getItem(AUTH_KEY) === '1';
+    if (loginGate) loginGate.classList.toggle('is-hidden', ok);
+  }
+  syncAuthGate();
+
+  if (adminEyeBtn && loginPassInput) {
+    adminEyeBtn.addEventListener('click', () => {
+      loginPassInput.type = loginPassInput.type === 'password' ? 'text' : 'password';
+    });
+  }
+
+  if (loginForm) {
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idVal = (document.getElementById('adminLoginId').value || '').trim().toLowerCase();
+      const pwVal = (loginPassInput.value || '').trim();
+      if (idVal === ADMIN_ID && pwVal === ADMIN_PASS) {
+        sessionStorage.setItem(AUTH_KEY, '1');
+        if (loginErr) loginErr.hidden = true;
+        syncAuthGate();
+      } else {
+        if (loginErr) loginErr.hidden = false;
+      }
+    });
+  }
+
+  if (adminLogoutBtn) {
+    adminLogoutBtn.addEventListener('click', () => {
+      sessionStorage.removeItem(AUTH_KEY);
+      syncAuthGate();
+    });
+  }
 
   const DEFAULT_PRODUCTS = [
     {
@@ -252,72 +297,156 @@
 
   function renderCharts(orders) {
     if (typeof Chart === 'undefined') return;
+    Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
+    Chart.defaults.color = '#64748B';
 
-    // 1. Revenue & Orders Trend
-    const labels7 = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Yesterday', 'Today'];
+    const proTooltip = {
+      backgroundColor: '#0F172A',
+      titleColor: '#F8FAFC',
+      bodyColor: '#E2E8F0',
+      borderColor: 'rgba(255,255,255,0.12)',
+      borderWidth: 1,
+      padding: 11,
+      cornerRadius: 10,
+      displayColors: true,
+      boxPadding: 5
+    };
+
+    // 1. Executive Mixed Area + Order Volume Chart
+    const labels7 = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Today'];
     const rev7 = db.demoMode ? [2849, 4558, 3998, 2564, 5128, 4563, 7122] : [0, 0, 0, 0, 0, 0, orders.reduce((s, o) => s + Number(o.amount || 0), 0)];
-    const labels30 = ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'];
+    const ord7 = db.demoMode ? [1, 2, 2, 1, 2, 2, 3] : [0, 0, 0, 0, 0, 0, orders.length];
+    const labels30 = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
     const rev30 = db.demoMode ? [14245, 19890, 24560, 30782] : [0, 0, 0, orders.reduce((s, o) => s + Number(o.amount || 0), 0)];
+    const ord30 = db.demoMode ? [6, 8, 10, 13] : [0, 0, 0, orders.length];
 
     const ctx1 = document.getElementById('revenueChart').getContext('2d');
     if (revenueChart) revenueChart.destroy();
-    const grad = ctx1.createLinearGradient(0, 0, 0, 220);
-    grad.addColorStop(0, 'rgba(249, 118, 31, 0.34)');
-    grad.addColorStop(1, 'rgba(249, 118, 31, 0.01)');
+    const grad = ctx1.createLinearGradient(0, 0, 0, 230);
+    grad.addColorStop(0, 'rgba(249, 118, 31, 0.28)');
+    grad.addColorStop(1, 'rgba(249, 118, 31, 0.0)');
 
     revenueChart = new Chart(ctx1, {
-      type: 'line',
       data: {
         labels: currentRange === 7 ? labels7 : labels30,
-        datasets: [{
-          label: 'Revenue (₹)',
-          data: currentRange === 7 ? rev7 : rev30,
-          borderColor: '#F9761F',
-          backgroundColor: grad,
-          borderWidth: 3,
-          pointBackgroundColor: '#EA580C',
-          pointRadius: 4,
-          fill: true,
-          tension: 0.38
-        }]
+        datasets: [
+          {
+            type: 'line',
+            label: 'Revenue (₹)',
+            data: currentRange === 7 ? rev7 : rev30,
+            borderColor: '#F9761F',
+            backgroundColor: grad,
+            borderWidth: 2.8,
+            pointBackgroundColor: '#FFFFFF',
+            pointBorderColor: '#F9761F',
+            pointBorderWidth: 2.5,
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            fill: true,
+            tension: 0.42,
+            yAxisID: 'y'
+          },
+          {
+            type: 'bar',
+            label: 'Orders',
+            data: currentRange === 7 ? ord7 : ord30,
+            backgroundColor: 'rgba(15, 23, 42, 0.08)',
+            hoverBackgroundColor: 'rgba(124, 58, 237, 0.28)',
+            borderRadius: 8,
+            barThickness: 22,
+            yAxisID: 'y1'
+          }
+        ]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: Object.assign({}, proTooltip, {
+            callbacks: {
+              label: (c) => c.dataset.yAxisID === 'y'
+                ? ' Revenue: ₹' + Number(c.parsed.y).toLocaleString('en-IN')
+                : ' Orders: ' + c.parsed.y
+            }
+          })
+        },
         scales: {
-          y: { beginAtZero: true, grid: { color: 'rgba(15,23,42,0.06)' } },
-          x: { grid: { display: false } }
+          y: {
+            beginAtZero: true,
+            border: { display: false },
+            grid: { color: 'rgba(15, 23, 42, 0.05)', tickLength: 0 },
+            ticks: {
+              padding: 8,
+              font: { size: 11, weight: '600' },
+              callback: (v) => v >= 1000 ? '₹' + (v / 1000) + 'k' : '₹' + v
+            }
+          },
+          y1: {
+            display: false,
+            beginAtZero: true,
+            suggestedMax: currentRange === 7 ? 8 : 25
+          },
+          x: {
+            border: { display: false },
+            grid: { display: false },
+            ticks: { font: { size: 11, weight: '600' } }
+          }
         }
       }
     });
 
-    // 2. Sales Channels Donut
+    // 2. Executive Thin-Ring Sales Channels Donut + Percentage Breakdown
     const directCnt = orders.filter(o => o.channel === 'Website Direct').length || (db.demoMode ? 3 : 0);
     const amzCnt = orders.filter(o => o.channel === 'Amazon India').length || (db.demoMode ? 2 : 0);
     const flpCnt = orders.filter(o => o.channel === 'Flipkart').length || (db.demoMode ? 1 : 0);
+    const totalCh = directCnt + amzCnt + flpCnt;
+
+    const centerEl = document.getElementById('donutCenterVal');
+    if (centerEl) centerEl.textContent = totalCh;
+
+    const legendEl = document.getElementById('channelLegendList');
+    if (legendEl) {
+      const pct = (n) => totalCh ? Math.round((n / totalCh) * 100) + '%' : '0%';
+      legendEl.innerHTML = [
+        { name: 'Website Direct (10% OFF)', cnt: directCnt, color: '#F9761F' },
+        { name: 'Amazon India', cnt: amzCnt, color: '#0F172A' },
+        { name: 'Flipkart', cnt: flpCnt, color: '#7C3AED' }
+      ].map(item => `
+        <div class="ch-leg-row">
+          <span class="ch-leg-left"><i class="ch-dot" style="background:${item.color}"></i>${item.name}</span>
+          <span class="ch-leg-val">${item.cnt} <small style="color:#64748B;font-weight:600">(${pct(item.cnt)})</small></span>
+        </div>`).join('');
+    }
 
     const ctx2 = document.getElementById('channelChart').getContext('2d');
     if (channelChart) channelChart.destroy();
     channelChart = new Chart(ctx2, {
       type: 'doughnut',
       data: {
-        labels: ['Website Direct (10% OFF)', 'Amazon India', 'Flipkart'],
+        labels: ['Website Direct', 'Amazon India', 'Flipkart'],
         datasets: [{
           data: [directCnt, amzCnt, flpCnt],
-          backgroundColor: ['#F9761F', '#111318', '#2563EB'],
-          borderWidth: 0
+          backgroundColor: ['#F9761F', '#0F172A', '#7C3AED'],
+          borderWidth: 0,
+          borderRadius: 8,
+          spacing: 4,
+          hoverOffset: 4
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: '66%',
-        plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }
+        cutout: '76%',
+        plugins: {
+          legend: { display: false },
+          tooltip: proTooltip
+        }
       }
     });
 
-    // 3. Top Products Bar
+    // 3. Executive Horizontal Rounded Product Performance Chart
     const trayUnits = orders.filter(o => /tray/i.test(o.product)).reduce((s, o) => s + Number(o.qty || 1), 0);
     const beigeUnits = orders.filter(o => /beige/i.test(o.product)).reduce((s, o) => s + Number(o.qty || 1), 0);
     const blackUnits = orders.filter(o => /black/i.test(o.product)).reduce((s, o) => s + Number(o.qty || 1), 0);
@@ -327,22 +456,36 @@
     productChart = new Chart(ctx3, {
       type: 'bar',
       data: {
-        labels: ['Seat Tray', 'PU Beige', 'PU Black'],
+        labels: ['Seat Tray (Black)', 'PU Organizer (Beige)', 'PU Organizer (Black)'],
         datasets: [{
-          label: 'Units',
+          label: 'Units Ordered',
           data: [trayUnits, beigeUnits, blackUnits],
-          backgroundColor: ['#F9761F', '#8B5CF6', '#111318'],
-          borderRadius: 10,
-          barThickness: 32
+          backgroundColor: ['#F9761F', '#7C3AED', '#0F172A'],
+          borderRadius: 999,
+          borderSkipped: false,
+          barThickness: 18
         }]
       },
       options: {
+        indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
+        plugins: {
+          legend: { display: false },
+          tooltip: proTooltip
+        },
         scales: {
-          y: { beginAtZero: true, ticks: { stepSize: 1 }, grid: { color: 'rgba(15,23,42,0.06)' } },
-          x: { grid: { display: false } }
+          x: {
+            beginAtZero: true,
+            border: { display: false },
+            ticks: { stepSize: 1, font: { size: 11, weight: '600' } },
+            grid: { color: 'rgba(15, 23, 42, 0.05)' }
+          },
+          y: {
+            border: { display: false },
+            grid: { display: false },
+            ticks: { font: { size: 11, weight: '700' }, color: '#0F172A' }
+          }
         }
       }
     });

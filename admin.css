@@ -730,6 +730,235 @@ body {
 
 .sb-backdrop.is-open { display: block; }
 
+/* SUPER ADMIN LOGIN GATE */
+.admin-login-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: radial-gradient(circle at 20% 20%, #1F2433 0%, #0D1017 70%);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.admin-login-gate.is-hidden {
+  display: none;
+}
+
+.admin-login-card {
+  width: 100%;
+  max-width: 420px;
+  background: #FFFFFF;
+  border-radius: 22px;
+  padding: 28px 26px 24px;
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
+}
+
+.login-brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.login-logo {
+  color: var(--orange);
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+}
+
+.login-badge {
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #111318;
+  color: #FDBA74;
+  letter-spacing: 0.06em;
+}
+
+.admin-login-card h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  margin-bottom: 4px;
+}
+
+.admin-login-card > p {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-bottom: 18px;
+  line-height: 1.45;
+}
+
+.login-pass-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-pass-wrap input {
+  width: 100%;
+  padding-right: 40px;
+}
+
+.login-eye-btn {
+  position: absolute;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.login-eye-btn svg { width: 18px; height: 18px; }
+.login-eye-btn:hover { color: var(--orange-dark); }
+
+.login-err {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #DC2626;
+}
+
+.login-hint-box {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #F8FAFC;
+  border: 1px dashed rgba(15, 23, 42, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: 0.73rem;
+  color: #475569;
+}
+
+.login-back-link {
+  display: inline-block;
+  margin-top: 14px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.login-back-link:hover { color: var(--orange-dark); }
+
+/* Sidebar Logout & Plasma AI Indicator */
+.sb-logout-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #F8FAFC;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sb-logout-btn:hover {
+  background: #DC2626;
+  border-color: #DC2626;
+}
+
+.sb-vortex-dot,
+.kpi-vortex-badge {
+  display: inline-block;
+  border-radius: 50%;
+  background: conic-gradient(from 0deg, #00E5FF, #A855F7, #FF2E97, #00F5A0, #3B82F6, #00E5FF);
+  position: relative;
+  flex-shrink: 0;
+  animation: spinVortexBadge 4s linear infinite;
+}
+
+.sb-vortex-dot { width: 18px; height: 18px; }
+.kpi-vortex-badge { width: 28px; height: 28px; }
+
+.sb-vortex-dot::after,
+.kpi-vortex-badge::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: #06070C;
+}
+
+@keyframes spinVortexBadge {
+  to { transform: rotate(360deg); }
+}
+
+/* Executive Pro Donut with Center Metric + Breakdown Bars */
+.donut-pro-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.chart-box.is-donut {
+  height: 175px;
+  position: relative;
+}
+
+.donut-center-metric {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.donut-center-metric strong {
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.donut-center-metric span {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.channel-legend-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ch-leg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.ch-leg-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ch-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.ch-leg-val {
+  font-weight: 800;
+  color: var(--ink);
+}
+
 @media (max-width: 1180px) {
   .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .charts-grid { grid-template-columns: 1fr; }
