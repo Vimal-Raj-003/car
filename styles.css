@@ -8384,7 +8384,6 @@ body[data-theme="dark"] .sd-acc-item.is-logout {
   border-top-color: rgba(255, 255, 255, 0.08);
   color: #F87171;
 }
-}
 
 .auth-admin-foot {
   margin-top: 14px;
@@ -8405,4 +8404,13 @@ body[data-theme="dark"] .sd-acc-item.is-logout {
   max-width: 430px !important;
   padding: 24px 22px 20px !important;
   border-radius: 22px !important;
+}
+
+/* Remove side backdrop blur around floating curved Quick Purchase Bar */
+.sticky-purchase-bar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
