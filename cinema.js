@@ -54,24 +54,62 @@
         mobileMenuPanel.setAttribute('aria-hidden', 'true');
         if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
       }
-      if (lenis) {
-        lenis.scrollTo(targetEl, {
-          offset: -46,
-          duration: 0.65,
-          easing: function (t) {
-            return 1 - Math.pow(1 - t, 3);
-          }
-        });
-      } else {
-        targetEl.scrollIntoView({ behavior: 'smooth' });
-      }
+
       if (link.classList.contains('nav-link')) {
         document.querySelectorAll('.top-nav-links .nav-link').forEach(function (n) {
           n.classList.toggle('is-active', n === link);
         });
       }
+
+      // Special clean UX for Fitment Check (inside Hero): highlight bar + focus Vehicle input
+      if (targetId === '#compatibility') {
+        const compatBar = document.getElementById('vehicleCompatForm');
+        const vehicleInput = document.getElementById('compatVehicleType');
+        if (lenis) {
+          lenis.resize();
+          lenis.scrollTo(0, { duration: 0.45 });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        if (compatBar) {
+          compatBar.classList.remove('is-highlight-pulse');
+          void compatBar.offsetWidth;
+          compatBar.classList.add('is-highlight-pulse');
+        }
+        if (vehicleInput) {
+          setTimeout(function () { vehicleInput.focus(); }, 350);
+        }
+        return;
+      }
+
+      const targetTop = Math.max(0, targetEl.getBoundingClientRect().top + (window.scrollY || 0) - 60);
+      if (lenis) {
+        lenis.resize();
+        lenis.scrollTo(targetTop, {
+          duration: 0.7,
+          immediate: false,
+          easing: function (t) { return 1 - Math.pow(1 - t, 3); }
+        });
+      } else {
+        window.scrollTo({ top: targetTop, behavior: 'smooth' });
+      }
     });
   });
+
+  // Handle incoming hash navigation (e.g. from about.html -> index.html#models)
+  if (window.location.hash) {
+    window.addEventListener('load', function () {
+      const hashEl = document.querySelector(window.location.hash);
+      if (!hashEl) return;
+      const top = Math.max(0, hashEl.getBoundingClientRect().top + (window.scrollY || 0) - 60);
+      if (lenis) {
+        lenis.resize();
+        lenis.scrollTo(top, { immediate: true });
+      } else {
+        window.scrollTo(0, top);
+      }
+    });
+  }
 
   if (mobileMenuBtn && mobileMenuPanel) {
     mobileMenuBtn.addEventListener('click', function () {
