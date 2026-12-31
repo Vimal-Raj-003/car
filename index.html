@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=145" />
+  <link rel="stylesheet" href="styles.css?v=146" />
 </head>
 <body class="has-sticky-promo">
 
@@ -1246,10 +1246,82 @@
     </div>
   </div>
 
+  <!-- =====================================================================
+       SMILEDRIVE® 3D MULTI-COLOR MASCOT CHATBOT ASSISTANT
+       ===================================================================== -->
+  <div class="sd-bot-root" id="sdBotRoot">
+    <!-- Floating Speech Nudge -->
+    <button type="button" class="sd-bot-nudge" id="sdBotNudge" aria-label="Open SMILEDRIVE Assistant">
+      <span>Hi! Need car fitment or offers?</span>
+    </button>
+
+    <!-- Floating Real 3D Multi-Color Mascot Launcher -->
+    <button
+      type="button"
+      class="sd-bot-launcher"
+      id="sdBotLauncher"
+      aria-label="Chat with SMILEDRIVE 3D Assistant"
+      aria-expanded="false"
+      aria-controls="sdBotPanel"
+    >
+      <span class="sd-bot-aura" aria-hidden="true"></span>
+      <img
+        src="assets/smiledrive-bot.png"
+        alt="SMILEDRIVE 3D Assistant Mascot"
+        class="sd-bot-mascot-img"
+      />
+      <span class="sd-bot-online-dot" aria-hidden="true"></span>
+    </button>
+
+    <!-- Interactive Multi-Color Glassmorphic Chat Panel -->
+    <section
+      class="sd-bot-panel"
+      id="sdBotPanel"
+      role="dialog"
+      aria-label="SMILEDRIVE Smart Assistant"
+      aria-hidden="true"
+      data-lenis-prevent
+    >
+      <div class="sd-bot-glow-bar" aria-hidden="true"></div>
+      <header class="sd-bot-head">
+        <div class="sd-bot-head-left">
+          <div class="sd-bot-head-avatar">
+            <img src="assets/smiledrive-bot.png" alt="SMILEDRIVE Buddy" class="sd-bot-head-img" id="sdBotHeadImg" />
+          </div>
+          <div class="sd-bot-head-meta">
+            <strong>SMILEDRIVE<sup>&reg;</sup> Buddy</strong>
+            <span class="sd-bot-mood" id="sdBotMood">Curious &bull; Ready to help</span>
+          </div>
+        </div>
+        <button type="button" class="sd-bot-close" id="sdBotClose" aria-label="Close chat">&times;</button>
+      </header>
+
+      <div class="sd-bot-messages" id="sdBotMessages" data-lenis-prevent></div>
+
+      <div class="sd-bot-chips" id="sdBotChips" aria-label="Quick Questions">
+        <button type="button" class="sd-bot-chip" data-bot-q="Will this fit my car?">Car Fitment</button>
+        <button type="button" class="sd-bot-chip" data-bot-q="What offers are available today?">10% &amp; 20% Offers</button>
+        <button type="button" class="sd-bot-chip" data-bot-q="How much weight can it hold?">20 KG Load</button>
+        <button type="button" class="sd-bot-chip" data-bot-q="Compare Seat Tray vs PU Organizer">Compare Products</button>
+        <button type="button" class="sd-bot-chip" data-bot-q="Shipping and customer support details">Shipping &amp; Support</button>
+      </div>
+
+      <form class="sd-bot-form" id="sdBotForm" autocomplete="off">
+        <input
+          type="text"
+          id="sdBotInput"
+          placeholder="Ask about your car, price, offers..."
+          aria-label="Ask SMILEDRIVE Buddy"
+        />
+        <button type="submit" class="sd-bot-send" aria-label="Send message">Send</button>
+      </form>
+    </section>
+  </div>
+
   <!-- Lenis Smooth Scroll + GSAP + ScrollTrigger -->
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=140"></script>
+  <script src="cinema.js?v=141"></script>
 </body>
 </html>

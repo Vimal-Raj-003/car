@@ -1626,4 +1626,218 @@
       });
     }
   }
+  // =========================================================================
+  // SMILEDRIVE® 3D MULTI-COLOR MASCOT CHATBOT ASSISTANT
+  // =========================================================================
+  (function initSmiledriveBot() {
+    const launcher = document.getElementById('sdBotLauncher');
+    const panel = document.getElementById('sdBotPanel');
+    const closeBtn = document.getElementById('sdBotClose');
+    const nudge = document.getElementById('sdBotNudge');
+    const messagesEl = document.getElementById('sdBotMessages');
+    const chipsEl = document.getElementById('sdBotChips');
+    const form = document.getElementById('sdBotForm');
+    const input = document.getElementById('sdBotInput');
+    const moodEl = document.getElementById('sdBotMood');
+    const headImg = document.getElementById('sdBotHeadImg');
+    if (!launcher || !panel || !messagesEl) return;
+
+    let isOpen = false;
+    let greeted = false;
+
+    function setMood(text, hop) {
+      if (moodEl) moodEl.textContent = text;
+      if (hop && headImg) {
+        headImg.classList.remove('is-hopping');
+        void headImg.offsetWidth;
+        headImg.classList.add('is-hopping');
+      }
+    }
+
+    function appendMessage(role, html, actions) {
+      const div = document.createElement('div');
+      div.className = 'sd-msg ' + (role === 'user' ? 'is-user' : 'is-bot');
+      div.innerHTML = html;
+
+      if (actions && actions.length) {
+        const actWrap = document.createElement('div');
+        actWrap.className = 'sd-msg-actions';
+        actions.forEach(function (act) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'sd-msg-action-btn';
+          b.textContent = act.label;
+          b.addEventListener('click', act.onClick);
+          actWrap.appendChild(b);
+        });
+        div.appendChild(actWrap);
+      }
+
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+      return div;
+    }
+
+    function openBot() {
+      isOpen = true;
+      panel.classList.add('is-open');
+      panel.setAttribute('aria-hidden', 'false');
+      launcher.setAttribute('aria-expanded', 'true');
+      if (nudge) nudge.classList.add('is-hidden');
+      setMood('Happy to help', true);
+      if (!greeted) {
+        greeted = true;
+        appendMessage(
+          'bot',
+          'Hi! I\'m your <strong>SMILEDRIVE&reg; Buddy</strong>. Ask me about car fitment, 20 KG load testing, today\'s <strong>10% OFF / Buy 2 at 20% OFF</strong> offers, or our Seat Tray &amp; PU Organizer!'
+        );
+      }
+      setTimeout(function () { if (input) input.focus(); }, 220);
+    }
+
+    function closeBot() {
+      isOpen = false;
+      panel.classList.remove('is-open');
+      panel.setAttribute('aria-hidden', 'true');
+      launcher.setAttribute('aria-expanded', 'false');
+    }
+
+    launcher.addEventListener('click', function () {
+      if (isOpen) closeBot();
+      else openBot();
+    });
+    if (nudge) nudge.addEventListener('click', openBot);
+    if (closeBtn) closeBtn.addEventListener('click', closeBot);
+
+    // Stop background scroll bleed while scrolling inside chat messages
+    messagesEl.addEventListener('wheel', function (e) { e.stopPropagation(); }, { passive: true });
+    messagesEl.addEventListener('touchmove', function (e) { e.stopPropagation(); }, { passive: true });
+
+    const KNOWN_CARS = [
+      'swift','creta','nexon','innova','fortuner','thar','scorpio','xuv','xuv700','xuv300',
+      'baleno','brezza','ertiga','dzire','wagonr','alto','fronx','grand vitara','seltos',
+      'sonet','carens','venue','verna','i20','i10','punch','harrier','safari','altroz','tiago',
+      'city','amaze','elevate','kushaq','slavia','taigun','virtus','hector','astor','compass',
+      'bmw','mercedes','audi','toyota','maruti','hyundai','tata','mahindra','kia','honda','skoda','vw','suv','sedan','hatchback'
+    ];
+
+    function buildReply(rawText) {
+      const q = (rawText || '').toLowerCase().trim();
+      const matchedCar = KNOWN_CARS.find(function (c) { return q.indexOf(c) !== -1; });
+
+      if (/^(hi|hello|hey|vanakkam|hii|yo)\b/.test(q)) {
+        return {
+          mood: 'Warm & Friendly',
+          html: 'Hello! Welcome to <strong>SMILEDRIVE&reg;</strong>. How can I help with your car backseat upgrade today?',
+          actions: [
+            { label: 'View Offers', onClick: function () { closeBot(); openUtility('offersDrawer'); } },
+            { label: 'Shop Now', onClick: function () { closeBot(); openBuyChannelModal('seat-tray'); } }
+          ]
+        };
+      }
+
+      if (q.includes('offer') || q.includes('discount') || q.includes('coupon') || q.includes('10%') || q.includes('20%') || q.includes('deal')) {
+        return {
+          mood: 'Excited about Deals',
+          html: 'Today\'s verified <strong>SMILEDRIVE&reg; Offers</strong>:<br>&bull; <strong>Get 10% OFF on Direct Orders</strong> (auto-applied on Official Website Direct)<br>&bull; <strong>Buy 2 at 20% OFF</strong> (auto-applied when you add 2+ items)',
+          actions: [
+            { label: 'Open Offers Drawer', onClick: function () { closeBot(); openUtility('offersDrawer'); } },
+            { label: 'Buy Direct (10% OFF)', onClick: function () { closeBot(); openBuyChannelModal('seat-tray'); } }
+          ]
+        };
+      }
+
+      if (matchedCar || q.includes('fit') || q.includes('car') || q.includes('compat') || q.includes('headrest') || q.includes('suit')) {
+        const carLabel = matchedCar ? ('<strong>' + matchedCar.toUpperCase() + '</strong> &amp; ') : '';
+        return {
+          mood: 'Checking Fitment',
+          html: 'Yes! ' + carLabel + '<strong>98%+ Indian cars</strong> (Hatchbacks, Sedans, SUVs &amp; MPVs) with standard <strong>2 metal headrest rods</strong> are compatible. Installs tool-free in <strong>30 seconds</strong> and folds completely flat when unused.',
+          actions: [
+            { label: 'Open Fitment Check', onClick: function () { closeBot(); const el = document.getElementById('compatibility'); if (el) el.scrollIntoView({ behavior: 'smooth' }); } }
+          ]
+        };
+      }
+
+      if (q.includes('weight') || q.includes('kg') || q.includes('load') || q.includes('fea') || q.includes('strong') || q.includes('quality') || q.includes('wobble')) {
+        return {
+          mood: 'Engineering Mode',
+          html: 'Every SMILEDRIVE&reg; Foldable Backseat Tray is physically endurance-tested with <strong>dual 10 KG calibration weights (20 KG total)</strong> and structurally verified via <strong>3D FEA stress-strain simulation</strong> — zero sagging on highway bumps!',
+          actions: [
+            { label: 'Watch 20 KG Load Test', onClick: function () { closeBot(); const el = document.getElementById('engineering'); if (el) el.scrollIntoView({ behavior: 'smooth' }); } }
+          ]
+        };
+      }
+
+      if (q.includes('install') || q.includes('setup') || q.includes('fix') || q.includes('fold') || q.includes('how')) {
+        return {
+          mood: 'Step-by-Step Guide',
+          html: 'Super easy <strong>30-second tool-free setup</strong>: clamp onto the 2 metal headrest rods, lock the rear support knobs, and adjust the 0–60 mm height slider &amp; 360&deg; rotatable mobile stand. Simply fold &amp; lock flat when not in use!'
+        };
+      }
+
+      if (q.includes('compare') || q.includes('price') || q.includes('cost') || q.includes('organizer') || q.includes('tray') || q.includes('leather') || q.includes('product') || q.includes('buy') || q.includes('amazon') || q.includes('flipkart')) {
+        return {
+          mood: 'Product Specialist',
+          html: 'We offer two bestselling backseat upgrades:<br>&bull; <strong>Foldable Backseat Tray (Matte Black):</strong> &#8377;2,849 (<strong>&#8377;2,564</strong> Direct with 10% OFF) — 20 KG ABS laptop &amp; dining desk + 360&deg; phone holder.<br>&bull; <strong>PU Leather Backseat Organizer (Beige / Black):</strong> &#8377;1,999 — wipe-clean PU leather with foldable tray + multi-storage pockets.<br>Available on <strong>Official Website Direct, Amazon India &amp; Flipkart</strong>.',
+          actions: [
+            { label: 'Choose Where to Buy', onClick: function () { closeBot(); openBuyChannelModal('seat-tray'); } },
+            { label: 'See Products', onClick: function () { closeBot(); const el = document.getElementById('productCards'); if (el) el.scrollIntoView({ behavior: 'smooth' }); } }
+          ]
+        };
+      }
+
+      if (q.includes('ship') || q.includes('deliver') || q.includes('support') || q.includes('contact') || q.includes('email') || q.includes('return') || q.includes('help')) {
+        return {
+          mood: 'Customer Care',
+          html: '<strong>Shipping:</strong> Free Pan-India Delivery.<br><strong>Support Email:</strong> support@smiledrive.in<br><strong>Hours:</strong> Mon – Sat, 10 AM – 7 PM IST.'
+        };
+      }
+
+      return {
+        mood: 'Curious & Ready',
+        html: 'Great question! I can help you with <strong>Car Fitment</strong> (just type your car name like Creta, Swift, Nexon), <strong>10% &amp; 20% Offers</strong>, <strong>20 KG Load Testing</strong>, <strong>Pricing</strong>, or <strong>Direct / Amazon / Flipkart Buy Options</strong>.',
+        actions: [
+          { label: '10% & 20% Offers', onClick: function () { closeBot(); openUtility('offersDrawer'); } },
+          { label: 'Buy Options', onClick: function () { closeBot(); openBuyChannelModal('seat-tray'); } }
+        ]
+      };
+    }
+
+    function handleQuery(text) {
+      const clean = (text || '').trim();
+      if (!clean) return;
+      appendMessage('user', clean.replace(/</g, '&lt;'));
+      setMood('Thinking...', false);
+      const typing = appendMessage('bot', '<em>Thinking...</em>');
+      setTimeout(function () {
+        typing.remove();
+        const rep = buildReply(clean);
+        setMood(rep.mood, true);
+        appendMessage('bot', rep.html, rep.actions);
+      }, 420);
+    }
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!input) return;
+        const val = input.value;
+        input.value = '';
+        handleQuery(val);
+      });
+    }
+
+    if (chipsEl) {
+      chipsEl.addEventListener('click', function (e) {
+        const btn = e.target.closest('.sd-bot-chip');
+        if (!btn) return;
+        handleQuery(btn.getAttribute('data-bot-q') || btn.textContent);
+      });
+    }
+
+    // Auto-hide speech nudge gently after 9 seconds
+    setTimeout(function () {
+      if (nudge && !isOpen) nudge.classList.add('is-hidden');
+    }, 9000);
+  })();
 })();
