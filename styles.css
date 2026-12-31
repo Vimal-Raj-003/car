@@ -6117,6 +6117,12 @@ body[data-theme="dark"] .policy-modal-body {
   }
 }
 
+/* Smooth anchor scroll offset for Sticky Promo Bar + Sticky Header */
+section[id],
+div[id] {
+  scroll-margin-top: 108px;
+}
+
 /* ==========================================================================
    STICKY HEADER ON SCROLL (LOGIN, WISHLIST, CART, NAV & BUY NOW ALWAYS VISIBLE)
    ========================================================================== */
@@ -6332,14 +6338,35 @@ body.has-stuck-header .mobile-menu-panel.is-open {
     overflow-x: hidden !important;
   }
 
-  /* 1. Top Promo Bar: clean, crisp, zero ugly clipping */
+  section[id],
+  div[id] {
+    scroll-margin-top: 94px;
+  }
+
+  /* Kill background spotlight horizontal overflow on phones (390px exact) */
+  .stage-spotlight {
+    display: none !important;
+  }
+
+  .car-scroll-stage {
+    overflow-x: hidden !important;
+    padding-top: 32px !important;
+    padding-bottom: 32px !important;
+  }
+
+  /* 1. Top Promo Bar: 100% readable with ZERO '...' clipping */
+  body.has-sticky-promo {
+    padding-top: 36px !important;
+  }
+
   .sticky-promo-bar {
     height: 36px !important;
-    padding: 0 10px !important;
+    padding: 0 8px !important;
   }
 
   .sticky-promo-inner {
     gap: 6px !important;
+    padding: 0 !important;
     justify-content: space-between !important;
     width: 100% !important;
   }
@@ -6349,26 +6376,27 @@ body.has-stuck-header .mobile-menu-panel.is-open {
   }
 
   .sticky-promo-text {
-    font-size: 0.68rem !important;
-    letter-spacing: 0 !important;
+    font-size: 0.62rem !important;
+    letter-spacing: -0.01em !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
   }
 
   .sticky-offers-btn {
-    padding: 4px 10px !important;
-    font-size: 0.66rem !important;
+    height: 24px !important;
+    padding: 0 8px !important;
+    font-size: 0.62rem !important;
     flex-shrink: 0 !important;
   }
 
-  /* 2. Hero Outer Frame: sleek 24px corners, balanced screen margins */
+  /* 2. Hero Outer Frame: NO double white gap at top, sleek 22px corners */
   .hero-white-frame {
-    padding: 42px 8px 14px !important;
+    padding: 8px 8px 14px !important;
   }
 
   .orange-hero-card {
-    border-radius: 24px !important;
+    border-radius: 22px !important;
   }
 
   /* 3. Hero Header: seamless row, neat non-overlapping icons + sticky support */
@@ -6377,7 +6405,7 @@ body.has-stuck-header .mobile-menu-panel.is-open {
     height: 52px !important;
     background: transparent !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 24px 24px 0 0 !important;
+    border-radius: 22px 22px 0 0 !important;
   }
 
   .hero-notched-topbar.is-stuck {
@@ -6402,14 +6430,14 @@ body.has-stuck-header .mobile-menu-panel.is-open {
   }
 
   .brand-text {
-    font-size: 0.96rem !important;
+    font-size: 0.94rem !important;
     letter-spacing: 0.08em !important;
   }
 
   .hero-notched-topbar .top-auth-actions {
     flex: 0 0 auto !important;
     padding: 0 !important;
-    gap: 6px !important;
+    gap: 5px !important;
     background: transparent !important;
   }
 
@@ -6450,7 +6478,7 @@ body.has-stuck-header .mobile-menu-panel.is-open {
 
   /* 4. Hero Inline Search Bar: full-width, crisp input room */
   .hero-search-center-row {
-    padding: 12px 14px 4px !important;
+    padding: 10px 14px 2px !important;
   }
 
   .hero-inline-search {
@@ -6460,6 +6488,7 @@ body.has-stuck-header .mobile-menu-panel.is-open {
     padding: 4px 4px 4px 12px !important;
     border-radius: 999px !important;
     gap: 6px !important;
+    margin-bottom: 0 !important;
   }
 
   .hero-inline-search input {
@@ -6475,43 +6504,52 @@ body.has-stuck-header .mobile-menu-panel.is-open {
     flex-shrink: 0 !important;
   }
 
-  /* 5. Hero Content & Full-Width CTA + 2x2 Trust + Equal Pills */
-  .hero-stage-grid {
-    padding: 10px 14px 16px !important;
-    gap: 16px !important;
+  /* 5. Hero Content & Full-Width CTA + Crisp 2x2 Trust + Equal Pills */
+  .hero-stage-grid,
+  .orange-hero-card .hero-stage-grid {
+    padding: 10px 14px 14px !important;
+    gap: 14px !important;
   }
 
+  .orange-hero-card .hero-h1,
   .hero-h1 {
-    font-size: clamp(1.7rem, 7.6vw, 2.08rem) !important;
+    font-size: clamp(1.68rem, 7.4vw, 2.02rem) !important;
     line-height: 1.08 !important;
     margin-bottom: 8px !important;
   }
 
+  .orange-hero-card .hero-h2,
   .hero-h2 {
-    font-size: 0.88rem !important;
-    line-height: 1.45 !important;
-    margin-bottom: 14px !important;
+    font-size: 0.86rem !important;
+    line-height: 1.44 !important;
+    margin-bottom: 12px !important;
   }
 
   .hero-cta-row {
     width: 100% !important;
-    margin-bottom: 14px !important;
+    margin-bottom: 12px !important;
   }
 
   .buy-now-btn {
     width: 100% !important;
-    height: 48px !important;
+    max-width: 100% !important;
+    height: 46px !important;
     justify-content: center !important;
     border-radius: 14px !important;
-    font-size: 0.96rem !important;
+    font-size: 0.94rem !important;
   }
 
   .hero-trust-strip {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 6px 10px !important;
-    font-size: 0.73rem !important;
-    margin-bottom: 14px !important;
+    gap: 6px 8px !important;
+    font-size: 0.67rem !important;
+    align-items: center !important;
+    margin-bottom: 12px !important;
+  }
+
+  .hero-trust-strip span {
+    white-space: nowrap !important;
   }
 
   .hero-trust-strip .trust-dot {
@@ -6528,8 +6566,8 @@ body.has-stuck-header .mobile-menu-panel.is-open {
   .pocket-pill {
     width: 100% !important;
     justify-content: space-between !important;
-    padding: 9px 10px !important;
-    font-size: 0.71rem !important;
+    padding: 8px 10px !important;
+    font-size: 0.7rem !important;
     gap: 6px !important;
     border-radius: 12px !important;
   }
@@ -6541,19 +6579,24 @@ body.has-stuck-header .mobile-menu-panel.is-open {
   }
 
   .pocket-pill .circle-chevron {
-    width: 20px !important;
-    height: 20px !important;
+    width: 18px !important;
+    height: 18px !important;
     flex-shrink: 0 !important;
   }
 
   /* 6. Hero 3D Product Frame */
+  .orange-hero-card .hero-product-frame,
   .hero-product-frame {
-    min-height: 225px !important;
-    max-height: 280px !important;
+    width: 100% !important;
+    max-width: 320px !important;
+    height: 235px !important;
+    min-height: 220px !important;
+    margin: 0 auto !important;
     border-radius: 20px !important;
   }
 
   /* 7. Vehicle Compatibility Selector: crisp 2-column grid */
+  .hero-compat-dock,
   .hero-compat-wrap {
     padding: 0 12px 14px !important;
   }
@@ -6585,8 +6628,64 @@ body.has-stuck-header .mobile-menu-panel.is-open {
     border-radius: 999px !important;
   }
 
-  /* 8. Sections, 4-Step Showcase, Product Cards, About & FAQ */
-  .story-section,
+  /* 8. Story Cinema Cards (.dock-card): ZERO orange box overlap + crisp product photo */
+  .dock-card {
+    display: grid !important;
+    grid-template-columns: 74px minmax(0, 1fr) !important;
+    gap: 12px !important;
+    padding: 14px !important;
+    align-items: start !important;
+    border-radius: 18px !important;
+  }
+
+  .stage-dock-slot {
+    width: 74px !important;
+    height: 74px !important;
+    min-width: 74px !important;
+    border-radius: 14px !important;
+    padding: 6px !important;
+  }
+
+  .stage-dock-slot .fallback-product-img {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  .dock-details {
+    min-width: 0 !important;
+  }
+
+  .dock-details strong {
+    font-size: 0.88rem !important;
+    line-height: 1.25 !important;
+  }
+
+  .dock-details ul {
+    gap: 5px !important;
+    margin-top: 6px !important;
+  }
+
+  .dock-details li {
+    font-size: 0.75rem !important;
+    line-height: 1.4 !important;
+  }
+
+  .chapter-title {
+    font-size: 1.65rem !important;
+    line-height: 1.12 !important;
+  }
+
+  .chapter-desc {
+    font-size: 0.86rem !important;
+    line-height: 1.5 !important;
+  }
+
+  /* 9. Sections, 4-Step Showcase, Product Cards, About Brand & FAQ */
+  .stage-container,
   .stage-products,
   .stage-faq,
   .about-brand-section {
@@ -6603,19 +6702,39 @@ body.has-stuck-header .mobile-menu-panel.is-open {
     height: 195px !important;
   }
 
+  .about-brand-card {
+    padding: 20px 14px !important;
+    border-radius: 20px !important;
+  }
+
   .about-brand-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
   }
 
-  .about-brand-section {
-    padding-bottom: 92px !important;
+  .about-metric-box {
+    padding: 12px 10px !important;
+    border-radius: 14px !important;
   }
 
-  /* 9. Curved Floating Orange Quick Purchase Bar on Mobile */
+  .about-metric-box strong {
+    font-size: 1.15rem !important;
+    line-height: 1.2 !important;
+  }
+
+  .about-metric-box span {
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+  }
+
+  .about-brand-section {
+    padding-bottom: 84px !important;
+  }
+
+  /* 10. Curved Floating Orange Quick Purchase Bar on Mobile (docks cleanly above footer!) */
   .sticky-purchase-bar {
     padding: 0 10px !important;
-    bottom: 10px !important;
+    bottom: 10px;
   }
 
   .sticky-purchase-inner {
@@ -6638,11 +6757,11 @@ body.has-stuck-header .mobile-menu-panel.is-open {
   }
 
   .sticky-purchase-bar .sticky-variant-price {
-    font-size: 0.9rem !important;
+    font-size: 0.88rem !important;
   }
 
   .sticky-purchase-bar .sticky-direct-tag {
-    font-size: 0.6rem !important;
+    font-size: 0.58rem !important;
   }
 
   .sticky-purchase-bar .sticky-add-cart-cta,
@@ -6660,9 +6779,9 @@ body.has-stuck-header .mobile-menu-panel.is-open {
     border-radius: 999px !important;
   }
 
-  /* 10. Compact Mobile Footer */
+  /* 11. Compact Mobile Footer */
   .site-footer-screen {
-    padding: 16px 14px 14px !important;
+    padding: 18px 14px 16px !important;
   }
 
   .footer-ecom-grid {
@@ -6676,7 +6795,7 @@ body.has-stuck-header .mobile-menu-panel.is-open {
   }
 
   .footer-corner-arrow {
-    top: 12px !important;
-    right: 12px !important;
+    top: 14px !important;
+    right: 14px !important;
   }
 }
