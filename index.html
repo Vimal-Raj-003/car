@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=115" />
+  <link rel="stylesheet" href="styles.css?v=116" />
 </head>
 <body class="has-sticky-promo">
 
@@ -228,25 +228,27 @@
           <a href="#faq" class="m-link">FAQ</a>
         </nav>
 
+        <!-- 1C. COMPACT WHITE CENTERED SEARCH BAR (LIVE TYPEWRITER) -->
+        <div class="hero-search-center-row">
+          <form class="hero-inline-search anim-left" id="heroInlineSearchForm" role="search">
+            <svg class="hero-search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+              <path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <input
+              type="search"
+              id="heroInlineSearchInput"
+              placeholder="Search Seat Tray, Car Fitment..."
+              aria-label="Search SMILEDRIVE products and fitment"
+            />
+            <button type="submit" class="hero-search-go">Search</button>
+          </form>
+        </div>
+
         <!-- 2. MAIN HERO STAGE -->
         <div class="hero-stage-grid">
           <!-- LEFT COLUMN -->
           <div class="hero-left-col">
-            <!-- Inline Hero Search Bar Pill (Matches Wireframe Sketch) -->
-            <form class="hero-inline-search anim-left" id="heroInlineSearchForm" role="search">
-              <svg class="hero-search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
-                <path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              </svg>
-              <input
-                type="search"
-                id="heroInlineSearchInput"
-                placeholder="Search Seat Tray, Car Fitment, 20 KG Load..."
-                aria-label="Search SMILEDRIVE products and fitment"
-              />
-              <button type="submit" class="hero-search-go">Search</button>
-            </form>
-
             <h1 class="hero-h1 anim-left">
               Turn Your Car Seat<br />
               Into a Smart Table.
