@@ -5737,9 +5737,9 @@ body[data-theme="dark"] .usage-spec-chip {
   bottom: 0;
   z-index: 175;
   padding: 0;
-  background: rgba(255, 255, 255, 0.97) !important;
-  border-top: 1px solid rgba(15, 23, 42, 0.12) !important;
-  box-shadow: 0 -8px 28px rgba(15, 23, 42, 0.10) !important;
+  background: rgba(18, 20, 24, 0.97) !important;
+  border-top: 2px solid var(--orange-core) !important;
+  box-shadow: 0 -10px 32px rgba(18, 20, 24, 0.28) !important;
   backdrop-filter: blur(14px) !important;
   -webkit-backdrop-filter: blur(14px) !important;
   pointer-events: none;
@@ -5747,11 +5747,6 @@ body[data-theme="dark"] .usage-spec-chip {
 
 .sticky-purchase-bar.is-visible {
   pointer-events: auto;
-}
-
-body[data-theme="dark"] .sticky-purchase-bar {
-  background: rgba(18, 20, 26, 0.97) !important;
-  border-top-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 .sticky-purchase-inner {
@@ -5767,14 +5762,58 @@ body[data-theme="dark"] .sticky-purchase-bar {
   -webkit-backdrop-filter: none !important;
 }
 
-.sticky-qty-stepper,
-.sticky-add-cart-cta,
-.sticky-buy-now-cta {
+.sticky-purchase-bar .sticky-prod-thumb {
+  background: #FFFFFF !important;
+  border: none !important;
+}
+
+.sticky-purchase-bar .sticky-prod-title,
+.sticky-purchase-bar .sticky-variant-price {
+  color: #FFFFFF !important;
+}
+
+.sticky-purchase-bar .sticky-variant-pill {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+}
+
+.sticky-purchase-bar .sticky-direct-tag {
+  color: #34D399 !important;
+}
+
+.sticky-purchase-bar .sticky-qty-stepper {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  color: #FFFFFF !important;
   border-radius: 10px !important;
 }
 
+.sticky-purchase-bar .sticky-add-cart-cta {
+  background: transparent !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.72) !important;
+  border-radius: 10px !important;
+}
+
+.sticky-purchase-bar .sticky-add-cart-cta:hover {
+  background: #FFFFFF !important;
+  color: #121418 !important;
+}
+
+.sticky-purchase-bar .sticky-buy-now-cta {
+  background: var(--orange-core) !important;
+  color: #FFFFFF !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 20px rgba(249, 118, 31, 0.42) !important;
+}
+
+.sticky-purchase-bar .sticky-buy-now-cta:hover {
+  background: var(--orange-bright) !important;
+}
+
 .about-brand-section {
-  padding-bottom: 64px !important;
+  padding-bottom: 112px !important;
 }
 
 body[data-theme="dark"] .sticky-purchase-inner {
