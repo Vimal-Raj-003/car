@@ -1156,8 +1156,8 @@
   const offerAddThreeBtn = document.getElementById('offerAddThreeBtn');
   if (offerAddThreeBtn) {
     offerAddThreeBtn.addEventListener('click', function () {
-      for (let k = 0; k < 3; k++) {
-        addToCart('seat-tray', 'Matte Black (Buy 3 - 30% OFF)', '');
+      for (let k = 0; k < 2; k++) {
+        addToCart('seat-tray', 'Matte Black (Buy 2 - 20% OFF)', '');
       }
       openUtility('cartDrawer');
     });
