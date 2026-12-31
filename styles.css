@@ -7367,3 +7367,48 @@ body[data-theme="dark"] .sd-bot-form input {
 .auth-eye-btn.is-visible .eye-closed-svg {
   display: block;
 }
+
+/* ==========================================================================
+   COMPACT BUTTON SIDE-PADDING + SQUARE VIEW OFFERS + HERO BUY NOW SHAKE
+   ========================================================================== */
+@keyframes heroBuyNowShake {
+  0%, 72%, 100% { transform: translateX(0) rotate(0deg); }
+  76% { transform: translateX(-4px) rotate(-1.2deg); }
+  80% { transform: translateX(4px) rotate(1.2deg); }
+  84% { transform: translateX(-3px) rotate(-0.8deg); }
+  88% { transform: translateX(3px) rotate(0.8deg); }
+  92% { transform: translateX(-1.5px) rotate(0deg); }
+}
+
+/* 1. Square View Offers button with compact side padding */
+.sticky-offers-btn {
+  border-radius: 6px !important;
+  padding: 0 11px !important;
+  min-width: auto !important;
+}
+
+/* 2. Tighter horizontal padding on Top Buy Now, Search, Hero Buy Now & Verify Fit */
+.signup-pill-btn {
+  padding: 0 16px !important;
+  min-width: auto !important;
+}
+
+.hero-search-go {
+  padding: 0 16px !important;
+  min-width: 74px !important;
+}
+
+.buy-now-btn {
+  padding: 0 20px !important;
+  min-width: auto !important;
+  animation: heroBuyNowShake 3.6s ease-in-out infinite;
+}
+
+.buy-now-btn:hover {
+  animation-play-state: paused;
+}
+
+.hero-compat-btn {
+  padding: 0 18px !important;
+  min-width: auto !important;
+}
