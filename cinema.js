@@ -604,13 +604,24 @@
     }
   }
 
-  // 6. Sticky Bottom Purchase Bar (appears smoothly on scroll for Desktop & Mobile)
+  // 6. Sticky Orange Curved Quick Purchase Bar (docks cleanly ABOVE the Footer!)
   const stickyPurchaseBar = document.getElementById('stickyPurchaseBar');
+  const siteFooterEl = document.getElementById('footer');
   function updateStickyCta() {
     if (!stickyPurchaseBar) return;
     const show = (window.scrollY || 0) > 260;
     stickyPurchaseBar.classList.toggle('is-visible', show);
     stickyPurchaseBar.setAttribute('aria-hidden', show ? 'false' : 'true');
+
+    // Lift cleanly right ABOVE the Footer when Footer enters viewport so it never covers footer links!
+    if (siteFooterEl && show) {
+      const fRect = siteFooterEl.getBoundingClientRect();
+      const vh = window.innerHeight || 800;
+      const overlap = vh - fRect.top;
+      stickyPurchaseBar.style.bottom = overlap > 0 ? (overlap + 16) + 'px' : '14px';
+    } else {
+      stickyPurchaseBar.style.bottom = '14px';
+    }
   }
 
   window.addEventListener('scroll', function () {
@@ -879,7 +890,7 @@
   }
 
   function openUtility(id) {
-    ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer', 'buyChannelModal'].forEach(function (other) {
+    ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer', 'buyChannelModal', 'policyModal'].forEach(function (other) {
       const el = document.getElementById(other);
       if (el) {
         const active = other === id;
@@ -912,13 +923,44 @@
   document.querySelectorAll('[data-close-utility]').forEach(function (btn) {
     btn.addEventListener('click', closeAllUtilities);
   });
-  ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer', 'buyChannelModal'].forEach(function (id) {
+  ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer', 'buyChannelModal', 'policyModal'].forEach(function (id) {
     const el = document.getElementById(id);
     if (el) {
       el.addEventListener('click', function (e) {
         if (e.target === el) closeAllUtilities();
       });
     }
+  });
+
+  // Footer Policy Modal Handler
+  const POLICY_COPY = {
+    privacy: {
+      title: 'Privacy Policy',
+      body: 'SMILEDRIVE® respects your privacy. Customer contact details, shipping addresses, and order information are used strictly for order fulfillment, warranty registration, and support. We never sell or share your personal data with unauthorized third parties.'
+    },
+    terms: {
+      title: 'Terms & Conditions',
+      body: 'All SMILEDRIVE® car backseat trays and organizers are designed for vehicles equipped with standard 2-rod adjustable metal headrests. Maximum rated load capacity is 20 KG under normal stationary and road-trip conditions.'
+    },
+    shipping: {
+      title: 'Shipping & Delivery Policy',
+      body: 'We offer Free Pan-India Shipping on all direct website orders. Orders are dispatched within 24–48 business hours and typically delivered within 3–6 working days across India with live tracking.'
+    },
+    warranty: {
+      title: 'Returns & 1-Year Warranty',
+      body: 'Every SMILEDRIVE® product is backed by a 1-Year Hassle-Free Replacement Warranty covering manufacturing defects and locking-clamp issues, plus a 7-day easy return window for unused items in original packaging.'
+    }
+  };
+  const policyModalTitle = document.getElementById('policyModalTitle');
+  const policyModalBody = document.getElementById('policyModalBody');
+  document.querySelectorAll('[data-open-policy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const key = btn.getAttribute('data-open-policy');
+      const data = POLICY_COPY[key] || POLICY_COPY.privacy;
+      if (policyModalTitle) policyModalTitle.textContent = data.title;
+      if (policyModalBody) policyModalBody.textContent = data.body;
+      openUtility('policyModal');
+    });
   });
 
   // =========================================================================
