@@ -7407,12 +7407,17 @@ body[data-theme="dark"] .sd-bot-form input {
 /* Clean Balanced Hero Vertical Rhythm + Left-Aligned Fitment Bar (ZERO gap below Search Bar, ZERO overlap!) */
 @media (min-width: 961px) {
   .orange-hero-card .hero-search-center-row {
-    padding: 14px 56px 0 !important;
+    padding: 16px 56px 0 !important;
+    margin-bottom: 0 !important;
+  }
+
+  .orange-hero-card .hero-inline-search {
+    margin-bottom: 0 !important;
   }
 
   .orange-hero-card .hero-stage-grid {
-    padding: 20px 56px 14px 56px !important;
-    align-items: center !important;
+    padding: 20px 56px 0 56px !important;
+    align-items: start !important;
     min-height: 0 !important;
   }
 
@@ -7421,12 +7426,16 @@ body[data-theme="dark"] .sd-bot-form input {
     margin-top: 0 !important;
   }
 
+  .orange-hero-card .hero-right-col {
+    padding-top: 4px !important;
+  }
+
   .hero-compat-dock {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    margin-top: 0 !important;
-    padding: 4px 56px 26px 56px !important;
+    margin-top: -54px !important;
+    padding: 0 56px 28px 56px !important;
     position: relative;
     z-index: 24;
   }
