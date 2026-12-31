@@ -4762,7 +4762,7 @@ body[data-theme="dark"] .hero-compat-result {
   align-items: center;
   gap: clamp(16px, 2.2vw, 30px);
   height: 54px;
-  width: 58%;
+  width: 61%;
   padding: 0 24px 0 36px;
   background: transparent;
   color: #111317;
@@ -4819,7 +4819,7 @@ body[data-theme="dark"] .hero-nav-notch .nav-link.is-active {
   justify-content: center;
   gap: 14px;
   margin-left: 0;
-  padding: 0 42px 0 30px;
+  padding: 12px 54px 0 8px;
 }
 
 /* Glassmorphic Hero Search Bar Pill (Matches Top-Right Glassy Buy Now Button) */
