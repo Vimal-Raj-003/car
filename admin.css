@@ -851,14 +851,24 @@ body {
 
 /* Sidebar Logout & Plasma AI Indicator */
 .sb-logout-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: rgba(255, 255, 255, 0.06);
   color: #F8FAFC;
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 4px 8px;
-  border-radius: 8px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
   cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+
+.sb-logout-btn svg {
+  width: 16px;
+  height: 16px;
 }
 
 .sb-logout-btn:hover {
