@@ -1260,16 +1260,17 @@
     setTimeout(tickTypewriter, 600);
   }
 
-  // Cascading + Typeable Vehicle Compatibility Selector Logic (Dropdown AND Free Typing!)
+  // Custom Clean Scrollable Combobox Popovers (Dropdown AND Free Typing, Zero Screen Overflow!)
   const compatProduct = document.getElementById('compatProduct');
   const compatColor = document.getElementById('compatColor');
   const compatVehicleType = document.getElementById('compatVehicleType');
   const compatOem = document.getElementById('compatOem');
   const compatModel = document.getElementById('compatModel');
   const compatYear = document.getElementById('compatYear');
-  const compatOemList = document.getElementById('compatOemList');
-  const compatModelList = document.getElementById('compatModelList');
-  const compatYearList = document.getElementById('compatYearList');
+  const popoverVehicle = document.getElementById('popoverVehicle');
+  const popoverOem = document.getElementById('popoverOem');
+  const popoverModel = document.getElementById('popoverModel');
+  const popoverYear = document.getElementById('popoverYear');
   const vehicleCompatForm = document.getElementById('vehicleCompatForm');
   const compatResultCard = document.getElementById('compatResultCard');
   const compatResultHeadline = document.getElementById('compatResultHeadline');
@@ -1278,17 +1279,17 @@
   const compatAddCartBtn = document.getElementById('compatAddCartBtn');
   const compatWishlistBtn = document.getElementById('compatWishlistBtn');
 
+  const ALL_VEHICLE_TYPES = [
+    'Hatchback', 'Sedan', 'Compact SUV', 'Mid-Size SUV', 'Full-Size SUV',
+    'MUV / MPV', 'Crossover', 'Coupe SUV', 'Electric (EV)', 'Hybrid',
+    'Luxury Car', 'Pickup / 4x4', 'Commercial / Taxi', 'Universal (Any 2-Rod Headrest Car)'
+  ];
+
   function populateSelect(el, items, placeholder) {
     if (!el) return;
     el.innerHTML = (placeholder ? '<option value="">' + placeholder + '</option>' : '') +
       items.map(function (v) { return '<option value="' + v + '">' + v + '</option>'; }).join('');
     el.disabled = items.length === 0;
-  }
-
-  function populateDatalist(listEl, items) {
-    if (!listEl) return;
-    const unique = Array.from(new Set(items));
-    listEl.innerHTML = unique.map(function (v) { return '<option value="' + v + '"></option>'; }).join('');
   }
 
   function getAllOems(vType) {
@@ -1297,7 +1298,7 @@
     Object.keys(VEHICLE_MATRIX).forEach(function (t) {
       Object.keys(VEHICLE_MATRIX[t]).forEach(function (m) { all.push(m); });
     });
-    return all;
+    return Array.from(new Set(all));
   }
 
   function getAllModels(vType, oem) {
@@ -1309,7 +1310,7 @@
         (VEHICLE_MATRIX[t][m] || []).forEach(function (md) { models.push(md); });
       });
     });
-    return models;
+    return Array.from(new Set(models));
   }
 
   function syncColors() {
@@ -1323,30 +1324,70 @@
     compatProduct.addEventListener('change', syncColors);
   }
 
-  // Initialize all datalists immediately so users can pick OR type any car right away!
-  populateDatalist(compatOemList, getAllOems(''));
-  populateDatalist(compatModelList, getAllModels('', ''));
-  populateDatalist(compatYearList, MFG_YEARS);
-
-  if (compatVehicleType) {
-    const onTypeChange = function () {
-      const vType = compatVehicleType.value.trim();
-      populateDatalist(compatOemList, getAllOems(vType));
-      populateDatalist(compatModelList, getAllModels(vType, compatOem ? compatOem.value.trim() : ''));
-    };
-    compatVehicleType.addEventListener('input', onTypeChange);
-    compatVehicleType.addEventListener('change', onTypeChange);
+  const allPopovers = [popoverVehicle, popoverOem, popoverModel, popoverYear].filter(Boolean);
+  function closeAllPopovers(except) {
+    allPopovers.forEach(function (p) {
+      if (p !== except) p.hidden = true;
+    });
   }
 
-  if (compatOem) {
-    const onOemChange = function () {
-      const vType = compatVehicleType ? compatVehicleType.value.trim() : '';
-      const oem = compatOem.value.trim();
-      populateDatalist(compatModelList, getAllModels(vType, oem));
-    };
-    compatOem.addEventListener('input', onOemChange);
-    compatOem.addEventListener('change', onOemChange);
+  function bindCombo(inputEl, popoverEl, getItemsFn, onPickedFn) {
+    if (!inputEl || !popoverEl) return;
+    function renderOpts(filterText) {
+      const q = (filterText || '').trim().toLowerCase();
+      const items = getItemsFn().filter(function (item) {
+        return !q || item.toLowerCase().includes(q);
+      });
+      if (items.length === 0) {
+        popoverEl.hidden = true;
+        return;
+      }
+      popoverEl.innerHTML = items.map(function (item) {
+        return '<button type="button" class="compat-popover-opt" data-val="' + item.replace(/"/g, '&quot;') + '">' + item + '</button>';
+      }).join('');
+      popoverEl.hidden = false;
+    }
+
+    inputEl.addEventListener('focus', function () {
+      closeAllPopovers(popoverEl);
+      renderOpts('');
+    });
+    inputEl.addEventListener('click', function () {
+      closeAllPopovers(popoverEl);
+      renderOpts(inputEl.value);
+    });
+    inputEl.addEventListener('input', function () {
+      closeAllPopovers(popoverEl);
+      renderOpts(inputEl.value);
+    });
+
+    popoverEl.addEventListener('mousedown', function (e) {
+      const btn = e.target.closest('.compat-popover-opt');
+      if (!btn) return;
+      e.preventDefault();
+      inputEl.value = btn.getAttribute('data-val') || '';
+      popoverEl.hidden = true;
+      if (onPickedFn) onPickedFn(inputEl.value);
+    });
   }
+
+  bindCombo(compatVehicleType, popoverVehicle, function () { return ALL_VEHICLE_TYPES; });
+  bindCombo(compatOem, popoverOem, function () {
+    return getAllOems(compatVehicleType ? compatVehicleType.value.trim() : '');
+  });
+  bindCombo(compatModel, popoverModel, function () {
+    return getAllModels(
+      compatVehicleType ? compatVehicleType.value.trim() : '',
+      compatOem ? compatOem.value.trim() : ''
+    );
+  });
+  bindCombo(compatYear, popoverYear, function () { return MFG_YEARS; }, function () {
+    showFitmentResult();
+  });
+
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.compat-combo-field')) closeAllPopovers(null);
+  });
 
   function showFitmentResult() {
     if (!compatResultCard || !compatProduct || !compatColor) return;

@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=117" />
+  <link rel="stylesheet" href="styles.css?v=120" />
 </head>
 <body class="has-sticky-promo">
 
@@ -345,67 +345,52 @@
               <select id="compatColor"></select>
             </label>
 
-            <label class="compat-field">
+            <label class="compat-field compat-combo-field">
               <span>Vehicle</span>
               <input
                 type="text"
                 id="compatVehicleType"
-                list="compatVehicleTypeList"
                 placeholder="Type or select..."
                 autocomplete="off"
+                data-combo="vehicle"
               />
-              <datalist id="compatVehicleTypeList">
-                <option value="Hatchback"></option>
-                <option value="Sedan"></option>
-                <option value="Compact SUV"></option>
-                <option value="Mid-Size SUV"></option>
-                <option value="Full-Size SUV"></option>
-                <option value="MUV / MPV"></option>
-                <option value="Crossover"></option>
-                <option value="Coupe SUV"></option>
-                <option value="Electric (EV)"></option>
-                <option value="Hybrid"></option>
-                <option value="Luxury Car"></option>
-                <option value="Pickup / 4x4"></option>
-                <option value="Commercial / Taxi"></option>
-                <option value="Universal (Any 2-Rod Headrest Car)"></option>
-              </datalist>
+              <div class="compat-popover" id="popoverVehicle" role="listbox" hidden></div>
             </label>
 
-            <label class="compat-field">
+            <label class="compat-field compat-combo-field">
               <span>Make (OEM)</span>
               <input
                 type="text"
                 id="compatOem"
-                list="compatOemList"
                 placeholder="Type or select..."
                 autocomplete="off"
+                data-combo="oem"
               />
-              <datalist id="compatOemList"></datalist>
+              <div class="compat-popover" id="popoverOem" role="listbox" hidden></div>
             </label>
 
-            <label class="compat-field">
+            <label class="compat-field compat-combo-field">
               <span>Model</span>
               <input
                 type="text"
                 id="compatModel"
-                list="compatModelList"
                 placeholder="Type or select..."
                 autocomplete="off"
+                data-combo="model"
               />
-              <datalist id="compatModelList"></datalist>
+              <div class="compat-popover" id="popoverModel" role="listbox" hidden></div>
             </label>
 
-            <label class="compat-field">
+            <label class="compat-field compat-combo-field">
               <span>Year</span>
               <input
                 type="text"
                 id="compatYear"
-                list="compatYearList"
                 placeholder="Year..."
                 autocomplete="off"
+                data-combo="year"
               />
-              <datalist id="compatYearList"></datalist>
+              <div class="compat-popover" id="popoverYear" role="listbox" hidden></div>
             </label>
 
             <button type="submit" class="compat-check-btn" id="compatCheckBtn">
@@ -1164,6 +1149,6 @@
   <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="cinema.js?v=119"></script>
+  <script src="cinema.js?v=120"></script>
 </body>
 </html>
