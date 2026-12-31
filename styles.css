@@ -6930,37 +6930,52 @@ body[data-theme="dark"] .sd-bot-nudge {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #A78BFA, #F472B6, #FB923C, #34D399, #38BDF8, #A78BFA);
+  background: linear-gradient(135deg, #00E5FF, #A855F7, #FF2E97, #00F5A0, #3B82F6, #00E5FF);
   background-size: 320% 320%;
-  filter: blur(8px);
+  filter: blur(10px);
   animation: sdBotAuraSpin 6s ease-in-out infinite;
   z-index: 0;
 }
 
-.sd-bot-orb {
-  position: absolute;
-  inset: 2px;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #FFFFFF 0%, #F5F3FF 70%, #EDE9FE 100%);
-  border: 2.5px solid #FFFFFF;
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28), inset 0 0 16px rgba(167, 139, 250, 0.35);
-  z-index: 1;
-}
-
-body[data-theme="dark"] .sd-bot-orb {
-  background: radial-gradient(circle at 32% 28%, #2E284E 0%, #18162B 80%);
-  border-color: rgba(196, 181, 253, 0.75);
-}
-
-.sd-bot-mascot-img {
+.sd-bot-vortex-orb {
   position: relative;
-  z-index: 2;
-  width: 74px;
-  height: 74px;
-  object-fit: contain;
-  animation: sdBotFloat 3.2s ease-in-out infinite, sdBotColorShift 10s linear infinite;
-  user-select: none;
-  -webkit-user-drag: none;
+  z-index: 1;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: #040509;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42), inset 0 0 18px rgba(168, 85, 247, 0.35);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sd-bot-vortex-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sd-bot-head-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #040509;
+  border: 1.5px solid rgba(168, 85, 247, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.sd-bot-head-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .sd-bot-online-dot {
@@ -7033,7 +7048,7 @@ body[data-theme="dark"] .sd-bot-panel {
 .sd-bot-glow-bar {
   height: 4px;
   width: 100%;
-  background: linear-gradient(90deg, #A78BFA, #F472B6, #FB923C, #34D399, #38BDF8, #A78BFA);
+  background: linear-gradient(90deg, #00E5FF, #A855F7, #FF2E97, #00F5A0, #3B82F6, #00E5FF);
   background-size: 300% 100%;
   animation: sdBotAuraSpin 6s linear infinite;
   flex-shrink: 0;
@@ -7168,7 +7183,7 @@ body[data-theme="dark"] .sd-msg.is-bot {
 
 .sd-msg.is-user {
   align-self: flex-end;
-  background: linear-gradient(135deg, #FB8A3C, #EA580C);
+  background: linear-gradient(135deg, #7C3AED, #2563EB);
   color: #FFFFFF;
   border-bottom-right-radius: 4px;
   font-weight: 600;
@@ -7274,7 +7289,7 @@ body[data-theme="dark"] .sd-bot-form input {
   height: 38px;
   padding: 0 16px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #8B5CF6, #EC4899, #F9761F);
+  background: linear-gradient(135deg, #7C3AED, #EC4899, #06B6D4);
   color: #FFFFFF;
   font-size: 0.78rem;
   font-weight: 800;
@@ -7297,7 +7312,7 @@ body[data-theme="dark"] .sd-bot-form input {
     height: 66px;
   }
 
-  .sd-bot-mascot-img {
+  .sd-bot-vortex-orb {
     width: 62px;
     height: 62px;
   }

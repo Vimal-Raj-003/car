@@ -1639,18 +1639,146 @@
     const form = document.getElementById('sdBotForm');
     const input = document.getElementById('sdBotInput');
     const moodEl = document.getElementById('sdBotMood');
-    const headImg = document.getElementById('sdBotHeadImg');
+    const vortexCanvas = document.getElementById('sdBotVortexCanvas');
+    const headCanvas = document.getElementById('sdBotHeadCanvas');
     if (!launcher || !panel || !messagesEl) return;
+
+    // 60 FPS Multi-Color Black-Hole Plasma Vortex Simulation (ZERO Orange — Cyan/Violet/Magenta/Emerald/Blue!)
+    let vortexEnergy = 1.0;
+    let vortexTargetEnergy = 1.0;
+
+    function startPlasmaVortex(canvas) {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      const cx = W * 0.5;
+      const cy = H * 0.5;
+      const R = W * 0.44;
+
+      // Non-orange multi-color plasma palette (HSL hues: Cyan 190, Blue 222, Violet 272, Magenta 325, Mint/Emerald 160)
+      const HUES = [190, 272, 325, 160, 222];
+      const filaments = [];
+      for (let i = 0; i < 24; i++) {
+        filaments.push({
+          angle: (i / 24) * Math.PI * 2,
+          radiusFrac: 0.44 + (i % 6) * 0.088,
+          arcLen: 1.35 + (i % 4) * 0.42,
+          speed: 0.022 + (1 - (i % 6) / 6) * 0.026,
+          width: 1.1 + (i % 3) * 0.85,
+          hueOffset: (i % 5) * 18,
+          phase: i * 0.7
+        });
+      }
+
+      let t = 0;
+      function draw() {
+        vortexEnergy += (vortexTargetEnergy - vortexEnergy) * 0.08;
+        t += 0.016 * vortexEnergy;
+
+        // Smooth multi-color hue cycle strictly avoiding orange/red/yellow (stays in 150°..335°)
+        const seg = (t * 0.24) % HUES.length;
+        const i0 = Math.floor(seg);
+        const i1 = (i0 + 1) % HUES.length;
+        const frac = seg - i0;
+        const baseHue = HUES[i0] + (HUES[i1] - HUES[i0]) * frac;
+        const altHue = HUES[(i0 + 2) % HUES.length];
+
+        // Pure pitch-black cosmic background
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.fillStyle = '#030408';
+        ctx.fillRect(0, 0, W, H);
+
+        // Additive luminescence for plasma filaments & opposing crescent flares
+        ctx.globalCompositeOperation = 'lighter';
+
+        // Outer soft multi-color halo
+        const halo = ctx.createRadialGradient(cx, cy, R * 0.34, cx, cy, R * 1.04);
+        halo.addColorStop(0, 'rgba(0,0,0,0)');
+        halo.addColorStop(0.45, 'hsla(' + baseHue.toFixed(0) + ', 95%, 56%, 0.26)');
+        halo.addColorStop(0.75, 'hsla(' + altHue.toFixed(0) + ', 90%, 48%, 0.12)');
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.04, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Swirling clockwise spiral plasma ribbons (differential rotation: inner spins faster!)
+        for (let k = 0; k < filaments.length; k++) {
+          const f = filaments[k];
+          f.angle += f.speed * vortexEnergy;
+          const rStart = R * (0.42 + (f.radiusFrac - 0.42) * 0.92);
+          const rEnd = R * (f.radiusFrac + 0.14);
+          const steps = 16;
+          const hVal = Math.max(150, Math.min(338, baseHue + f.hueOffset * 0.65));
+          const alpha = (0.22 + 0.2 * Math.sin(t * 2.2 + f.phase)) * Math.min(1.4, vortexEnergy);
+
+          ctx.beginPath();
+          for (let s = 0; s <= steps; s++) {
+            const p = s / steps;
+            const a = f.angle - p * f.arcLen;
+            const rad = rStart + (rEnd - rStart) * (p * p);
+            const px = cx + Math.cos(a) * rad;
+            const py = cy + Math.sin(a) * rad;
+            if (s === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.strokeStyle = 'hsla(' + hVal.toFixed(0) + ', 96%, 62%, ' + alpha.toFixed(3) + ')';
+          ctx.lineWidth = f.width * (W / 160);
+          ctx.lineCap = 'round';
+          ctx.stroke();
+        }
+
+        // Two 180°-opposed pulsing white-hot + neon plasma crescent hotspots orbiting clockwise
+        const orbitA = t * 1.35;
+        const pulse = 0.78 + 0.28 * Math.sin(t * 3.1);
+        for (let side = 0; side < 2; side++) {
+          const a = orbitA + side * Math.PI;
+          const hx = cx + Math.cos(a) * (R * 0.46);
+          const hy = cy + Math.sin(a) * (R * 0.46);
+          const glowR = R * (0.34 * pulse);
+          const g = ctx.createRadialGradient(hx, hy, 0, hx, hy, glowR);
+          g.addColorStop(0, 'rgba(255, 255, 255, 0.96)');
+          g.addColorStop(0.28, 'hsla(' + altHue.toFixed(0) + ', 100%, 72%, 0.78)');
+          g.addColorStop(0.62, 'hsla(' + baseHue.toFixed(0) + ', 96%, 55%, 0.32)');
+          g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(hx, hy, glowR, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Pitch-black central event horizon (~36% diameter) with crisp glowing inner rim
+        ctx.globalCompositeOperation = 'source-over';
+        const core = ctx.createRadialGradient(cx, cy, R * 0.26, cx, cy, R * 0.42);
+        core.addColorStop(0, '#000000');
+        core.addColorStop(0.76, '#000000');
+        core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+
+        requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    }
+
+    startPlasmaVortex(vortexCanvas);
+    startPlasmaVortex(headCanvas);
+
+    launcher.addEventListener('mouseenter', function () { vortexTargetEnergy = 1.9; });
+    launcher.addEventListener('mouseleave', function () { vortexTargetEnergy = 1.0; });
 
     let isOpen = false;
     let greeted = false;
 
-    function setMood(text, hop) {
+    function setMood(text, boost) {
       if (moodEl) moodEl.textContent = text;
-      if (hop && headImg) {
-        headImg.classList.remove('is-hopping');
-        void headImg.offsetWidth;
-        headImg.classList.add('is-hopping');
+      if (boost) {
+        vortexTargetEnergy = 2.6;
+        setTimeout(function () { vortexTargetEnergy = 1.0; }, 900);
       }
     }
 
