@@ -5115,6 +5115,20 @@ body {
   overflow-x: clip;
 }
 
+/* Site-Wide Body Scroll Lock when any Drawer or Modal is open (Prevents Background Scroll Bleed) */
+html.is-scroll-locked,
+body.is-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+.drawer-items-body,
+.search-results-list,
+.utility-drawer-panel,
+.utility-modal-card {
+  overscroll-behavior: contain;
+}
+
 #overview,
 #compatibility,
 #engineering,

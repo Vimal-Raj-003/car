@@ -889,6 +889,15 @@
     });
   }
 
+  function setBodyScrollLock(locked) {
+    document.documentElement.classList.toggle('is-scroll-locked', locked);
+    document.body.classList.toggle('is-scroll-locked', locked);
+    if (lenis) {
+      if (locked) lenis.stop();
+      else lenis.start();
+    }
+  }
+
   function openUtility(id) {
     ['searchModal', 'wishlistDrawer', 'cartDrawer', 'offersDrawer', 'buyChannelModal', 'policyModal'].forEach(function (other) {
       const el = document.getElementById(other);
@@ -898,6 +907,7 @@
         el.setAttribute('aria-hidden', active ? 'false' : 'true');
       }
     });
+    setBodyScrollLock(Boolean(id));
   }
 
   function closeAllUtilities() {
@@ -1517,6 +1527,7 @@
     if (!welcomeModal) return;
     welcomeModal.classList.remove('is-open');
     welcomeModal.setAttribute('aria-hidden', 'true');
+    setBodyScrollLock(false);
     confettiRunning = false;
     if (welcomeTimer) {
       clearTimeout(welcomeTimer);
@@ -1584,6 +1595,7 @@
     setTimeout(function () {
       welcomeModal.classList.add('is-open');
       welcomeModal.setAttribute('aria-hidden', 'false');
+      setBodyScrollLock(true);
       startConfettiBurst();
       if (welcomeProgress) {
         welcomeProgress.style.transition = 'transform 5.5s linear';
