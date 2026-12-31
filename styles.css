@@ -8200,23 +8200,6 @@ body[data-theme="dark"] .auth-split-card .auth-admin-foot {
   display: none !important;
 }
 
-/* Header logged-in green status dot on account button */
-[data-open-auth].is-logged-in {
-  position: relative;
-}
-
-[data-open-auth].is-logged-in::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #22C55E;
-  box-shadow: 0 0 0 2px #FFFFFF;
-}
-
 /* Sleek Non-Blocking Welcome Toast after Login / Sign Up */
 .sd-global-toast {
   position: fixed;
