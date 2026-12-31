@@ -4914,34 +4914,44 @@ body[data-theme="dark"] .hero-nav-notch .nav-link.is-active {
   flex: 1;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 14px;
   margin-left: 0;
-  padding: 12px 54px 0 8px;
+  padding: 12px 44px 0 24px;
 }
 
-/* Compact White Centered Hero Search Bar Pill (Live Typewriter) */
+.hero-notched-topbar .header-utility-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hero-notched-topbar .signup-pill-btn {
+  margin-left: auto;
+}
+
+/* Sleek Wide Left-Aligned White Hero Search Bar Pill (Matches Marked Span) */
 .hero-search-center-row {
   position: relative;
   z-index: 26;
   width: 100%;
   display: flex;
-  justify-content: center;
-  padding: 14px 20px 0;
+  justify-content: flex-start;
+  padding: 16px 56px 0;
 }
 
 .hero-inline-search {
   width: 100%;
-  max-width: 370px;
-  height: 38px;
-  padding: 3px 4px 3px 14px;
+  max-width: 580px;
+  height: 40px;
+  padding: 3px 5px 3px 16px;
   border-radius: 999px;
   background: #FFFFFF;
   border: 1.5px solid rgba(255, 255, 255, 0.95);
   box-shadow: 0 8px 22px rgba(154, 42, 0, 0.18);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: 0;
   transition: box-shadow 0.22s ease, transform 0.22s ease;
 }
