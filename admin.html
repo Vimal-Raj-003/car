@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=3" />
+  <link rel="stylesheet" href="admin.css?v=4" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -43,6 +43,75 @@
         <span>Password: <strong>SmileDrive@2026</strong></span>
       </div>
       <a href="index.html" class="login-back-link">&larr; Back to SMILEDRIVE&reg; Store</a>
+      <!-- TAB 7: API KEYS -->
+      <section class="tab-panel" id="tab-apikeys">
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div>
+              <h3>Create New API Key</h3>
+              <span>Generate secure live keys for integrations, automations, or mobile apps</span>
+            </div>
+          </div>
+
+          <form id="createApiKeyForm" class="apikey-create-bar">
+            <input type="text" id="apiKeyNameInput" class="apikey-input" placeholder="Key Name (e.g. Website Sync, n8n Automation, Mobile App)" required />
+            <select id="apiKeyScopeSelect" class="admin-select apikey-select">
+              <option value="Full Access (Read & Write)">Full Access (Read &amp; Write)</option>
+              <option value="Read Only (Products & Orders)">Read Only (Products &amp; Orders)</option>
+              <option value="Orders & Payments Only">Orders &amp; Payments Only</option>
+            </select>
+            <button type="submit" class="tb-primary-btn" id="generateApiKeyBtn">+ Generate API Key</button>
+          </form>
+
+          <!-- Shown ONCE immediately after key creation -->
+          <div class="apikey-reveal-box" id="newApiKeyBox" hidden>
+            <div class="apikey-reveal-head">
+              <strong>&#10003; New API Key Created &mdash; Copy it now!</strong>
+              <button type="button" class="apikey-dismiss-btn" id="dismissNewKeyBtn">&times;</button>
+            </div>
+            <p class="apikey-reveal-note">For your security, this full secret key is only shown once. Store it safely.</p>
+            <div class="apikey-secret-row">
+              <code id="newApiKeyValue"></code>
+              <button type="button" class="apikey-copy-btn" id="copyNewKeyBtn">Copy Key</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div>
+              <h3>Your API Keys</h3>
+              <span>Stored securely as SHA-256 hashes in PostgreSQL</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Key Prefix</th>
+                  <th>Permissions</th>
+                  <th>Status</th>
+                  <th>Last Used</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="apiKeysBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>Quick API Usage</h3>
+              <span>Test any active key against your live Rust + PostgreSQL endpoint</span>
+            </div>
+          </div>
+          <pre class="apikey-code-block"><code>curl -H "X-API-Key: YOUR_GENERATED_API_KEY" https://car.vimsenterprise.com/api/v1/store-data</code></pre>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -88,6 +157,12 @@
         <button type="button" class="sb-item" data-tab="offers">
           <svg viewBox="0 0 24 24" fill="none"><path d="M20.6 13.4L13.4 20.6a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8Z" stroke="currentColor" stroke-width="2"/><circle cx="7.5" cy="7.5" r="1.5" fill="currentColor"/></svg>
           <span>Offers &amp; Store</span>
+        </button>
+
+        <button type="button" class="sb-item" data-tab="apikeys">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="7.5" cy="15.5" r="4.5" stroke="currentColor" stroke-width="2"/><path d="M10.8 12.2L20 3M16.5 6.5L19.5 9.5M14 9l2.5 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>API Keys</span>
+          <em class="sb-badge" id="navApiKeyCount">0</em>
         </button>
       </nav>
 
@@ -398,6 +473,75 @@
           </div>
         </div>
       </section>
+      <!-- TAB 7: API KEYS -->
+      <section class="tab-panel" id="tab-apikeys">
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div>
+              <h3>Create New API Key</h3>
+              <span>Generate secure live keys for integrations, automations, or mobile apps</span>
+            </div>
+          </div>
+
+          <form id="createApiKeyForm" class="apikey-create-bar">
+            <input type="text" id="apiKeyNameInput" class="apikey-input" placeholder="Key Name (e.g. Website Sync, n8n Automation, Mobile App)" required />
+            <select id="apiKeyScopeSelect" class="admin-select apikey-select">
+              <option value="Full Access (Read & Write)">Full Access (Read &amp; Write)</option>
+              <option value="Read Only (Products & Orders)">Read Only (Products &amp; Orders)</option>
+              <option value="Orders & Payments Only">Orders &amp; Payments Only</option>
+            </select>
+            <button type="submit" class="tb-primary-btn" id="generateApiKeyBtn">+ Generate API Key</button>
+          </form>
+
+          <!-- Shown ONCE immediately after key creation -->
+          <div class="apikey-reveal-box" id="newApiKeyBox" hidden>
+            <div class="apikey-reveal-head">
+              <strong>&#10003; New API Key Created &mdash; Copy it now!</strong>
+              <button type="button" class="apikey-dismiss-btn" id="dismissNewKeyBtn">&times;</button>
+            </div>
+            <p class="apikey-reveal-note">For your security, this full secret key is only shown once. Store it safely.</p>
+            <div class="apikey-secret-row">
+              <code id="newApiKeyValue"></code>
+              <button type="button" class="apikey-copy-btn" id="copyNewKeyBtn">Copy Key</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div>
+              <h3>Your API Keys</h3>
+              <span>Stored securely as SHA-256 hashes in PostgreSQL</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Key Prefix</th>
+                  <th>Permissions</th>
+                  <th>Status</th>
+                  <th>Last Used</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="apiKeysBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>Quick API Usage</h3>
+              <span>Test any active key against your live Rust + PostgreSQL endpoint</span>
+            </div>
+          </div>
+          <pre class="apikey-code-block"><code>curl -H "X-API-Key: YOUR_GENERATED_API_KEY" https://car.vimsenterprise.com/api/v1/store-data</code></pre>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -433,9 +577,78 @@
         </label>
         <button type="submit" class="tb-primary-btn" style="width:100%;justify-content:center;height:44px;">Save &amp; Publish to Store</button>
       </form>
+      <!-- TAB 7: API KEYS -->
+      <section class="tab-panel" id="tab-apikeys">
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div>
+              <h3>Create New API Key</h3>
+              <span>Generate secure live keys for integrations, automations, or mobile apps</span>
+            </div>
+          </div>
+
+          <form id="createApiKeyForm" class="apikey-create-bar">
+            <input type="text" id="apiKeyNameInput" class="apikey-input" placeholder="Key Name (e.g. Website Sync, n8n Automation, Mobile App)" required />
+            <select id="apiKeyScopeSelect" class="admin-select apikey-select">
+              <option value="Full Access (Read & Write)">Full Access (Read &amp; Write)</option>
+              <option value="Read Only (Products & Orders)">Read Only (Products &amp; Orders)</option>
+              <option value="Orders & Payments Only">Orders &amp; Payments Only</option>
+            </select>
+            <button type="submit" class="tb-primary-btn" id="generateApiKeyBtn">+ Generate API Key</button>
+          </form>
+
+          <!-- Shown ONCE immediately after key creation -->
+          <div class="apikey-reveal-box" id="newApiKeyBox" hidden>
+            <div class="apikey-reveal-head">
+              <strong>&#10003; New API Key Created &mdash; Copy it now!</strong>
+              <button type="button" class="apikey-dismiss-btn" id="dismissNewKeyBtn">&times;</button>
+            </div>
+            <p class="apikey-reveal-note">For your security, this full secret key is only shown once. Store it safely.</p>
+            <div class="apikey-secret-row">
+              <code id="newApiKeyValue"></code>
+              <button type="button" class="apikey-copy-btn" id="copyNewKeyBtn">Copy Key</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:16px;">
+          <div class="panel-head">
+            <div>
+              <h3>Your API Keys</h3>
+              <span>Stored securely as SHA-256 hashes in PostgreSQL</span>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Key Prefix</th>
+                  <th>Permissions</th>
+                  <th>Status</th>
+                  <th>Last Used</th>
+                  <th>Created</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="apiKeysBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <div>
+              <h3>Quick API Usage</h3>
+              <span>Test any active key against your live Rust + PostgreSQL endpoint</span>
+            </div>
+          </div>
+          <pre class="apikey-code-block"><code>curl -H "X-API-Key: YOUR_GENERATED_API_KEY" https://car.vimsenterprise.com/api/v1/store-data</code></pre>
+        </div>
+      </section>
     </div>
   </div>
 
-  <script src="admin.js?v=4"></script>
+  <script src="admin.js?v=5"></script>
 </body>
 </html>

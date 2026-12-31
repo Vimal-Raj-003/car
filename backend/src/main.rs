@@ -130,6 +130,17 @@ async fn init_db(pool: &Pool) {
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
 
+            CREATE TABLE IF NOT EXISTS api_keys (
+                id BIGSERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                key_prefix TEXT NOT NULL,
+                key_hash TEXT UNIQUE NOT NULL,
+                scopes TEXT NOT NULL DEFAULT 'Full Access (Read & Write)',
+                status TEXT NOT NULL DEFAULT 'Active',
+                last_used_at TIMESTAMPTZ,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+
             CREATE TABLE IF NOT EXISTS orders (
                 id BIGSERIAL PRIMARY KEY,
                 order_code TEXT UNIQUE NOT NULL,
@@ -801,6 +812,204 @@ async fn admin_overview(
     }))
 }
 
+fn hash_api_key(raw: &str) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(format!("smiledrive-apikey:{}", raw).as_bytes());
+    hex::encode(hasher.finalize())
+}
+
+#[derive(Serialize)]
+struct ApiKeyDto {
+    id: i64,
+    name: String,
+    key_prefix: String,
+    scopes: String,
+    status: String,
+    last_used: String,
+    created_at: String,
+}
+
+#[derive(Deserialize)]
+struct CreateApiKeyReq {
+    name: String,
+    scopes: Option<String>,
+}
+
+#[derive(Serialize)]
+struct CreateApiKeyResp {
+    key: ApiKeyDto,
+    raw_key: String,
+}
+
+#[derive(Deserialize)]
+struct ToggleApiKeyReq {
+    status: String,
+}
+
+async fn list_api_keys(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Json<Vec<ApiKeyDto>>, (StatusCode, Json<ApiError>)> {
+    require_admin(&headers, &state)?;
+    let client = state.pool.get().await.map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let rows = client
+        .query(
+            "SELECT id, name, key_prefix, scopes, status, last_used_at, created_at FROM api_keys ORDER BY id DESC",
+            &[],
+        )
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let items = rows
+        .into_iter()
+        .map(|r| {
+            let last: Option<DateTime<Utc>> = r.get(5);
+            let created: DateTime<Utc> = r.get(6);
+            ApiKeyDto {
+                id: r.get(0),
+                name: r.get(1),
+                key_prefix: r.get(2),
+                scopes: r.get(3),
+                status: r.get(4),
+                last_used: last.map(|d| d.format("%d %b, %H:%M").to_string()).unwrap_or_else(|| "Never".to_string()),
+                created_at: created.format("%d %b %Y, %H:%M").to_string(),
+            }
+        })
+        .collect();
+    Ok(Json(items))
+}
+
+async fn create_api_key(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(req): Json<CreateApiKeyReq>,
+) -> Result<Json<CreateApiKeyResp>, (StatusCode, Json<ApiError>)> {
+    require_admin(&headers, &state)?;
+    let name = req.name.trim();
+    if name.len() < 2 {
+        return Err(err_resp(StatusCode::BAD_REQUEST, "Please enter a key name (min 2 chars)"));
+    }
+    let scopes = req
+        .scopes
+        .as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("Full Access (Read & Write)")
+        .to_string();
+
+    let raw_bytes: [u8; 24] = rand::thread_rng().gen();
+    let hex_part = hex::encode(raw_bytes);
+    let raw_key = format!("sd_live_{}", hex_part);
+    let key_prefix = format!("sd_live_{}••••{}", &hex_part[..6], &hex_part[hex_part.len() - 4..]);
+    let key_hash = hash_api_key(&raw_key);
+
+    let client = state.pool.get().await.map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let row = client
+        .query_one(
+            "INSERT INTO api_keys (name, key_prefix, key_hash, scopes, status) VALUES ($1, $2, $3, $4, 'Active') RETURNING id, created_at",
+            &[&name, &key_prefix, &key_hash, &scopes],
+        )
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let created: DateTime<Utc> = row.get(1);
+    Ok(Json(CreateApiKeyResp {
+        key: ApiKeyDto {
+            id: row.get(0),
+            name: name.to_string(),
+            key_prefix,
+            scopes,
+            status: "Active".to_string(),
+            last_used: "Never".to_string(),
+            created_at: created.format("%d %b %Y, %H:%M").to_string(),
+        },
+        raw_key,
+    }))
+}
+
+async fn toggle_api_key(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(id): Path<i64>,
+    Json(req): Json<ToggleApiKeyReq>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<ApiError>)> {
+    require_admin(&headers, &state)?;
+    let status = if req.status == "Revoked" { "Revoked" } else { "Active" };
+    let client = state.pool.get().await.map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    client
+        .execute("UPDATE api_keys SET status = $1 WHERE id = $2", &[&status, &id])
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    Ok(Json(serde_json::json!({ "ok": true, "status": status })))
+}
+
+async fn delete_api_key(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(id): Path<i64>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<ApiError>)> {
+    require_admin(&headers, &state)?;
+    let client = state.pool.get().await.map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    client
+        .execute("DELETE FROM api_keys WHERE id = $1", &[&id])
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    Ok(Json(serde_json::json!({ "deleted": true })))
+}
+
+async fn public_api_store_data(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<ApiError>)> {
+    let raw_key = headers
+        .get("x-api-key")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .ok_or_else(|| err_resp(StatusCode::UNAUTHORIZED, "Missing X-API-Key header"))?;
+
+    let key_hash = hash_api_key(raw_key);
+    let client = state.pool.get().await.map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let key_row = client
+        .query_opt("SELECT id, name, scopes, status FROM api_keys WHERE key_hash = $1", &[&key_hash])
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?
+        .ok_or_else(|| err_resp(StatusCode::UNAUTHORIZED, "Invalid API key"))?;
+
+    let status: String = key_row.get(3);
+    if status != "Active" {
+        return Err(err_resp(StatusCode::FORBIDDEN, "This API key has been revoked"));
+    }
+    let key_id: i64 = key_row.get(0);
+    let key_name: String = key_row.get(1);
+    let key_scopes: String = key_row.get(2);
+    client.execute("UPDATE api_keys SET last_used_at = NOW() WHERE id = $1", &[&key_id]).await.ok();
+
+    let prod_rows = client
+        .query("SELECT id, slug, name, price_inr, color FROM products ORDER BY id ASC", &[])
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+    let products: Vec<serde_json::Value> = prod_rows
+        .into_iter()
+        .map(|r| serde_json::json!({
+            "id": r.get::<_, i64>(0),
+            "slug": r.get::<_, String>(1),
+            "name": r.get::<_, String>(2),
+            "price_inr": r.get::<_, i32>(3),
+            "color": r.get::<_, String>(4),
+        }))
+        .collect();
+    let total_orders: i64 = client.query_one("SELECT COUNT(*) FROM orders", &[]).await.map(|r| r.get(0)).unwrap_or(0);
+
+    Ok(Json(serde_json::json!({
+        "authenticated_key": key_name,
+        "scopes": key_scopes,
+        "store": "SMILEDRIVE Official Store",
+        "total_orders": total_orders,
+        "products": products
+    })))
+}
+
 #[tokio::main]
 async fn main() {
     let mut cfg = Config::new();
@@ -842,6 +1051,9 @@ async fn main() {
         .route("/api/customers", get(list_customers))
         .route("/api/chats", get(list_chats).post(create_chat).delete(clear_chats))
         .route("/api/admin/overview", get(admin_overview))
+        .route("/api/admin/api-keys", get(list_api_keys).post(create_api_key))
+        .route("/api/admin/api-keys/:id", patch(toggle_api_key).delete(delete_api_key))
+        .route("/api/v1/store-data", get(public_api_store_data))
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:8080").await.expect("Bind 8080");

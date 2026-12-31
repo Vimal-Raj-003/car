@@ -16,7 +16,7 @@
   let demoMode = localStorage.getItem(DEMO_KEY) !== '0';
   let currentRange = 7;
   let revenueChart, channelChart, productChart;
-  let liveState = { overview: { visitors: 0, total_users: 0 }, products: [], orders: [], customers: [], chats: [] };
+  let liveState = { overview: { visitors: 0, total_users: 0 }, products: [], orders: [], customers: [], chats: [], apiKeys: [] };
 
   function getToken() { return sessionStorage.getItem(TOKEN_KEY) || ''; }
   function authHeaders() {
@@ -28,7 +28,110 @@
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 || res.status === 403) {
       sessionStorage.removeItem(TOKEN_KEY);
-      syncAuthGate();
+      function renderApiKeys(keys) {
+    const tbody = document.getElementById('apiKeysBody');
+    if (!tbody) return;
+    tbody.innerHTML = keys.length
+      ? keys.map(k => `
+        <tr>
+          <td><strong>${k.name}</strong></td>
+          <td><span class="apikey-prefix-chip">${k.key_prefix}</span></td>
+          <td>${k.scopes}</td>
+          <td><span class="status-pill ${k.status === 'Active' ? 'is-paid' : 'is-revoked'}">${k.status}</span></td>
+          <td>${k.last_used}</td>
+          <td>${k.created_at}</td>
+          <td>
+            <div class="apikey-actions">
+              <button type="button" class="apikey-act-btn" data-toggle-key="${k.id}" data-next-status="${k.status === 'Active' ? 'Revoked' : 'Active'}">
+                ${k.status === 'Active' ? 'Revoke' : 'Activate'}
+              </button>
+              <button type="button" class="apikey-act-btn is-danger" data-del-key="${k.id}">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:#64748B;padding:26px;">No API keys created yet. Use the box above to generate your first live API key.</td></tr>';
+  }
+
+  const createApiKeyForm = document.getElementById('createApiKeyForm');
+  const newApiKeyBox = document.getElementById('newApiKeyBox');
+  const newApiKeyValue = document.getElementById('newApiKeyValue');
+  const copyNewKeyBtn = document.getElementById('copyNewKeyBtn');
+  const dismissNewKeyBtn = document.getElementById('dismissNewKeyBtn');
+
+  if (createApiKeyForm) {
+    createApiKeyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('apiKeyNameInput');
+      const scopeEl = document.getElementById('apiKeyScopeSelect');
+      const genBtn = document.getElementById('generateApiKeyBtn');
+      const name = (nameEl.value || '').trim();
+      if (!name) return;
+      genBtn.disabled = true;
+      genBtn.textContent = 'Generating...';
+      try {
+        const res = await apiFetch('/api/admin/api-keys', {
+          method: 'POST',
+          body: JSON.stringify({ name, scopes: scopeEl.value })
+        });
+        nameEl.value = '';
+        if (newApiKeyValue && newApiKeyBox) {
+          newApiKeyValue.textContent = res.raw_key;
+          newApiKeyBox.hidden = false;
+        }
+        if (copyNewKeyBtn) copyNewKeyBtn.textContent = 'Copy Key';
+        await fetchLiveDashboard();
+      } catch (err) {
+        alert(err.message || 'Could not create API key');
+      } finally {
+        genBtn.disabled = false;
+        genBtn.textContent = '+ Generate API Key';
+      }
+    });
+  }
+
+  if (copyNewKeyBtn && newApiKeyValue) {
+    copyNewKeyBtn.addEventListener('click', async () => {
+      const val = newApiKeyValue.textContent || '';
+      if (!val) return;
+      try { await navigator.clipboard.writeText(val); } catch {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyNewKeyBtn.textContent = 'Copied! ✓';
+      setTimeout(() => { copyNewKeyBtn.textContent = 'Copy Key'; }, 2200);
+    });
+  }
+
+  if (dismissNewKeyBtn && newApiKeyBox) {
+    dismissNewKeyBtn.addEventListener('click', () => { newApiKeyBox.hidden = true; });
+  }
+
+  const apiKeysBodyEl = document.getElementById('apiKeysBody');
+  if (apiKeysBodyEl) {
+    apiKeysBodyEl.addEventListener('click', async (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-key]');
+      if (toggleBtn) {
+        await apiFetch('/api/admin/api-keys/' + toggleBtn.dataset.toggleKey, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: toggleBtn.dataset.nextStatus })
+        });
+        fetchLiveDashboard();
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-key]');
+      if (delBtn) {
+        if (!confirm('Delete this API key permanently?')) return;
+        await apiFetch('/api/admin/api-keys/' + delBtn.dataset.delKey, { method: 'DELETE' });
+        fetchLiveDashboard();
+      }
+    });
+  }
+
+  syncAuthGate();
       throw new Error(data.error || 'Unauthorized');
     }
     if (!res.ok) throw new Error(data.error || 'Request failed');
@@ -73,7 +176,110 @@
           return;
         }
         sessionStorage.setItem(TOKEN_KEY, data.token);
-        syncAuthGate();
+        function renderApiKeys(keys) {
+    const tbody = document.getElementById('apiKeysBody');
+    if (!tbody) return;
+    tbody.innerHTML = keys.length
+      ? keys.map(k => `
+        <tr>
+          <td><strong>${k.name}</strong></td>
+          <td><span class="apikey-prefix-chip">${k.key_prefix}</span></td>
+          <td>${k.scopes}</td>
+          <td><span class="status-pill ${k.status === 'Active' ? 'is-paid' : 'is-revoked'}">${k.status}</span></td>
+          <td>${k.last_used}</td>
+          <td>${k.created_at}</td>
+          <td>
+            <div class="apikey-actions">
+              <button type="button" class="apikey-act-btn" data-toggle-key="${k.id}" data-next-status="${k.status === 'Active' ? 'Revoked' : 'Active'}">
+                ${k.status === 'Active' ? 'Revoke' : 'Activate'}
+              </button>
+              <button type="button" class="apikey-act-btn is-danger" data-del-key="${k.id}">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:#64748B;padding:26px;">No API keys created yet. Use the box above to generate your first live API key.</td></tr>';
+  }
+
+  const createApiKeyForm = document.getElementById('createApiKeyForm');
+  const newApiKeyBox = document.getElementById('newApiKeyBox');
+  const newApiKeyValue = document.getElementById('newApiKeyValue');
+  const copyNewKeyBtn = document.getElementById('copyNewKeyBtn');
+  const dismissNewKeyBtn = document.getElementById('dismissNewKeyBtn');
+
+  if (createApiKeyForm) {
+    createApiKeyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('apiKeyNameInput');
+      const scopeEl = document.getElementById('apiKeyScopeSelect');
+      const genBtn = document.getElementById('generateApiKeyBtn');
+      const name = (nameEl.value || '').trim();
+      if (!name) return;
+      genBtn.disabled = true;
+      genBtn.textContent = 'Generating...';
+      try {
+        const res = await apiFetch('/api/admin/api-keys', {
+          method: 'POST',
+          body: JSON.stringify({ name, scopes: scopeEl.value })
+        });
+        nameEl.value = '';
+        if (newApiKeyValue && newApiKeyBox) {
+          newApiKeyValue.textContent = res.raw_key;
+          newApiKeyBox.hidden = false;
+        }
+        if (copyNewKeyBtn) copyNewKeyBtn.textContent = 'Copy Key';
+        await fetchLiveDashboard();
+      } catch (err) {
+        alert(err.message || 'Could not create API key');
+      } finally {
+        genBtn.disabled = false;
+        genBtn.textContent = '+ Generate API Key';
+      }
+    });
+  }
+
+  if (copyNewKeyBtn && newApiKeyValue) {
+    copyNewKeyBtn.addEventListener('click', async () => {
+      const val = newApiKeyValue.textContent || '';
+      if (!val) return;
+      try { await navigator.clipboard.writeText(val); } catch {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyNewKeyBtn.textContent = 'Copied! ✓';
+      setTimeout(() => { copyNewKeyBtn.textContent = 'Copy Key'; }, 2200);
+    });
+  }
+
+  if (dismissNewKeyBtn && newApiKeyBox) {
+    dismissNewKeyBtn.addEventListener('click', () => { newApiKeyBox.hidden = true; });
+  }
+
+  const apiKeysBodyEl = document.getElementById('apiKeysBody');
+  if (apiKeysBodyEl) {
+    apiKeysBodyEl.addEventListener('click', async (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-key]');
+      if (toggleBtn) {
+        await apiFetch('/api/admin/api-keys/' + toggleBtn.dataset.toggleKey, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: toggleBtn.dataset.nextStatus })
+        });
+        fetchLiveDashboard();
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-key]');
+      if (delBtn) {
+        if (!confirm('Delete this API key permanently?')) return;
+        await apiFetch('/api/admin/api-keys/' + delBtn.dataset.delKey, { method: 'DELETE' });
+        fetchLiveDashboard();
+      }
+    });
+  }
+
+  syncAuthGate();
       } catch {
         if (loginErr) { loginErr.textContent = 'Rust API unreachable. Please retry.'; loginErr.hidden = false; }
       }
@@ -83,19 +289,123 @@
   if (adminLogoutBtn) {
     adminLogoutBtn.addEventListener('click', () => {
       sessionStorage.removeItem(TOKEN_KEY);
-      syncAuthGate();
+      function renderApiKeys(keys) {
+    const tbody = document.getElementById('apiKeysBody');
+    if (!tbody) return;
+    tbody.innerHTML = keys.length
+      ? keys.map(k => `
+        <tr>
+          <td><strong>${k.name}</strong></td>
+          <td><span class="apikey-prefix-chip">${k.key_prefix}</span></td>
+          <td>${k.scopes}</td>
+          <td><span class="status-pill ${k.status === 'Active' ? 'is-paid' : 'is-revoked'}">${k.status}</span></td>
+          <td>${k.last_used}</td>
+          <td>${k.created_at}</td>
+          <td>
+            <div class="apikey-actions">
+              <button type="button" class="apikey-act-btn" data-toggle-key="${k.id}" data-next-status="${k.status === 'Active' ? 'Revoked' : 'Active'}">
+                ${k.status === 'Active' ? 'Revoke' : 'Activate'}
+              </button>
+              <button type="button" class="apikey-act-btn is-danger" data-del-key="${k.id}">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:#64748B;padding:26px;">No API keys created yet. Use the box above to generate your first live API key.</td></tr>';
+  }
+
+  const createApiKeyForm = document.getElementById('createApiKeyForm');
+  const newApiKeyBox = document.getElementById('newApiKeyBox');
+  const newApiKeyValue = document.getElementById('newApiKeyValue');
+  const copyNewKeyBtn = document.getElementById('copyNewKeyBtn');
+  const dismissNewKeyBtn = document.getElementById('dismissNewKeyBtn');
+
+  if (createApiKeyForm) {
+    createApiKeyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('apiKeyNameInput');
+      const scopeEl = document.getElementById('apiKeyScopeSelect');
+      const genBtn = document.getElementById('generateApiKeyBtn');
+      const name = (nameEl.value || '').trim();
+      if (!name) return;
+      genBtn.disabled = true;
+      genBtn.textContent = 'Generating...';
+      try {
+        const res = await apiFetch('/api/admin/api-keys', {
+          method: 'POST',
+          body: JSON.stringify({ name, scopes: scopeEl.value })
+        });
+        nameEl.value = '';
+        if (newApiKeyValue && newApiKeyBox) {
+          newApiKeyValue.textContent = res.raw_key;
+          newApiKeyBox.hidden = false;
+        }
+        if (copyNewKeyBtn) copyNewKeyBtn.textContent = 'Copy Key';
+        await fetchLiveDashboard();
+      } catch (err) {
+        alert(err.message || 'Could not create API key');
+      } finally {
+        genBtn.disabled = false;
+        genBtn.textContent = '+ Generate API Key';
+      }
+    });
+  }
+
+  if (copyNewKeyBtn && newApiKeyValue) {
+    copyNewKeyBtn.addEventListener('click', async () => {
+      const val = newApiKeyValue.textContent || '';
+      if (!val) return;
+      try { await navigator.clipboard.writeText(val); } catch {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyNewKeyBtn.textContent = 'Copied! ✓';
+      setTimeout(() => { copyNewKeyBtn.textContent = 'Copy Key'; }, 2200);
+    });
+  }
+
+  if (dismissNewKeyBtn && newApiKeyBox) {
+    dismissNewKeyBtn.addEventListener('click', () => { newApiKeyBox.hidden = true; });
+  }
+
+  const apiKeysBodyEl = document.getElementById('apiKeysBody');
+  if (apiKeysBodyEl) {
+    apiKeysBodyEl.addEventListener('click', async (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-key]');
+      if (toggleBtn) {
+        await apiFetch('/api/admin/api-keys/' + toggleBtn.dataset.toggleKey, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: toggleBtn.dataset.nextStatus })
+        });
+        fetchLiveDashboard();
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-key]');
+      if (delBtn) {
+        if (!confirm('Delete this API key permanently?')) return;
+        await apiFetch('/api/admin/api-keys/' + delBtn.dataset.delKey, { method: 'DELETE' });
+        fetchLiveDashboard();
+      }
+    });
+  }
+
+  syncAuthGate();
     });
   }
 
   async function fetchLiveDashboard() {
     try {
-      const [overview, products, orders, customers] = await Promise.all([
+      const [overview, products, orders, customers, apiKeys] = await Promise.all([
         apiFetch('/api/admin/overview'),
         apiFetch('/api/products'),
         apiFetch('/api/orders'),
-        apiFetch('/api/customers')
+        apiFetch('/api/customers'),
+        apiFetch('/api/admin/api-keys').catch(() => [])
       ]);
-      liveState = { overview, products, orders, customers, chats: [] };
+      liveState = { overview, products, orders, customers, chats: [], apiKeys: Array.isArray(apiKeys) ? apiKeys : [] };
       renderAll();
     } catch (e) {
       console.error('Admin load error:', e);
@@ -121,6 +431,10 @@
 
     document.getElementById('navProdCount').textContent = products.length;
     document.getElementById('navOrderCount').textContent = orders.length;
+    const apiKeys = liveState.apiKeys || [];
+    const navApiKeyCount = document.getElementById('navApiKeyCount');
+    if (navApiKeyCount) navApiKeyCount.textContent = apiKeys.filter(k => k.status === 'Active').length;
+    renderApiKeys(apiKeys);
     document.getElementById('demoModeLabel').textContent = demoMode ? 'Starter Data: ON' : 'Live Postgres Only';
 
     document.getElementById('kpiRevenue').textContent = formatINR(totalRevenue);
@@ -364,7 +678,8 @@
     payments: ['Payments', 'Paid & pending transactions breakdown'],
     customers: ['Customers & Logins', 'Verified PostgreSQL users & buyers'],
     chatbot: ['AI Chatbot Monitor', 'Live PostgreSQL chat logs'],
-    offers: ['Offers & Store', 'Active direct & bundle offers']
+    offers: ['Offers & Store', 'Active direct & bundle offers'],
+    apikeys: ['API Keys', 'Create & manage live PostgreSQL API keys']
   };
 
   function switchTab(tab) {
@@ -453,6 +768,109 @@
     await apiFetch('/api/products/' + btn.dataset.delProd, { method: 'DELETE' });
     fetchLiveDashboard();
   });
+
+  function renderApiKeys(keys) {
+    const tbody = document.getElementById('apiKeysBody');
+    if (!tbody) return;
+    tbody.innerHTML = keys.length
+      ? keys.map(k => `
+        <tr>
+          <td><strong>${k.name}</strong></td>
+          <td><span class="apikey-prefix-chip">${k.key_prefix}</span></td>
+          <td>${k.scopes}</td>
+          <td><span class="status-pill ${k.status === 'Active' ? 'is-paid' : 'is-revoked'}">${k.status}</span></td>
+          <td>${k.last_used}</td>
+          <td>${k.created_at}</td>
+          <td>
+            <div class="apikey-actions">
+              <button type="button" class="apikey-act-btn" data-toggle-key="${k.id}" data-next-status="${k.status === 'Active' ? 'Revoked' : 'Active'}">
+                ${k.status === 'Active' ? 'Revoke' : 'Activate'}
+              </button>
+              <button type="button" class="apikey-act-btn is-danger" data-del-key="${k.id}">Delete</button>
+            </div>
+          </td>
+        </tr>`).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:#64748B;padding:26px;">No API keys created yet. Use the box above to generate your first live API key.</td></tr>';
+  }
+
+  const createApiKeyForm = document.getElementById('createApiKeyForm');
+  const newApiKeyBox = document.getElementById('newApiKeyBox');
+  const newApiKeyValue = document.getElementById('newApiKeyValue');
+  const copyNewKeyBtn = document.getElementById('copyNewKeyBtn');
+  const dismissNewKeyBtn = document.getElementById('dismissNewKeyBtn');
+
+  if (createApiKeyForm) {
+    createApiKeyForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nameEl = document.getElementById('apiKeyNameInput');
+      const scopeEl = document.getElementById('apiKeyScopeSelect');
+      const genBtn = document.getElementById('generateApiKeyBtn');
+      const name = (nameEl.value || '').trim();
+      if (!name) return;
+      genBtn.disabled = true;
+      genBtn.textContent = 'Generating...';
+      try {
+        const res = await apiFetch('/api/admin/api-keys', {
+          method: 'POST',
+          body: JSON.stringify({ name, scopes: scopeEl.value })
+        });
+        nameEl.value = '';
+        if (newApiKeyValue && newApiKeyBox) {
+          newApiKeyValue.textContent = res.raw_key;
+          newApiKeyBox.hidden = false;
+        }
+        if (copyNewKeyBtn) copyNewKeyBtn.textContent = 'Copy Key';
+        await fetchLiveDashboard();
+      } catch (err) {
+        alert(err.message || 'Could not create API key');
+      } finally {
+        genBtn.disabled = false;
+        genBtn.textContent = '+ Generate API Key';
+      }
+    });
+  }
+
+  if (copyNewKeyBtn && newApiKeyValue) {
+    copyNewKeyBtn.addEventListener('click', async () => {
+      const val = newApiKeyValue.textContent || '';
+      if (!val) return;
+      try { await navigator.clipboard.writeText(val); } catch {
+        const ta = document.createElement('textarea');
+        ta.value = val;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+      copyNewKeyBtn.textContent = 'Copied! ✓';
+      setTimeout(() => { copyNewKeyBtn.textContent = 'Copy Key'; }, 2200);
+    });
+  }
+
+  if (dismissNewKeyBtn && newApiKeyBox) {
+    dismissNewKeyBtn.addEventListener('click', () => { newApiKeyBox.hidden = true; });
+  }
+
+  const apiKeysBodyEl = document.getElementById('apiKeysBody');
+  if (apiKeysBodyEl) {
+    apiKeysBodyEl.addEventListener('click', async (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-key]');
+      if (toggleBtn) {
+        await apiFetch('/api/admin/api-keys/' + toggleBtn.dataset.toggleKey, {
+          method: 'PATCH',
+          body: JSON.stringify({ status: toggleBtn.dataset.nextStatus })
+        });
+        fetchLiveDashboard();
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-key]');
+      if (delBtn) {
+        if (!confirm('Delete this API key permanently?')) return;
+        await apiFetch('/api/admin/api-keys/' + delBtn.dataset.delKey, { method: 'DELETE' });
+        fetchLiveDashboard();
+      }
+    });
+  }
 
   syncAuthGate();
 })();
