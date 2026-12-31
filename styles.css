@@ -115,6 +115,9 @@ body.rig-ready.hero-scrolled .travelling-product-rig {
 }
 
 .stage-engineering .dock-card {
+  display: block !important;
+  grid-template-columns: 1fr !important;
+  padding: 22px 24px !important;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
@@ -158,6 +161,9 @@ body.rig-ready .stage-engineering {
 }
 
 .stage-engineering .dock-card {
+  display: block !important;
+  grid-template-columns: 1fr !important;
+  padding: 22px 24px !important;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
 }
