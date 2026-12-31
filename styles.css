@@ -7531,6 +7531,27 @@ body[data-theme="dark"] .card-icon-btn {
   border-color: rgba(255, 255, 255, 0.16) !important;
 }
 
+/* Global [hidden] safety so CSS display:flex/grid NEVER overrides HTML hidden attribute */
+[hidden] {
+  display: none !important;
+}
+
+/* ALL Modals & Drawers ALWAYS sit cleanly ABOVE Sticky Promo Bar (190) & Sticky Header (185) */
+.auth-modal-backdrop,
+.utility-modal-backdrop,
+.utility-drawer-backdrop,
+.specs-modal-backdrop,
+.celebration-modal-backdrop {
+  z-index: 500 !important;
+  overscroll-behavior: contain !important;
+}
+
+html.is-scroll-locked,
+html.is-scroll-locked body {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
 /* ==========================================================================
    COMPACT, EXECUTIVE PROFESSIONAL POPUPS (AUTH, BUY CHANNEL, OFFER, POLICY)
    ========================================================================== */

@@ -2303,6 +2303,56 @@
     }
   })();
 
+  // Global Bulletproof Popup Scroll-Lock Guard (Background NEVER scrolls while ANY popup/modal/drawer is open!)
+  (function initUniversalPopupScrollLock() {
+    const POPUP_SELECTOR = '.auth-modal-backdrop.is-open, .utility-modal-backdrop.is-open, .utility-drawer-backdrop.is-open, .specs-modal-backdrop.is-open, .celebration-modal-backdrop.is-open';
+    const SCROLLABLE_INNER = '.auth-modal-card, .utility-modal-card, .utility-drawer-body, .specs-modal-card, .celebration-modal-card, .sd-bot-messages';
+
+    function hasOpenPopup() {
+      return Boolean(document.querySelector(POPUP_SELECTOR));
+    }
+
+    function syncLock() {
+      const locked = hasOpenPopup();
+      document.documentElement.classList.toggle('is-scroll-locked', locked);
+      document.body.classList.toggle('is-scroll-locked', locked);
+      document.body.style.overflow = locked ? 'hidden' : '';
+      if (lenis) {
+        if (locked) lenis.stop();
+        else lenis.start();
+      }
+    }
+
+    const obs = new MutationObserver(syncLock);
+    document.querySelectorAll('.auth-modal-backdrop, .utility-modal-backdrop, .utility-drawer-backdrop, .specs-modal-backdrop, .celebration-modal-backdrop').forEach(function (el) {
+      obs.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    // Block wheel/touch scroll from leaking to the background page whenever any popup is open
+    function blockBackgroundScroll(e) {
+      if (!hasOpenPopup()) return;
+      const inner = e.target.closest(SCROLLABLE_INNER);
+      if (!inner) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      // Inside scrollable popup: stop propagation so Lenis/window never moves
+      e.stopPropagation();
+      if (e.type === 'wheel') {
+        const atTop = inner.scrollTop <= 0 && e.deltaY < 0;
+        const atBottom = inner.scrollTop + inner.clientHeight >= inner.scrollHeight - 1 && e.deltaY > 0;
+        if (inner.scrollHeight <= inner.clientHeight || atTop || atBottom) {
+          e.preventDefault();
+        }
+      }
+    }
+
+    window.addEventListener('wheel', blockBackgroundScroll, { passive: false, capture: true });
+    window.addEventListener('touchmove', blockBackgroundScroll, { passive: false, capture: true });
+    syncLock();
+  })();
+
   // Password Show / Hide Eye Toggle in Login Modal
   const authPassInput = document.getElementById('authPasswordInput');
   const authEyeToggle = document.getElementById('authEyeToggle');
