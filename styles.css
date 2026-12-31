@@ -7404,22 +7404,24 @@ body[data-theme="dark"] .sd-bot-form input {
   min-width: auto !important;
 }
 
-/* Sleek Compact Minimal Hero Vehicle Compatibility Bar — LEFT-ALIGNED right underneath Hero Pills */
+/* Sleek Compact Minimal Hero Vehicle Compatibility Bar — Sits DIRECTLY below Hero Pills, clear of right Product Box */
 @media (min-width: 961px) {
   .hero-compat-dock {
     display: flex !important;
     flex-direction: column !important;
     align-items: flex-start !important;
-    margin-top: -54px !important;
-    padding: 0 56px 28px 56px !important;
+    margin-top: -88px !important;
+    padding: 0 56px 32px 56px !important;
+    position: relative;
+    z-index: 24;
   }
 
   .hero-compat-bar {
     width: 100% !important;
-    max-width: 820px !important;
+    max-width: 740px !important;
     margin: 0 !important;
-    padding: 7px 10px 7px 14px !important;
-    gap: 7px !important;
+    padding: 6px 8px 6px 12px !important;
+    gap: 6px !important;
     border-radius: 999px !important;
   }
 
