@@ -5485,3 +5485,117 @@ body {
     padding-bottom: 84px !important;
   }
 }
+
+/* ==========================================================================
+   PRODUCT USAGE & KEY HIGHLIGHTS 4-CARD STRIP (FROM OFFICIAL AMAZON DEMO)
+   ========================================================================== */
+.usage-highlights-block {
+  margin: 34px 0 42px;
+}
+
+.usage-highlights-head {
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.usage-highlights-head h3 {
+  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-weight: 800;
+  color: #111317;
+  margin-top: 4px;
+}
+
+body[data-theme="dark"] .usage-highlights-head h3 {
+  color: #F8FAFC;
+}
+
+.usage-highlights-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.usage-step-card {
+  position: relative;
+  padding: 22px 20px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.usage-step-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(249, 118, 31, 0.45);
+  box-shadow: 0 16px 34px rgba(249, 118, 31, 0.12);
+}
+
+body[data-theme="dark"] .usage-step-card {
+  background: #171A21;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.usage-step-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: rgba(249, 118, 31, 0.12);
+  color: var(--orange-core);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.usage-step-icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.usage-step-num {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: rgba(15, 23, 42, 0.28);
+}
+
+body[data-theme="dark"] .usage-step-num {
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.usage-step-card h4 {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #111317;
+  margin-bottom: 6px;
+}
+
+body[data-theme="dark"] .usage-step-card h4 {
+  color: #F8FAFC;
+}
+
+.usage-step-card p {
+  font-size: 0.82rem;
+  color: #525866;
+  line-height: 1.5;
+}
+
+body[data-theme="dark"] .usage-step-card p {
+  color: rgba(248, 250, 252, 0.72);
+}
+
+@media (max-width: 1024px) {
+  .usage-highlights-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .usage-highlights-grid {
+    grid-template-columns: 1fr;
+  }
+}
