@@ -617,9 +617,9 @@
       const fRect = siteFooterEl.getBoundingClientRect();
       const vh = window.innerHeight || 800;
       const overlap = vh - fRect.top;
-      stickyPurchaseBar.style.bottom = overlap > 0 ? (overlap + 10) + 'px' : '0px';
+      stickyPurchaseBar.style.bottom = overlap > 0 ? (overlap + 12) + 'px' : '12px';
     } else {
-      stickyPurchaseBar.style.bottom = '0px';
+      stickyPurchaseBar.style.bottom = '12px';
     }
   }
 
