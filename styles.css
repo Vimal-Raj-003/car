@@ -6102,6 +6102,95 @@ body[data-theme="dark"] .policy-modal-body {
     grid-template-columns: 1fr;
   }
   .site-footer-screen {
+    padding-bottom: 24px !important;
+  }
+}
+
+/* ==========================================================================
+   FINAL MOBILE RESPONSIVE POLISH (360px - 960px) FOR ALL NEW SECTIONS
+   ========================================================================== */
+@media (max-width: 960px) {
+  .hero-search-center-row {
+    padding: 12px 14px 0 !important;
+    justify-content: center !important;
+  }
+
+  .hero-inline-search {
+    max-width: 100% !important;
+    height: 40px !important;
+    padding: 3px 4px 3px 12px !important;
+  }
+
+  .hero-search-go {
+    min-width: 78px !important;
+    padding: 0 14px !important;
+    height: 32px !important;
+    font-size: 0.74rem !important;
+  }
+
+  .hero-compat-bar {
+    border-radius: 22px !important;
+    padding: 12px !important;
+  }
+
+  .compat-popover {
+    min-width: 0 !important;
+    max-height: 175px !important;
+  }
+
+  .stage-engineering {
+    padding-top: 38px !important;
+    padding-bottom: 38px !important;
+  }
+
+  .usage-highlights-block {
+    margin: 24px 0 32px !important;
+  }
+
+  .usage-highlights-grid {
+    gap: 14px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .sticky-purchase-bar {
+    padding: 0 !important;
+  }
+
+  .sticky-purchase-inner {
+    padding: 8px 10px !important;
+    border-radius: 0 !important;
+  }
+
+  .sticky-purchase-bar .sticky-prod-left {
+    display: none !important;
+  }
+
+  .sticky-purchase-bar .sticky-prod-right {
+    width: 100% !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+  }
+
+  .sticky-purchase-bar .sticky-add-cart-cta,
+  .sticky-purchase-bar .sticky-buy-now-cta {
+    height: 36px !important;
+    padding: 0 11px !important;
+    font-size: 0.74rem !important;
+  }
+
+  .sticky-purchase-bar .sticky-qty-stepper {
+    height: 36px !important;
+    padding: 0 4px !important;
+    gap: 2px !important;
+  }
+
+  .about-brand-section {
     padding-bottom: 84px !important;
+  }
+
+  .footer-corner-arrow {
+    top: 14px !important;
+    right: 14px !important;
   }
 }
