@@ -5560,48 +5560,61 @@ body.is-scroll-locked {
 }
 
 /* ==========================================================================
-   PRODUCT USAGE & KEY HIGHLIGHTS 4-CARD STRIP (FROM OFFICIAL AMAZON DEMO)
+   4-STEP VISUAL PRODUCT SHOWCASE (APPLE / DYSON / MOKOBARA PHOTO-CARD STYLE)
    ========================================================================== */
 .usage-highlights-block {
-  margin: 34px 0 42px;
+  margin: 34px 0 46px;
 }
 
 .usage-highlights-head {
   text-align: center;
-  margin-bottom: 22px;
+  max-width: 640px;
+  margin: 0 auto 26px;
 }
 
 .usage-highlights-head h3 {
-  font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+  font-size: clamp(1.45rem, 2.4vw, 2rem);
   font-weight: 800;
   color: #111317;
-  margin-top: 4px;
+  margin: 4px 0 6px;
+}
+
+.usage-highlights-head p {
+  font-size: 0.88rem;
+  color: #525866;
 }
 
 body[data-theme="dark"] .usage-highlights-head h3 {
   color: #F8FAFC;
 }
 
+body[data-theme="dark"] .usage-highlights-head p {
+  color: rgba(248, 250, 252, 0.72);
+}
+
 .usage-highlights-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
+  gap: 18px;
 }
 
 .usage-step-card {
   position: relative;
-  padding: 22px 20px;
-  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 22px;
+  overflow: hidden;
   background: #FFFFFF;
   border: 1px solid rgba(15, 23, 42, 0.09);
-  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.05);
-  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.26s ease;
 }
 
 .usage-step-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(249, 118, 31, 0.45);
-  box-shadow: 0 16px 34px rgba(249, 118, 31, 0.12);
+  transform: translateY(-5px);
+  border-color: rgba(249, 118, 31, 0.5);
+  box-shadow: 0 20px 40px rgba(249, 118, 31, 0.14);
 }
 
 body[data-theme="dark"] .usage-step-card {
@@ -5609,39 +5622,58 @@ body[data-theme="dark"] .usage-step-card {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
-.usage-step-icon {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
-  background: rgba(249, 118, 31, 0.12);
-  color: var(--orange-core);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
+.usage-card-media {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  background: #0F1115;
+  overflow: hidden;
 }
 
-.usage-step-icon svg {
-  width: 20px;
-  height: 20px;
+.usage-card-media.is-studio {
+  background: linear-gradient(145deg, #FFF7ED 0%, #FFEDD5 100%);
+  padding: 10px;
 }
 
-.usage-step-num {
+.usage-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.usage-card-media.is-studio img {
+  object-fit: contain;
+}
+
+.usage-step-card:hover .usage-card-media img {
+  transform: scale(1.06);
+}
+
+.usage-step-pill {
   position: absolute;
-  top: 18px;
-  right: 18px;
-  font-size: 0.72rem;
+  top: 12px;
+  left: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(18, 20, 24, 0.86);
+  backdrop-filter: blur(6px);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.66rem;
   font-weight: 800;
   letter-spacing: 0.08em;
-  color: rgba(15, 23, 42, 0.28);
 }
 
-body[data-theme="dark"] .usage-step-num {
-  color: rgba(255, 255, 255, 0.25);
+.usage-card-body {
+  padding: 18px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .usage-step-card h4 {
-  font-size: 0.96rem;
+  font-size: 0.98rem;
   font-weight: 800;
   color: #111317;
   margin-bottom: 6px;
@@ -5655,10 +5687,29 @@ body[data-theme="dark"] .usage-step-card h4 {
   font-size: 0.82rem;
   color: #525866;
   line-height: 1.5;
+  margin-bottom: 14px;
+  flex: 1;
 }
 
 body[data-theme="dark"] .usage-step-card p {
   color: rgba(248, 250, 252, 0.72);
+}
+
+.usage-spec-chip {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(249, 118, 31, 0.11);
+  color: var(--orange-deep);
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+body[data-theme="dark"] .usage-spec-chip {
+  background: rgba(249, 118, 31, 0.2);
+  color: #FDBA74;
 }
 
 @media (max-width: 1024px) {
