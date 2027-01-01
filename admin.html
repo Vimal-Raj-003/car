@@ -39,75 +39,6 @@
         <button type="submit" class="tb-primary-btn" style="width:100%;height:44px;justify-content:center;font-size:0.88rem;">Sign In to Dashboard &rarr;</button>
       </form>
       <a href="index.html" class="login-back-link">&larr; Back to SMILEDRIVE&reg; Store</a>
-      <!-- TAB 7: API KEYS -->
-      <section class="tab-panel" id="tab-apikeys">
-        <div class="panel-card" style="margin-bottom:16px;">
-          <div class="panel-head">
-            <div>
-              <h3>Create New API Key</h3>
-              <span>Generate secure live keys for integrations, automations, or mobile apps</span>
-            </div>
-          </div>
-
-          <form id="createApiKeyForm" class="apikey-create-bar">
-            <input type="text" id="apiKeyNameInput" class="apikey-input" placeholder="Key Name (e.g. Website Sync, n8n Automation, Mobile App)" required />
-            <select id="apiKeyScopeSelect" class="admin-select apikey-select">
-              <option value="Full Access (Read & Write)">Full Access (Read &amp; Write)</option>
-              <option value="Read Only (Products & Orders)">Read Only (Products &amp; Orders)</option>
-              <option value="Orders & Payments Only">Orders &amp; Payments Only</option>
-            </select>
-            <button type="submit" class="tb-primary-btn" id="generateApiKeyBtn">+ Generate API Key</button>
-          </form>
-
-          <!-- Shown ONCE immediately after key creation -->
-          <div class="apikey-reveal-box" id="newApiKeyBox" hidden>
-            <div class="apikey-reveal-head">
-              <strong>&#10003; New API Key Created &mdash; Copy it now!</strong>
-              <button type="button" class="apikey-dismiss-btn" id="dismissNewKeyBtn">&times;</button>
-            </div>
-            <p class="apikey-reveal-note">For your security, this full secret key is only shown once. Store it safely.</p>
-            <div class="apikey-secret-row">
-              <code id="newApiKeyValue"></code>
-              <button type="button" class="apikey-copy-btn" id="copyNewKeyBtn">Copy Key</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-card" style="margin-bottom:16px;">
-          <div class="panel-head">
-            <div>
-              <h3>Your API Keys</h3>
-              <span>Stored securely as SHA-256 hashes in PostgreSQL</span>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Key Prefix</th>
-                  <th>Permissions</th>
-                  <th>Status</th>
-                  <th>Last Used</th>
-                  <th>Created</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="apiKeysBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="panel-head">
-            <div>
-              <h3>Quick API Usage</h3>
-              <span>Test any active key against your live Rust + PostgreSQL endpoint</span>
-            </div>
-          </div>
-          <pre class="apikey-code-block"><code>curl -H "X-API-Key: YOUR_GENERATED_API_KEY" https://car.vimsenterprise.com/api/v1/store-data</code></pre>
-        </div>
-      </section>
     </div>
   </div>
 
@@ -548,110 +479,6 @@
           <pre class="apikey-code-block"><code>curl -H "X-API-Key: YOUR_GENERATED_API_KEY" https://car.vimsenterprise.com/api/v1/store-data</code></pre>
         </div>
       </section>
-    </div>
-  </div>
-
-  <!-- ADD PRODUCT MODAL -->
-  <div class="admin-modal-bg" id="addProdModal" aria-hidden="true">
-    <div class="admin-modal-card" role="dialog" aria-modal="true">
-      <div class="admin-modal-head">
-        <h3>Add New Product</h3>
-        <button type="button" class="admin-modal-close" id="closeAddProdModal">&times;</button>
-      </div>
-      <form id="addProdForm" class="admin-form">
-        <label>
-          <span>Product Name</span>
-          <input type="text" id="prodName" placeholder="e.g. SMILEDRIVE® Headrest Neck Pillow" required />
-        </label>
-        <div class="form-row-2">
-          <label>
-            <span>Price (&#8377;)</span>
-            <input type="number" id="prodPrice" placeholder="1499" min="99" required />
-          </label>
-          <label>
-            <span>Color / Variant</span>
-            <input type="text" id="prodColor" placeholder="Matte Black" required />
-          </label>
-        </div>
-        <label>
-          <span>Short Description (1 line)</span>
-          <input type="text" id="prodDesc" placeholder="Memory foam ergonomic neck support • Fits all 2-rod headrests" required />
-        </label>
-        <label>
-          <span>Image URL (or leave default)</span>
-          <input type="text" id="prodImg" value="assets/p1-studio-hd.png" />
-        </label>
-        <button type="submit" class="tb-primary-btn" style="width:100%;justify-content:center;height:44px;">Save &amp; Publish to Store</button>
-      </form>
-      <!-- TAB 7: API KEYS -->
-      <section class="tab-panel" id="tab-apikeys">
-        <div class="panel-card" style="margin-bottom:16px;">
-          <div class="panel-head">
-            <div>
-              <h3>Create New API Key</h3>
-              <span>Generate secure live keys for integrations, automations, or mobile apps</span>
-            </div>
-          </div>
-
-          <form id="createApiKeyForm" class="apikey-create-bar">
-            <input type="text" id="apiKeyNameInput" class="apikey-input" placeholder="Key Name (e.g. Website Sync, n8n Automation, Mobile App)" required />
-            <select id="apiKeyScopeSelect" class="admin-select apikey-select">
-              <option value="Full Access (Read & Write)">Full Access (Read &amp; Write)</option>
-              <option value="Read Only (Products & Orders)">Read Only (Products &amp; Orders)</option>
-              <option value="Orders & Payments Only">Orders &amp; Payments Only</option>
-            </select>
-            <button type="submit" class="tb-primary-btn" id="generateApiKeyBtn">+ Generate API Key</button>
-          </form>
-
-          <!-- Shown ONCE immediately after key creation -->
-          <div class="apikey-reveal-box" id="newApiKeyBox" hidden>
-            <div class="apikey-reveal-head">
-              <strong>&#10003; New API Key Created &mdash; Copy it now!</strong>
-              <button type="button" class="apikey-dismiss-btn" id="dismissNewKeyBtn">&times;</button>
-            </div>
-            <p class="apikey-reveal-note">For your security, this full secret key is only shown once. Store it safely.</p>
-            <div class="apikey-secret-row">
-              <code id="newApiKeyValue"></code>
-              <button type="button" class="apikey-copy-btn" id="copyNewKeyBtn">Copy Key</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-card" style="margin-bottom:16px;">
-          <div class="panel-head">
-            <div>
-              <h3>Your API Keys</h3>
-              <span>Stored securely as SHA-256 hashes in PostgreSQL</span>
-            </div>
-          </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Name</th>
-                  <th>Key Prefix</th>
-                  <th>Permissions</th>
-                  <th>Status</th>
-                  <th>Last Used</th>
-                  <th>Created</th>
-                  <th>Actions</th>
-                </tr>
-              </thead>
-              <tbody id="apiKeysBody"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="panel-card">
-          <div class="panel-head">
-            <div>
-              <h3>Quick API Usage</h3>
-              <span>Test any active key against your live Rust + PostgreSQL endpoint</span>
-            </div>
-          </div>
-          <pre class="apikey-code-block"><code>curl -H "X-API-Key: YOUR_GENERATED_API_KEY" https://car.vimsenterprise.com/api/v1/store-data</code></pre>
-        </div>
-      </section>
 
       <!-- TAB 8: WHATSAPP OTP (BAILEYS QR CONNECT) -->
       <section class="tab-panel" id="tab-whatsapp">
@@ -722,6 +549,41 @@
     </div>
   </div>
 
-  <script src="admin.js?v=6"></script>
+  <!-- ADD PRODUCT MODAL -->
+  <div class="admin-modal-bg" id="addProdModal" aria-hidden="true">
+    <div class="admin-modal-card" role="dialog" aria-modal="true">
+      <div class="admin-modal-head">
+        <h3>Add New Product</h3>
+        <button type="button" class="admin-modal-close" id="closeAddProdModal">&times;</button>
+      </div>
+      <form id="addProdForm" class="admin-form">
+        <label>
+          <span>Product Name</span>
+          <input type="text" id="prodName" placeholder="e.g. SMILEDRIVE® Headrest Neck Pillow" required />
+        </label>
+        <div class="form-row-2">
+          <label>
+            <span>Price (&#8377;)</span>
+            <input type="number" id="prodPrice" placeholder="1499" min="99" required />
+          </label>
+          <label>
+            <span>Color / Variant</span>
+            <input type="text" id="prodColor" placeholder="Matte Black" required />
+          </label>
+        </div>
+        <label>
+          <span>Short Description (1 line)</span>
+          <input type="text" id="prodDesc" placeholder="Memory foam ergonomic neck support • Fits all 2-rod headrests" required />
+        </label>
+        <label>
+          <span>Image URL (or leave default)</span>
+          <input type="text" id="prodImg" value="assets/p1-studio-hd.png" />
+        </label>
+        <button type="submit" class="tb-primary-btn" style="width:100%;justify-content:center;height:44px;">Save &amp; Publish to Store</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="admin.js?v=7"></script>
 </body>
 </html>
