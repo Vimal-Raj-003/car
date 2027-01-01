@@ -2290,7 +2290,6 @@
           '<button type="button" class="sd-acc-item" data-acc-act="cart">My Cart</button>' +
           '<button type="button" class="sd-acc-item" data-acc-act="wishlist">My Wishlist</button>' +
           '<button type="button" class="sd-acc-item" data-acc-act="offers">10% &amp; 20% Offers</button>' +
-          '<a href="admin.html" class="sd-acc-item">Super Admin</a>' +
           '<button type="button" class="sd-acc-item is-logout" data-acc-act="logout">Sign Out</button>' +
         '</div>';
       document.body.appendChild(dd);
