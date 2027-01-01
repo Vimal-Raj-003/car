@@ -231,17 +231,27 @@ app.post('/send', async (req, res) => {
     return res.status(400).json({ error: 'Message text is required' });
   }
 
-  // Anti-ban queue with 1.2s natural human spacing + onWhatsApp check
+  // Anti-ban queue with 1.2s natural human spacing + resilient onWhatsApp check
   const job = sendQueue.then(async () => {
-    const jid = `${normalized}@s.whatsapp.net`;
-    const check = await sock.onWhatsApp(jid);
-    const exists = Array.isArray(check) && check.length > 0 && check[0]?.exists;
-    if (!exists) {
-      const err = new Error('This phone number is not registered on WhatsApp. Please check the number.');
-      err.statusCode = 400;
-      throw err;
+    let targetJid = `${normalized}@s.whatsapp.net`;
+    try {
+      const check = await Promise.race([
+        sock.onWhatsApp(targetJid),
+        new Promise((resolve) => setTimeout(() => resolve(null), 4000))
+      ]);
+      if (Array.isArray(check) && check.length > 0) {
+        if (check[0].exists === false) {
+          const err = new Error('This phone number is not registered on WhatsApp. Please check the number.');
+          err.statusCode = 400;
+          throw err;
+        }
+        if (check[0].jid) targetJid = check[0].jid;
+      }
+    } catch (checkErr) {
+      if (checkErr.statusCode === 400) throw checkErr;
+      console.warn('[WA] onWhatsApp check skipped:', checkErr.message);
     }
-    const targetJid = check[0].jid || jid;
+
     await sock.sendMessage(targetJid, { text });
     bumpSentCounter();
     await new Promise((r) => setTimeout(r, 1200));

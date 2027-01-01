@@ -2401,7 +2401,7 @@
 
     function showAuthFeedback(msg, isError) {
       if (!authFeedback) return;
-      authFeedback.hidden = false;
+      setElVisible(authFeedback, true);
       authFeedback.style.color = isError ? '#DC2626' : '#059669';
       authFeedback.style.background = isError ? 'rgba(220,38,38,0.08)' : 'rgba(5,150,105,0.1)';
       authFeedback.textContent = msg;
