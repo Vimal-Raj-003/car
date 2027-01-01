@@ -1135,4 +1135,117 @@ body {
   .kpi-grid, .kpi-grid.is-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .products-admin-grid, .offers-admin-grid { grid-template-columns: 1fr; }
   .apikey-create-bar { grid-template-columns: 1fr; }
+  .wa-admin-grid { grid-template-columns: 1fr !important; }
+}
+
+/* WHATSAPP OTP (BAILEYS) ADMIN TAB */
+.wa-admin-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.wa-qr-stage {
+  margin: 14px 0;
+  min-height: 256px;
+  border-radius: 16px;
+  background: #F8FAFC;
+  border: 1.5px dashed #CBD5E1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  text-align: center;
+}
+
+.wa-qr-stage img {
+  width: 228px;
+  height: 228px;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  background: #FFFFFF;
+  padding: 8px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+}
+
+.wa-qr-placeholder {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.wa-connected-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.wa-connected-check {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #DCFCE7;
+  color: #15803D;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.wa-connected-box strong {
+  font-size: 0.96rem;
+  color: #0F172A;
+}
+
+.wa-connected-box p {
+  font-size: 0.8rem;
+  color: #475569;
+  margin: 0;
+}
+
+.wa-steps-list {
+  margin: 0 0 14px;
+  padding-left: 18px;
+  font-size: 0.78rem;
+  color: #475569;
+  line-height: 1.65;
+}
+
+.wa-actions-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kpi-grid.is-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.wa-test-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wa-test-row {
+  display: flex;
+  gap: 10px;
+}
+
+.wa-test-row .apikey-input {
+  flex: 1;
+}
+
+.wa-test-status {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  min-height: 18px;
+  color: #15803D;
+}
+
+.wa-test-status.is-error {
+  color: #DC2626;
 }

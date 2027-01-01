@@ -12,6 +12,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::env;
 use std::sync::Arc;
+use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::net::TcpStream;
 use tokio::time::{sleep, Duration};
 use tokio_postgres::NoTls;
 
@@ -21,6 +23,9 @@ type HmacSha256 = Hmac<Sha256>;
 struct AppState {
     pool: Pool,
     jwt_secret: String,
+    wa_host: String,
+    wa_port: u16,
+    wa_key: String,
 }
 
 #[derive(Serialize)]
@@ -140,6 +145,18 @@ async fn init_db(pool: &Pool) {
                 last_used_at TIMESTAMPTZ,
                 created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
+
+            CREATE TABLE IF NOT EXISTS otp_verifications (
+                id BIGSERIAL PRIMARY KEY,
+                phone TEXT NOT NULL,
+                full_name TEXT NOT NULL,
+                code TEXT NOT NULL,
+                attempts INTEGER NOT NULL DEFAULT 0,
+                verified BOOLEAN NOT NULL DEFAULT FALSE,
+                expires_at TIMESTAMPTZ NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+            CREATE INDEX IF NOT EXISTS idx_otp_phone_created ON otp_verifications (phone, created_at DESC);
 
             CREATE TABLE IF NOT EXISTS orders (
                 id BIGSERIAL PRIMARY KEY,
@@ -1010,6 +1027,356 @@ async fn public_api_store_data(
     })))
 }
 
+// ─── BAILEYS WHATSAPP INTERNAL HTTP CLIENT + OTP ENDPOINTS ─────────────────
+async fn wa_call(
+    state: &AppState,
+    method: &str,
+    path: &str,
+    body: Option<serde_json::Value>,
+) -> Result<(u16, serde_json::Value), (StatusCode, Json<ApiError>)> {
+    let addr = format!("{}:{}", state.wa_host, state.wa_port);
+    let mut stream = TcpStream::connect(&addr).await.map_err(|_| {
+        err_resp(
+            StatusCode::SERVICE_UNAVAILABLE,
+            "WhatsApp service is starting up. Please try again in a few seconds.",
+        )
+    })?;
+
+    let payload = body.map(|v| v.to_string()).unwrap_or_default();
+    let req_str = format!(
+        "{method} {path} HTTP/1.1\r\nHost: {addr}\r\nX-Internal-Key: {key}\r\nContent-Type: application/json\r\nContent-Length: {len}\r\nConnection: close\r\n\r\n{payload}",
+        method = method,
+        path = path,
+        addr = addr,
+        key = state.wa_key,
+        len = payload.len(),
+        payload = payload
+    );
+
+    stream
+        .write_all(req_str.as_bytes())
+        .await
+        .map_err(|e| err_resp(StatusCode::BAD_GATEWAY, format!("WA write error: {}", e)))?;
+
+    let mut raw = Vec::new();
+    stream
+        .read_to_end(&mut raw)
+        .await
+        .map_err(|e| err_resp(StatusCode::BAD_GATEWAY, format!("WA read error: {}", e)))?;
+
+    let resp_str = String::from_utf8_lossy(&raw);
+    let mut parts = resp_str.splitn(2, "\r\n\r\n");
+    let head = parts.next().unwrap_or("");
+    let body_raw = parts.next().unwrap_or("{}");
+
+    let status_code = head
+        .lines()
+        .next()
+        .and_then(|l| l.split_whitespace().nth(1))
+        .and_then(|s| s.parse::<u16>().ok())
+        .unwrap_or(502);
+
+    // Handle chunked transfer encoding if present
+    let clean_body = if head.to_lowercase().contains("transfer-encoding: chunked") {
+        let mut out = String::new();
+        let mut rem = body_raw;
+        while let Some(pos) = rem.find("\r\n") {
+            let len_hex = rem[..pos].trim();
+            let chunk_len = usize::from_str_radix(len_hex, 16).unwrap_or(0);
+            if chunk_len == 0 {
+                break;
+            }
+            let data_start = pos + 2;
+            if data_start + chunk_len <= rem.len() {
+                out.push_str(&rem[data_start..data_start + chunk_len]);
+                rem = &rem[data_start + chunk_len..];
+                if let Some(stripped) = rem.strip_prefix("\r\n") {
+                    rem = stripped;
+                }
+            } else {
+                break;
+            }
+        }
+        out
+    } else {
+        body_raw.to_string()
+    };
+
+    let json_val: serde_json::Value =
+        serde_json::from_str(&clean_body).unwrap_or_else(|_| serde_json::json!({ "raw": clean_body }));
+    Ok((status_code, json_val))
+}
+
+#[derive(Deserialize)]
+struct SendOtpReq {
+    name: String,
+    whatsapp: String,
+}
+
+#[derive(Deserialize)]
+struct VerifyOtpReq {
+    name: String,
+    whatsapp: String,
+    otp: String,
+}
+
+#[derive(Deserialize)]
+struct AdminWaTestReq {
+    phone: String,
+}
+
+fn normalize_phone_digits(raw: &str) -> Result<(String, String), (StatusCode, Json<ApiError>)> {
+    let digits: String = raw.chars().filter(|c| c.is_ascii_digit()).collect();
+    let ten = if digits.len() == 12 && digits.starts_with("91") {
+        digits[2..].to_string()
+    } else if digits.len() == 11 && digits.starts_with('0') {
+        digits[1..].to_string()
+    } else if digits.len() == 10 {
+        digits
+    } else {
+        return Err(err_resp(
+            StatusCode::BAD_REQUEST,
+            "Please enter a valid 10-digit WhatsApp number",
+        ));
+    };
+    Ok((format!("91{}", ten), format!("+91{}", ten)))
+}
+
+async fn send_whatsapp_otp(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<SendOtpReq>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<ApiError>)> {
+    let name = req.name.trim().to_string();
+    if name.len() < 2 {
+        return Err(err_resp(StatusCode::BAD_REQUEST, "Please enter your full name"));
+    }
+    let (phone_91, clean_wa) = normalize_phone_digits(&req.whatsapp)?;
+
+    let client = state
+        .pool
+        .get()
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    // Per-number anti-spam rate limits: 30s cooldown & max 3 OTPs in 15 minutes
+    let recent_30s: i64 = client
+        .query_one(
+            "SELECT COUNT(*) FROM otp_verifications WHERE phone = $1 AND created_at > NOW() - INTERVAL '30 seconds'",
+            &[&phone_91],
+        )
+        .await
+        .map(|r| r.get(0))
+        .unwrap_or(0);
+    if recent_30s > 0 {
+        return Err(err_resp(
+            StatusCode::TOO_MANY_REQUESTS,
+            "Please wait 30 seconds before requesting another OTP.",
+        ));
+    }
+
+    let recent_15m: i64 = client
+        .query_one(
+            "SELECT COUNT(*) FROM otp_verifications WHERE phone = $1 AND created_at > NOW() - INTERVAL '15 minutes'",
+            &[&phone_91],
+        )
+        .await
+        .map(|r| r.get(0))
+        .unwrap_or(0);
+    if recent_15m >= 3 {
+        return Err(err_resp(
+            StatusCode::TOO_MANY_REQUESTS,
+            "Too many OTP requests for this number. Please try again after 15 minutes.",
+        ));
+    }
+
+    let otp_num: u32 = rand::thread_rng().gen_range(100000..=999999);
+    let otp_code = otp_num.to_string();
+    let msg = format!(
+        "Hi {}! Your *SMILEDRIVE®* Login OTP is *{}*.\n\nValid for 5 minutes. Do not share this code with anyone.",
+        name, otp_code
+    );
+
+    let (wa_status, wa_json) = wa_call(
+        &state,
+        "POST",
+        "/send",
+        Some(serde_json::json!({ "phone": phone_91, "message": msg })),
+    )
+    .await?;
+
+    if wa_status != 200 {
+        let err_msg = wa_json
+            .get("error")
+            .and_then(|v| v.as_str())
+            .unwrap_or("Could not send WhatsApp OTP right now. Please try again.");
+        let st = StatusCode::from_u16(wa_status).unwrap_or(StatusCode::BAD_GATEWAY);
+        return Err(err_resp(st, err_msg));
+    }
+
+    client
+        .execute(
+            "INSERT INTO otp_verifications (phone, full_name, code, expires_at) VALUES ($1, $2, $3, NOW() + INTERVAL '5 minutes')",
+            &[&phone_91, &name, &otp_code],
+        )
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    Ok(Json(serde_json::json!({
+        "ok": true,
+        "whatsapp": clean_wa,
+        "expires_in_seconds": 300,
+        "message": format!("6-digit OTP sent to your WhatsApp ({})", clean_wa)
+    })))
+}
+
+async fn verify_whatsapp_otp(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<VerifyOtpReq>,
+) -> Result<Json<AuthResp>, (StatusCode, Json<ApiError>)> {
+    let name = req.name.trim().to_string();
+    let otp = req.otp.trim().to_string();
+    if otp.len() != 6 || !otp.chars().all(|c| c.is_ascii_digit()) {
+        return Err(err_resp(StatusCode::BAD_REQUEST, "Please enter the 6-digit OTP"));
+    }
+    let (phone_91, clean_wa) = normalize_phone_digits(&req.whatsapp)?;
+
+    let client = state
+        .pool
+        .get()
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let row_opt = client
+        .query_opt(
+            "SELECT id, full_name, code, attempts, (expires_at < NOW()) AS is_expired
+             FROM otp_verifications
+             WHERE phone = $1 AND verified = FALSE
+             ORDER BY id DESC LIMIT 1",
+            &[&phone_91],
+        )
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let row = row_opt.ok_or_else(|| {
+        err_resp(
+            StatusCode::BAD_REQUEST,
+            "No active OTP found. Please request a new WhatsApp OTP.",
+        )
+    })?;
+
+    let otp_id: i64 = row.get(0);
+    let stored_name: String = row.get(1);
+    let stored_code: String = row.get(2);
+    let attempts: i32 = row.get(3);
+    let is_expired: bool = row.get(4);
+
+    if is_expired {
+        return Err(err_resp(StatusCode::BAD_REQUEST, "OTP has expired. Please resend OTP."));
+    }
+    if attempts >= 5 {
+        return Err(err_resp(
+            StatusCode::TOO_MANY_REQUESTS,
+            "Too many wrong attempts. Please request a new OTP.",
+        ));
+    }
+    if stored_code != otp {
+        client
+            .execute("UPDATE otp_verifications SET attempts = attempts + 1 WHERE id = $1", &[&otp_id])
+            .await
+            .ok();
+        return Err(err_resp(StatusCode::UNAUTHORIZED, "Invalid OTP. Please check your WhatsApp message."));
+    }
+
+    client
+        .execute("UPDATE otp_verifications SET verified = TRUE WHERE id = $1", &[&otp_id])
+        .await
+        .ok();
+
+    let final_name = if name.len() >= 2 { name } else { stored_name };
+    let synthetic_email = format!("{}@whatsapp.smiledrive.in", phone_91);
+    let ph = hash_password(&phone_91, &make_salt());
+
+    let urow = client
+        .query_one(
+            "INSERT INTO users (email, name, password_hash, role, car_model, whatsapp)
+             VALUES ($1, $2, $3, 'customer', 'Not checked yet', $4)
+             ON CONFLICT (email) DO UPDATE SET name = EXCLUDED.name, whatsapp = EXCLUDED.whatsapp, last_login_at = NOW()
+             RETURNING id, email, name, role, car_model",
+            &[&synthetic_email, &final_name, &ph, &clean_wa],
+        )
+        .await
+        .map_err(|e| err_resp(StatusCode::INTERNAL_SERVER_ERROR, e.to_string()))?;
+
+    let user = UserDto {
+        id: urow.get(0),
+        email: clean_wa.clone(),
+        name: urow.get(2),
+        role: urow.get(3),
+        car_model: urow.get(4),
+    };
+    let token = sign_token(&state.jwt_secret, user.id, &user.email, &user.role);
+    Ok(Json(AuthResp {
+        token,
+        user,
+        message: format!("Welcome, {}! Verified with WhatsApp OTP.", final_name),
+    }))
+}
+
+async fn admin_wa_status(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<ApiError>)> {
+    require_admin(&headers, &state)?;
+    let (_st, json_val) = wa_call(&state, "GET", "/status", None).await?;
+    Ok(Json(json_val))
+}
+
+async fn admin_wa_reconnect(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<ApiError>)> {
+    require_admin(&headers, &state)?;
+    let (_st, json_val) = wa_call(&state, "POST", "/reconnect", None).await?;
+    Ok(Json(json_val))
+}
+
+async fn admin_wa_logout(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<ApiError>)> {
+    require_admin(&headers, &state)?;
+    let (_st, json_val) = wa_call(&state, "POST", "/logout", None).await?;
+    Ok(Json(json_val))
+}
+
+async fn admin_wa_test(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(req): Json<AdminWaTestReq>,
+) -> Result<Json<serde_json::Value>, (StatusCode, Json<ApiError>)> {
+    require_admin(&headers, &state)?;
+    let (phone_91, clean_wa) = normalize_phone_digits(&req.phone)?;
+    let msg = "Hello from *SMILEDRIVE®*! Your WhatsApp OTP connection is active and working 24x7.";
+    let (st, json_val) = wa_call(
+        &state,
+        "POST",
+        "/send",
+        Some(serde_json::json!({ "phone": phone_91, "message": msg })),
+    )
+    .await?;
+    if st != 200 {
+        let err_msg = json_val
+            .get("error")
+            .and_then(|v| v.as_str())
+            .unwrap_or("Failed to send test message");
+        return Err(err_resp(StatusCode::from_u16(st).unwrap_or(StatusCode::BAD_GATEWAY), err_msg));
+    }
+    Ok(Json(serde_json::json!({
+        "ok": true,
+        "message": format!("Test WhatsApp message sent to {}", clean_wa)
+    })))
+}
+
 #[tokio::main]
 async fn main() {
     let mut cfg = Config::new();
@@ -1034,13 +1401,18 @@ async fn main() {
 
     init_db(&pool).await;
     let jwt_secret = env::var("JWT_SECRET").unwrap_or_else(|_| "smiledrive-rust-pg-secret-2026".to_string());
-    let state = Arc::new(AppState { pool, jwt_secret });
+    let wa_host = env::var("WA_HOST").unwrap_or_else(|_| "whatsapp-service".to_string());
+    let wa_port: u16 = env::var("WA_PORT").ok().and_then(|s| s.parse().ok()).unwrap_or(3100);
+    let wa_key = env::var("WA_INTERNAL_KEY").unwrap_or_else(|_| "smiledrive-wa-internal-2026".to_string());
+    let state = Arc::new(AppState { pool, jwt_secret, wa_host, wa_port, wa_key });
 
     let app = Router::new()
         .route("/api/health", get(health))
         .route("/api/visit", post(record_visit))
         .route("/api/auth/register", post(register_user))
         .route("/api/auth/whatsapp-login", post(whatsapp_login))
+        .route("/api/auth/send-otp", post(send_whatsapp_otp))
+        .route("/api/auth/verify-otp", post(verify_whatsapp_otp))
         .route("/api/auth/login", post(login_user))
         .route("/api/auth/admin-login", post(admin_login))
         .route("/api/auth/me", get(auth_me))
@@ -1053,6 +1425,10 @@ async fn main() {
         .route("/api/admin/overview", get(admin_overview))
         .route("/api/admin/api-keys", get(list_api_keys).post(create_api_key))
         .route("/api/admin/api-keys/:id", patch(toggle_api_key).delete(delete_api_key))
+        .route("/api/admin/whatsapp/status", get(admin_wa_status))
+        .route("/api/admin/whatsapp/reconnect", post(admin_wa_reconnect))
+        .route("/api/admin/whatsapp/logout", post(admin_wa_logout))
+        .route("/api/admin/whatsapp/test", post(admin_wa_test))
         .route("/api/v1/store-data", get(public_api_store_data))
         .with_state(state);
 

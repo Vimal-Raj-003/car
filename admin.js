@@ -679,7 +679,8 @@
     customers: ['Customers & Logins', 'Verified PostgreSQL users & buyers'],
     chatbot: ['AI Chatbot Monitor', 'Live PostgreSQL chat logs'],
     offers: ['Offers & Store', 'Active direct & bundle offers'],
-    apikeys: ['API Keys', 'Create & manage live PostgreSQL API keys']
+    apikeys: ['API Keys', 'Create & manage live PostgreSQL API keys'],
+    whatsapp: ['WhatsApp OTP', 'Connect client WhatsApp via Baileys QR for 24x7 OTP login']
   };
 
   function switchTab(tab) {
@@ -689,6 +690,7 @@
       document.getElementById('pageTitle').textContent = TITLES[tab][0];
       document.getElementById('pageSub').textContent = TITLES[tab][1];
     }
+    if (tab === 'whatsapp') fetchWhatsAppStatus();
     closeSidebar();
   }
 
@@ -872,5 +874,145 @@
     });
   }
 
+  let waPollTimer = null;
+
+  async function fetchWhatsAppStatus() {
+    if (!getToken()) return;
+    const pill = document.getElementById('waStatusPill');
+    const qrImg = document.getElementById('waQrImg');
+    const qrPh = document.getElementById('waQrPlaceholder');
+    const connBox = document.getElementById('waConnectedBox');
+    const connMeta = document.getElementById('waConnectedMeta');
+    const statPhone = document.getElementById('waStatPhone');
+    const statName = document.getElementById('waStatName');
+    const statSent = document.getElementById('waStatSent');
+    const navBadge = document.getElementById('navWaBadge');
+    if (!pill) return;
+
+    try {
+      const data = await apiFetch('/api/admin/whatsapp/status');
+      const st = data.status || 'connecting';
+      if (statSent) statSent.textContent = String(data.sent_today || 0);
+
+      if (st === 'connected') {
+        pill.textContent = 'Connected';
+        pill.className = 'status-pill is-paid';
+        if (navBadge) navBadge.textContent = 'ON';
+        if (qrImg) qrImg.hidden = true;
+        if (qrPh) qrPh.hidden = true;
+        if (connBox) connBox.hidden = false;
+        const phoneStr = data.connected_phone ? '+' + data.connected_phone : 'Linked';
+        if (connMeta) connMeta.textContent = phoneStr + (data.connected_name ? ' • ' + data.connected_name : '');
+        if (statPhone) statPhone.textContent = phoneStr;
+        if (statName) statName.textContent = data.connected_name || 'Active 24x7';
+      } else if (st === 'qr' && data.qr_data_url) {
+        pill.textContent = 'Scan QR';
+        pill.className = 'status-pill is-pending';
+        if (navBadge) navBadge.textContent = 'QR';
+        if (connBox) connBox.hidden = true;
+        if (qrPh) qrPh.hidden = true;
+        if (qrImg) {
+          qrImg.src = data.qr_data_url;
+          qrImg.hidden = false;
+        }
+        if (statPhone) statPhone.textContent = 'Not Linked';
+        if (statName) statName.textContent = 'Scan QR to link';
+      } else {
+        pill.textContent = 'Connecting...';
+        pill.className = 'status-pill is-pending';
+        if (navBadge) navBadge.textContent = '...';
+        if (connBox) connBox.hidden = true;
+        if (qrImg) qrImg.hidden = true;
+        if (qrPh) {
+          qrPh.textContent = 'Generating fresh WhatsApp QR code...';
+          qrPh.hidden = false;
+        }
+      }
+    } catch (err) {
+      pill.textContent = 'Offline';
+      pill.className = 'status-pill is-revoked';
+      if (navBadge) navBadge.textContent = 'OFF';
+      if (qrPh) {
+        qrPh.textContent = err.message || 'WhatsApp service unreachable';
+        qrPh.hidden = false;
+      }
+    }
+  }
+
+  function startWaPolling() {
+    if (waPollTimer) clearInterval(waPollTimer);
+    fetchWhatsAppStatus();
+    waPollTimer = setInterval(() => {
+      const waTab = document.getElementById('tab-whatsapp');
+      if (waTab && waTab.classList.contains('is-active')) {
+        fetchWhatsAppStatus();
+      }
+    }, 3500);
+  }
+
+  const waRefreshQrBtn = document.getElementById('waRefreshQrBtn');
+  if (waRefreshQrBtn) {
+    waRefreshQrBtn.addEventListener('click', async () => {
+      waRefreshQrBtn.disabled = true;
+      waRefreshQrBtn.textContent = 'Refreshing...';
+      try {
+        await apiFetch('/api/admin/whatsapp/reconnect', { method: 'POST' });
+        setTimeout(fetchWhatsAppStatus, 1800);
+      } catch (err) {
+        alert(err.message || 'Could not refresh QR');
+      } finally {
+        waRefreshQrBtn.disabled = false;
+        waRefreshQrBtn.textContent = 'Refresh QR';
+      }
+    });
+  }
+
+  const waLogoutBtn = document.getElementById('waLogoutBtn');
+  if (waLogoutBtn) {
+    waLogoutBtn.addEventListener('click', async () => {
+      if (!confirm('Disconnect the linked client WhatsApp number?')) return;
+      waLogoutBtn.disabled = true;
+      try {
+        await apiFetch('/api/admin/whatsapp/logout', { method: 'POST' });
+        setTimeout(fetchWhatsAppStatus, 2000);
+      } catch (err) {
+        alert(err.message || 'Could not disconnect WhatsApp');
+      } finally {
+        waLogoutBtn.disabled = false;
+      }
+    });
+  }
+
+  const waTestForm = document.getElementById('waTestForm');
+  if (waTestForm) {
+    waTestForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('waTestPhoneInput');
+      const btn = document.getElementById('waSendTestBtn');
+      const stEl = document.getElementById('waTestStatus');
+      const phone = (input.value || '').trim();
+      if (!phone) return;
+      btn.disabled = true;
+      btn.textContent = 'Sending...';
+      stEl.className = 'wa-test-status';
+      stEl.textContent = '';
+      try {
+        const res = await apiFetch('/api/admin/whatsapp/test', {
+          method: 'POST',
+          body: JSON.stringify({ phone })
+        });
+        stEl.textContent = '✓ ' + (res.message || 'Test message sent!');
+        fetchWhatsAppStatus();
+      } catch (err) {
+        stEl.className = 'wa-test-status is-error';
+        stEl.textContent = err.message || 'Failed to send test message';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Test →';
+      }
+    });
+  }
+
   syncAuthGate();
+  setTimeout(startWaPolling, 800);
 })();

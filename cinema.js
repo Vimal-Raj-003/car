@@ -2115,6 +2115,11 @@
     const authNameInput = document.getElementById('authNameInput');
     const authWhatsappWrap = document.getElementById('authWhatsappWrap');
     const authWhatsappInput = document.getElementById('authWhatsappInput');
+    const authOtpWrap = document.getElementById('authOtpWrap');
+    const authOtpInput = document.getElementById('authOtpInput');
+    const authOtpHint = document.getElementById('authOtpHint');
+    const authEditPhoneBtn = document.getElementById('authEditPhoneBtn');
+    const authResendOtpBtn = document.getElementById('authResendOtpBtn');
     const authEmailWrap = document.getElementById('authEmailWrap');
     const authEmailInput = document.getElementById('authEmailInput');
     const authPassWrap = document.getElementById('authPassWrap');
@@ -2130,6 +2135,36 @@
     const authUserEmail = document.getElementById('authUserEmail');
     const authLogoutBtn = document.getElementById('authLogoutBtn');
     let authMode = 'login';
+    let otpStep = false;
+    let otpCooldownTimer = null;
+
+    function resetOtpStep() {
+      otpStep = false;
+      if (otpCooldownTimer) { clearInterval(otpCooldownTimer); otpCooldownTimer = null; }
+      setElVisible(authOtpWrap, false);
+      if (authOtpInput) authOtpInput.value = '';
+      if (authNameInput) authNameInput.readOnly = false;
+      if (authWhatsappInput) authWhatsappInput.readOnly = false;
+    }
+
+    function startOtpCooldown() {
+      if (!authResendOtpBtn) return;
+      if (otpCooldownTimer) clearInterval(otpCooldownTimer);
+      let secs = 30;
+      authResendOtpBtn.disabled = true;
+      authResendOtpBtn.textContent = 'Resend in ' + secs + 's';
+      otpCooldownTimer = setInterval(function () {
+        secs -= 1;
+        if (secs <= 0) {
+          clearInterval(otpCooldownTimer);
+          otpCooldownTimer = null;
+          authResendOtpBtn.disabled = false;
+          authResendOtpBtn.textContent = 'Resend OTP';
+        } else {
+          authResendOtpBtn.textContent = 'Resend in ' + secs + 's';
+        }
+      }, 1000);
+    }
 
     function setElVisible(el, visible) {
       if (!el) return;
@@ -2139,21 +2174,62 @@
 
     function setAuthMode(mode) {
       authMode = mode;
+      resetOtpStep();
       const isReg = mode === 'register';
       setElVisible(authWhatsappWrap, !isReg);
       setElVisible(authEmailWrap, isReg);
       setElVisible(authPassWrap, isReg);
-      if (authSubmitBtn) authSubmitBtn.textContent = isReg ? 'Create Account & Sign In →' : 'Log In Instantly →';
-      if (authTitle) authTitle.textContent = isReg ? 'Create Account' : 'Quick Log In';
+      if (authSubmitBtn) authSubmitBtn.textContent = isReg ? 'Create Account & Sign In →' : 'Send WhatsApp OTP →';
+      if (authTitle) authTitle.textContent = isReg ? 'Create Account' : 'WhatsApp OTP Log In';
       if (authSub) authSub.textContent = isReg
         ? 'Sign up with your Gmail & create a SMILEDRIVE® password.'
-        : 'Enter your name & WhatsApp number for instant access.';
+        : 'Enter your name & WhatsApp number to receive a 6-digit OTP.';
       setElVisible(authFeedback, false);
       if (authModeTabs) {
         authModeTabs.querySelectorAll('.auth-tab-btn').forEach(function (b) {
           b.classList.toggle('is-active', b.getAttribute('data-auth-mode') === mode);
         });
       }
+    }
+
+    if (authEditPhoneBtn) {
+      authEditPhoneBtn.addEventListener('click', function () {
+        resetOtpStep();
+        if (authSubmitBtn) authSubmitBtn.textContent = 'Send WhatsApp OTP →';
+        setElVisible(authFeedback, false);
+        if (authWhatsappInput) authWhatsappInput.focus();
+      });
+    }
+
+    if (authResendOtpBtn) {
+      authResendOtpBtn.addEventListener('click', function () {
+        if (authResendOtpBtn.disabled) return;
+        const name = authNameInput ? authNameInput.value.trim() : '';
+        const wa = authWhatsappInput ? authWhatsappInput.value.trim() : '';
+        authResendOtpBtn.disabled = true;
+        authResendOtpBtn.textContent = 'Sending...';
+        fetch('/api/auth/send-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: name, whatsapp: wa })
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok) {
+              showAuthFeedback(res.data.error || 'Could not resend OTP.', true);
+              authResendOtpBtn.disabled = false;
+              authResendOtpBtn.textContent = 'Resend OTP';
+              return;
+            }
+            showAuthFeedback('New 6-digit OTP sent to your WhatsApp!', false);
+            startOtpCooldown();
+          })
+          .catch(function () {
+            showAuthFeedback('Could not reach server. Please try again.', true);
+            authResendOtpBtn.disabled = false;
+            authResendOtpBtn.textContent = 'Resend OTP';
+          });
+      });
     }
 
     function showStoreToast(message) {
@@ -2339,14 +2415,61 @@
         const name = authNameInput ? authNameInput.value.trim() : '';
         if (authFeedback) authFeedback.hidden = true;
 
-        let endpoint = '/api/auth/whatsapp-login';
+        let endpoint = '/api/auth/send-otp';
         let payload = {};
         if (authMode === 'login') {
           const wa = authWhatsappInput ? authWhatsappInput.value.trim() : '';
           if (name.length < 2) { showAuthFeedback('Please enter your full name.', true); return; }
           if (wa.replace(/\D/g, '').length < 10) { showAuthFeedback('Please enter a valid 10-digit WhatsApp number.', true); return; }
-          endpoint = '/api/auth/whatsapp-login';
-          payload = { name: name, whatsapp: wa };
+
+          if (!otpStep) {
+            // STEP 1: Send 6-digit OTP to customer's WhatsApp via Baileys
+            if (authSubmitBtn) {
+              authSubmitBtn.disabled = true;
+              authSubmitBtn.textContent = 'Sending WhatsApp OTP...';
+            }
+            fetch('/api/auth/send-otp', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: name, whatsapp: wa })
+            })
+              .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+              .then(function (res) {
+                if (authSubmitBtn) authSubmitBtn.disabled = false;
+                if (!res.ok) {
+                  if (authSubmitBtn) authSubmitBtn.textContent = 'Send WhatsApp OTP →';
+                  showAuthFeedback(res.data.error || 'Could not send WhatsApp OTP.', true);
+                  return;
+                }
+                otpStep = true;
+                if (authNameInput) authNameInput.readOnly = true;
+                if (authWhatsappInput) authWhatsappInput.readOnly = true;
+                setElVisible(authOtpWrap, true);
+                if (authOtpHint) authOtpHint.textContent = 'OTP sent to ' + (res.data.whatsapp || '+91 ' + wa);
+                if (authSubmitBtn) authSubmitBtn.textContent = 'Verify OTP & Log In →';
+                showAuthFeedback(res.data.message || '6-digit OTP sent to your WhatsApp!', false);
+                startOtpCooldown();
+                if (authOtpInput) setTimeout(function () { authOtpInput.focus(); }, 60);
+              })
+              .catch(function () {
+                if (authSubmitBtn) {
+                  authSubmitBtn.disabled = false;
+                  authSubmitBtn.textContent = 'Send WhatsApp OTP →';
+                }
+                showAuthFeedback('Could not reach WhatsApp OTP server. Please try again.', true);
+              });
+            return;
+          }
+
+          // STEP 2: Verify 6-digit OTP
+          const otp = authOtpInput ? authOtpInput.value.replace(/\D/g, '') : '';
+          if (otp.length !== 6) {
+            showAuthFeedback('Please enter the 6-digit OTP from your WhatsApp.', true);
+            if (authOtpInput) authOtpInput.focus();
+            return;
+          }
+          endpoint = '/api/auth/verify-otp';
+          payload = { name: name, whatsapp: wa, otp: otp };
         } else {
           const email = authEmailInput ? authEmailInput.value.trim() : '';
           const password = authPassEl ? authPassEl.value.trim() : '';
@@ -2358,7 +2481,7 @@
 
         if (authSubmitBtn) {
           authSubmitBtn.disabled = true;
-          authSubmitBtn.textContent = authMode === 'register' ? 'Creating Account...' : 'Logging In...';
+          authSubmitBtn.textContent = authMode === 'register' ? 'Creating Account...' : 'Verifying OTP...';
         }
 
         fetch(endpoint, {
@@ -2370,12 +2493,15 @@
           .then(function (res) {
             if (authSubmitBtn) {
               authSubmitBtn.disabled = false;
-              authSubmitBtn.textContent = authMode === 'register' ? 'Create Account & Sign In →' : 'Log In Instantly →';
+              authSubmitBtn.textContent = authMode === 'register'
+                ? 'Create Account & Sign In →'
+                : (otpStep ? 'Verify OTP & Log In →' : 'Send WhatsApp OTP →');
             }
             if (!res.ok) {
               showAuthFeedback(res.data.error || 'Could not sign in. Please try again.', true);
               return;
             }
+            resetOtpStep();
             localStorage.setItem(TOKEN_KEY, res.data.token);
             localStorage.setItem(USER_KEY, JSON.stringify(res.data.user));
             renderLoggedInState();

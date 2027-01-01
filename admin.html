@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="admin.css?v=5" />
+  <link rel="stylesheet" href="admin.css?v=6" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -163,6 +163,12 @@
           <svg viewBox="0 0 24 24" fill="none"><circle cx="7.5" cy="15.5" r="4.5" stroke="currentColor" stroke-width="2"/><path d="M10.8 12.2L20 3M16.5 6.5L19.5 9.5M14 9l2.5 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>API Keys</span>
           <em class="sb-badge" id="navApiKeyCount">0</em>
+        </button>
+
+        <button type="button" class="sb-item" data-tab="whatsapp">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M20.5 11.8a8.5 8.5 0 0 1-12.5 7.5L3.5 20.5l1.3-4.3a8.5 8.5 0 1 1 15.7-4.4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 9.5c.3 1.8 2.2 3.7 4 4l1.3-1.1c.3-.2.7-.2 1 0l1.4.9c.3.2.4.7.2 1-.5.9-1.5 1.5-2.6 1.4-2.8-.2-5.9-3.3-6.1-6.1-.1-1.1.5-2.1 1.4-2.6.3-.2.8-.1 1 .2l.9 1.4c.2.3.2.7 0 1L9.5 9.5Z" fill="currentColor"/></svg>
+          <span>WhatsApp OTP</span>
+          <em class="sb-badge" id="navWaBadge">...</em>
         </button>
       </nav>
 
@@ -650,9 +656,76 @@
           <pre class="apikey-code-block"><code>curl -H "X-API-Key: YOUR_GENERATED_API_KEY" https://car.vimsenterprise.com/api/v1/store-data</code></pre>
         </div>
       </section>
+
+      <!-- TAB 8: WHATSAPP OTP (BAILEYS QR CONNECT) -->
+      <section class="tab-panel" id="tab-whatsapp">
+        <div class="wa-admin-grid">
+          <div class="panel-card wa-qr-card">
+            <div class="panel-head">
+              <div>
+                <h3>Client WhatsApp Link (Baileys)</h3>
+                <span>1-time QR scan connects client&rsquo;s WhatsApp 24&times;7 for live customer OTP login</span>
+              </div>
+              <span class="status-pill" id="waStatusPill">Checking...</span>
+            </div>
+
+            <div class="wa-qr-stage" id="waQrStage">
+              <div class="wa-qr-placeholder" id="waQrPlaceholder">Connecting to WhatsApp engine...</div>
+              <img id="waQrImg" alt="WhatsApp Link QR Code" hidden />
+              <div class="wa-connected-box" id="waConnectedBox" hidden>
+                <div class="wa-connected-check">&#10003;</div>
+                <strong>WhatsApp Connected &amp; Live 24&times;7</strong>
+                <p id="waConnectedMeta">Ready to deliver instant customer OTPs</p>
+              </div>
+            </div>
+
+            <ol class="wa-steps-list">
+              <li>Open <strong>WhatsApp</strong> on the client&rsquo;s phone</li>
+              <li>Go to <strong>Settings &rarr; Linked Devices &rarr; Link a Device</strong></li>
+              <li>Scan the QR code above &mdash; session stays saved automatically</li>
+            </ol>
+
+            <div class="wa-actions-row">
+              <button type="button" class="tb-ghost-btn" id="waRefreshQrBtn">Refresh QR</button>
+              <button type="button" class="apikey-act-btn is-danger" id="waLogoutBtn">Disconnect Number</button>
+            </div>
+          </div>
+
+          <div class="panel-card wa-test-card">
+            <div class="panel-head">
+              <div>
+                <h3>OTP Engine Status &amp; Live Test</h3>
+                <span>Anti-ban queue + valid WhatsApp check + 3 OTP/15 min per-number limit</span>
+              </div>
+            </div>
+
+            <div class="kpi-grid is-2" style="margin-bottom:16px;">
+              <article class="kpi-card">
+                <span class="kpi-label">Connected Number</span>
+                <strong class="kpi-val" id="waStatPhone" style="font-size:1.05rem;">Not Linked</strong>
+                <span class="kpi-tag" id="waStatName">Scan QR to link</span>
+              </article>
+              <article class="kpi-card">
+                <span class="kpi-label">OTPs Sent Today</span>
+                <strong class="kpi-val" id="waStatSent">0</strong>
+                <span class="kpi-tag is-up">Free &bull; &#8377;0/msg</span>
+              </article>
+            </div>
+
+            <form id="waTestForm" class="wa-test-form">
+              <label for="waTestPhoneInput" style="font-size:0.78rem;font-weight:700;color:#334155;">Send Test WhatsApp Message</label>
+              <div class="wa-test-row">
+                <input type="tel" id="waTestPhoneInput" class="apikey-input" placeholder="10-digit WhatsApp number (e.g. 9876543210)" maxlength="14" required />
+                <button type="submit" class="tb-primary-btn" id="waSendTestBtn">Send Test &rarr;</button>
+              </div>
+              <p class="wa-test-status" id="waTestStatus"></p>
+            </form>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
-  <script src="admin.js?v=5"></script>
+  <script src="admin.js?v=6"></script>
 </body>
 </html>
