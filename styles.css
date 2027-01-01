@@ -8768,3 +8768,120 @@ body.hero-video-top .rig-floating-stage {
   color: #94A3B8;
   cursor: not-allowed;
 }
+
+/* =========================================================================
+   COMPACT EXECUTIVE SINGLE-COLUMN LOGIN POPUP (v174 — STRIPE / BLINKIT STYLE)
+   ========================================================================= */
+.auth-modal-card.auth-compact-card {
+  width: min(386px, calc(100vw - 28px)) !important;
+  max-width: 386px !important;
+  display: block !important;
+  grid-template-columns: 1fr !important;
+  border-radius: 20px !important;
+  background: #FFFFFF !important;
+  padding: 0 !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.06) !important;
+  overflow: hidden !important;
+}
+
+.auth-compact-card .auth-form-panel {
+  padding: 22px 24px 20px !important;
+  gap: 12px !important;
+}
+
+.auth-compact-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 32px;
+}
+
+.auth-compact-wordmark {
+  font-size: 0.96rem;
+  font-weight: 800;
+  font-style: italic;
+  letter-spacing: -0.02em;
+  color: var(--orange-core);
+}
+
+.auth-compact-offer {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #C2410C;
+  background: #FFF7ED;
+  border: 1px solid rgba(249, 118, 31, 0.28);
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.auth-compact-card .auth-panel-head h3 {
+  font-size: 1.18rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em !important;
+  color: #0F172A !important;
+  margin: 0 0 3px !important;
+}
+
+.auth-compact-card .auth-sub {
+  font-size: 0.76rem !important;
+  line-height: 1.4 !important;
+  color: #64748B !important;
+  margin: 0 !important;
+}
+
+.auth-compact-card .auth-mode-tabs {
+  padding: 3px !important;
+  border-radius: 11px !important;
+  margin: 2px 0 !important;
+}
+
+.auth-compact-card .auth-tab-btn {
+  height: 33px !important;
+  font-size: 0.76rem !important;
+  border-radius: 8px !important;
+}
+
+.auth-compact-card .auth-form {
+  gap: 10px !important;
+}
+
+.auth-compact-card .auth-field-label {
+  font-size: 0.72rem !important;
+  margin-bottom: 4px !important;
+}
+
+.auth-compact-card .auth-input-shell,
+.auth-compact-card .auth-phone-wrap,
+.auth-compact-card .auth-pass-wrap {
+  height: 41px !important;
+  border-radius: 10px !important;
+}
+
+.auth-compact-card .auth-submit-btn {
+  height: 42px !important;
+  border-radius: 10px !important;
+  font-size: 0.84rem !important;
+  margin-top: 2px !important;
+}
+
+.auth-compact-card .auth-admin-foot {
+  padding-top: 10px !important;
+  margin-top: 2px !important;
+  border-top: 1px solid #F1F5F9;
+  font-size: 0.73rem !important;
+}
+
+.auth-compact-card .auth-close-btn {
+  top: 14px !important;
+  right: 14px !important;
+  width: 28px !important;
+  height: 28px !important;
+  font-size: 1rem !important;
+  background: #F1F5F9 !important;
+  color: #475569 !important;
+}
+
+.auth-compact-card .auth-close-btn:hover {
+  background: #E2E8F0 !important;
+  color: #0F172A !important;
+}

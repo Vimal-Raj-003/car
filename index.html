@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Syne:wght@700;800&amp;display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=173" />
+  <link rel="stylesheet" href="styles.css?v=174" />
 </head>
 <body class="has-sticky-promo">
 
@@ -1106,47 +1106,20 @@
     </aside>
   </div>
 
-  <!-- Premium D2C Split-Card Log In (Name + WhatsApp) / Sign Up (Gmail + Password) Modal -->
+  <!-- Compact Executive Single-Column WhatsApp OTP Log In / Sign Up Modal -->
   <div class="auth-modal-backdrop" id="authModal" aria-hidden="true" data-lenis-prevent>
-    <div class="auth-modal-card auth-split-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" data-lenis-prevent>
+    <div class="auth-modal-card auth-compact-card" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" data-lenis-prevent>
       <button type="button" class="auth-close-btn" id="authCloseBtn" aria-label="Close">&times;</button>
 
-      <!-- Left Brand & Perks Showcase Panel -->
-      <aside class="auth-brand-panel" aria-hidden="true">
-        <div class="auth-brand-top">
-          <span class="auth-brand-wordmark">SMILEDRIVE<sup>&reg;</sup></span>
-          <span class="auth-brand-pill">OFFICIAL STORE</span>
-        </div>
-
-        <div class="auth-brand-hero">
-          <p class="auth-brand-headline">Smart Rides.<br />Zero Mess.</p>
-          <div class="auth-brand-stage">
-            <img src="assets/p1-bare-black-cutout.png?v=69" alt="" loading="lazy" />
-          </div>
-        </div>
-
-        <ul class="auth-brand-perks">
-          <li>
-            <span class="auth-perk-dot"></span>
-            <span><strong>10% OFF</strong> on Direct Website Orders</span>
-          </li>
-          <li>
-            <span class="auth-perk-dot"></span>
-            <span><strong>Buy 2 at 20% OFF</strong> Family Combo</span>
-          </li>
-          <li>
-            <span class="auth-perk-dot"></span>
-            <span><strong>20 KG Tested</strong> &bull; Fits All Cars</span>
-          </li>
-        </ul>
-      </aside>
-
-      <!-- Right Frictionless Auth Form Panel -->
       <div class="auth-form-panel">
+        <div class="auth-compact-brand">
+          <span class="auth-compact-wordmark">SMILEDRIVE<sup>&reg;</sup></span>
+          <span class="auth-compact-offer">10% OFF Direct</span>
+        </div>
+
         <div class="auth-panel-head">
-          <span class="auth-kicker">MEMBER ACCESS</span>
-          <h3 id="authModalTitle">Quick Log In</h3>
-          <p class="auth-sub" id="authModalSub">Enter your name &amp; WhatsApp number for instant access.</p>
+          <h3 id="authModalTitle">WhatsApp OTP Log In</h3>
+          <p class="auth-sub" id="authModalSub">Enter your name &amp; WhatsApp number to receive a 6-digit OTP.</p>
         </div>
 
         <div class="auth-mode-tabs" id="authModeTabs">
