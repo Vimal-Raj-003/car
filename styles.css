@@ -8572,18 +8572,122 @@ body.hero-video-top .rig-floating-stage {
 }
 
 @media (max-width: 960px) {
+  html,
+  body {
+    overflow-x: hidden !important;
+  }
+
   .orange-hero-card {
-    background: linear-gradient(180deg, #F9761F 0%, #E86719 36%, #B84A0F 66%, #752B08 100%) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: linear-gradient(180deg, #F9761F 0%, #E86719 38%, #B84A0F 72%, #752B08 100%) !important;
+    padding-bottom: 18px !important;
   }
-  .hero-fullbleed-video-bg {
-    width: 100%;
-    height: 55%;
-    top: auto;
-    bottom: 0;
-    right: 0;
+
+  /* Clean vertical mobile stacking: Header -> Copy -> 360° Product Video -> Check Fit */
+  .orange-hero-card .hero-notched-topbar {
+    order: 1 !important;
   }
+
+  .orange-hero-card .hero-stage-grid {
+    order: 2 !important;
+    grid-template-columns: 1fr !important;
+    padding: 14px 16px 0 16px !important;
+    gap: 0 !important;
+  }
+
+  .orange-hero-card .hero-right-col,
   .orange-hero-card .hero-product-frame {
-    min-height: 240px !important;
+    display: none !important;
+    min-height: 0 !important;
+    height: 0 !important;
+  }
+
+  .hero-fullbleed-video-bg {
+    order: 3 !important;
+    position: relative !important;
+    top: auto !important;
+    bottom: auto !important;
+    right: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    height: 250px !important;
+    margin: 4px auto 4px !important;
+    z-index: 8 !important;
+  }
+
+  .hero-fullbleed-video-bg video {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+  }
+
+  .orange-hero-card .hero-compat-dock {
+    order: 4 !important;
+    margin-top: 6px !important;
+    padding: 0 14px 6px 14px !important;
+  }
+
+  .orange-hero-card .hero-h1 {
+    font-size: clamp(1.65rem, 7.2vw, 2.2rem) !important;
+    line-height: 1.12 !important;
+  }
+
+  .orange-hero-card .hero-h2 {
+    font-size: 0.86rem !important;
+    line-height: 1.45 !important;
+  }
+
+  .orange-hero-card .hero-trust-strip {
+    font-size: 0.72rem !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .orange-hero-card .hero-story-pills {
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+
+  /* Orange dock cards on mobile (Family / Business / Elders) */
+  .dock-card {
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 14px !important;
+  }
+
+  .stage-dock-slot {
+    width: 112px !important;
+    height: 112px !important;
+    margin: 0 !important;
+  }
+
+  /* Keep footer clear of floating bottom bar & chatbot on mobile */
+  .site-footer-screen {
+    padding: 20px 14px 92px !important;
+  }
+
+  .footer-links-2col {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px 12px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-fullbleed-video-bg {
+    height: 220px !important;
+  }
+
+  .orange-hero-card .hero-inline-search {
+    height: 44px !important;
+  }
+
+  .sd-account-dropdown {
+    right: 12px !important;
+    top: 84px !important;
+    width: calc(100vw - 24px) !important;
+    max-width: 280px !important;
   }
 }
 
