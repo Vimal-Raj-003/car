@@ -8414,3 +8414,156 @@ body[data-theme="dark"] .sd-acc-item.is-logout {
   border: none !important;
   box-shadow: none !important;
 }
+
+/* =========================================================================
+   APPROVED STUDIO 360° HERO VIDEO + WARM ORANGE GRADIENT (v169)
+   100% Bright Orange -> 90% -> 80% -> Warm Orange + Zero Shadow 360° Tray
+   ========================================================================= */
+.orange-hero-card {
+  position: relative !important;
+  background:
+    linear-gradient(
+      98deg,
+      #F9761F 0%,
+      #F4711D 18%,
+      #E86719 34%,
+      #D45A14 50%,
+      #B84A0F 66%,
+      #94390B 82%,
+      #752B08 100%
+    ) !important;
+  overflow: hidden !important;
+}
+
+.orange-hero-card::before,
+.orange-hero-card .hero-grid-pattern,
+.orange-hero-card .hero-ambient-glow {
+  opacity: 0 !important;
+  display: none !important;
+}
+
+.hero-fullbleed-video-bg {
+  position: absolute;
+  top: 10px;
+  bottom: 34px;
+  right: -46px;
+  width: 56%;
+  z-index: 6;
+  pointer-events: none;
+  overflow: visible;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-fullbleed-video-bg video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center center;
+  display: block;
+  filter: contrast(1.04);
+}
+
+.orange-hero-card .hero-top-s-cutout {
+  z-index: 4 !important;
+}
+
+.orange-hero-card > *:not(.hero-fullbleed-video-bg):not(.hero-top-s-cutout) {
+  position: relative;
+  z-index: 10;
+}
+
+.orange-hero-card .site-header,
+.orange-hero-card header {
+  z-index: 20 !important;
+}
+
+.orange-hero-card .buy-now-btn {
+  background: linear-gradient(135deg, #FF9642 0%, #F9761F 55%, #EA580C 100%) !important;
+  color: #FFFFFF !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.52) !important;
+  box-shadow: 0 12px 28px rgba(138, 45, 4, 0.36) !important;
+}
+
+.orange-hero-card .buy-now-btn:hover {
+  background: linear-gradient(135deg, #FFA254 0%, #FF7D24 100%) !important;
+  border-color: #FFFFFF !important;
+}
+
+.orange-hero-card .hero-h2 {
+  color: rgba(255, 248, 242, 0.94) !important;
+}
+
+.orange-hero-card .hero-trust-strip {
+  color: rgba(255, 244, 234, 0.95) !important;
+}
+
+.orange-hero-card .signup-pill-btn {
+  background: rgba(249, 118, 31, 0.32) !important;
+  border: 1.5px solid rgba(255, 200, 152, 0.88) !important;
+  color: #FFFFFF !important;
+}
+
+.orange-hero-card .signup-pill-btn:hover {
+  background: #F9761F !important;
+  border-color: #FFFFFF !important;
+}
+
+.orange-hero-card .hero-frame-backdrop,
+.orange-hero-card #heroIntroVideo,
+.orange-hero-card #heroIntroCanvas,
+.orange-hero-card .hero-product-showcase::before,
+.orange-hero-card .hero-product-showcase::after,
+.orange-hero-card .hero-product-frame::before,
+.orange-hero-card .hero-product-frame::after,
+.rig-floor-shadow {
+  display: none !important;
+  opacity: 0 !important;
+  box-shadow: none !important;
+}
+
+.orange-hero-card .hero-product-frame,
+.orange-hero-card .hero-product-showcase {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+  min-height: 0 !important;
+  height: 0 !important;
+}
+
+@media (min-width: 961px) {
+  .orange-hero-card .hero-stage-grid {
+    padding: 24px 56px 0 56px !important;
+  }
+  .orange-hero-card .hero-compat-dock {
+    margin-top: 18px !important;
+    padding: 0 56px 38px 56px !important;
+  }
+}
+
+body.hero-video-top #travellingRig,
+body.hero-video-top #floatingRig,
+body.hero-video-top .rig-floating-stage {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 960px) {
+  .orange-hero-card {
+    background: linear-gradient(180deg, #F9761F 0%, #E86719 36%, #B84A0F 66%, #752B08 100%) !important;
+  }
+  .hero-fullbleed-video-bg {
+    width: 100%;
+    height: 55%;
+    top: auto;
+    bottom: 0;
+    right: 0;
+  }
+  .orange-hero-card .hero-product-frame {
+    min-height: 240px !important;
+  }
+}
