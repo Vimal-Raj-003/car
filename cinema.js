@@ -988,7 +988,7 @@
     },
     warranty: {
       title: 'Returns & Customer Support',
-      body: 'Need help with installation, fitment, or an order? Reach out to support@smiledrive.in (Mon–Sat, 10 AM – 7 PM IST) for quick assistance and hassle-free returns on unused items in original packaging.'
+      body: 'Need help with installation, fitment, or an order? Use our live Support Chat right here on the website for quick assistance and hassle-free returns on unused items in original packaging.'
     }
   };
   const policyModalTitle = document.getElementById('policyModalTitle');
@@ -2034,7 +2034,7 @@
       if (q.includes('ship') || q.includes('deliver') || q.includes('support') || q.includes('contact') || q.includes('email') || q.includes('return') || q.includes('help')) {
         return {
           mood: 'Customer Care',
-          html: '<strong>Shipping:</strong> Free Pan-India Delivery.<br><strong>Support Email:</strong> support@smiledrive.in<br><strong>Hours:</strong> Mon – Sat, 10 AM – 7 PM IST.'
+          html: '<strong>Shipping:</strong> Free Pan-India Delivery.<br><strong>Support:</strong> Instant help right here in SMILEDRIVE Support Chat &amp; Order Help Desk.'
         };
       }
 
