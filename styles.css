@@ -8545,6 +8545,25 @@ body[data-theme="dark"] .sd-acc-item.is-logout {
   }
 }
 
+/* Disable flying scroll-rig animation & show crisp product image inside every orange dock box permanently */
+#travellingRig,
+.travelling-product-rig {
+  display: none !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.stage-dock-slot .fallback-product-img,
+body.rig-ready .stage-dock-slot .fallback-product-img,
+body.rig-ready .stage-dock-slot.is-docked .fallback-product-img {
+  opacity: 1 !important;
+  visibility: visible !important;
+  display: block !important;
+  width: 90%;
+  height: 90%;
+  object-fit: contain;
+}
+
 body.hero-video-top #travellingRig,
 body.hero-video-top #floatingRig,
 body.hero-video-top .rig-floating-stage {
