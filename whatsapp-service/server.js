@@ -1,15 +1,14 @@
-const express = require('express');
-const fs = require('fs');
-const path = require('path');
-const pino = require('pino');
-const QRCode = require('qrcode');
-const {
-  default: makeWASocket,
+import express from 'express';
+import fs from 'fs';
+import path from 'path';
+import pino from 'pino';
+import QRCode from 'qrcode';
+import makeWASocket, {
   useMultiFileAuthState,
   DisconnectReason,
   fetchLatestBaileysVersion,
   Browsers
-} = require('@whiskeysockets/baileys');
+} from '@whiskeysockets/baileys';
 
 const PORT = Number(process.env.PORT || 3100);
 const INTERNAL_KEY = process.env.WA_INTERNAL_KEY || 'smiledrive-wa-internal-2026';
@@ -85,11 +84,11 @@ async function startWhatsApp() {
       auth: state,
       logger,
       printQRInTerminal: false,
-      browser: Browsers.ubuntu('SMILEDRIVE Store'),
+      browser: Browsers.ubuntu('Chrome'),
       markOnlineOnConnect: false,
       syncFullHistory: false,
       connectTimeoutMs: 45000,
-      defaultQueryTimeoutMs: 30000
+      defaultQueryTimeoutMs: 60000
     });
 
     sock.ev.on('creds.update', saveCreds);
@@ -119,7 +118,7 @@ async function startWhatsApp() {
         const me = sock?.user || {};
         connectedPhone = (me.id || '').split(':')[0].split('@')[0];
         connectedName = me.name || 'SMILEDRIVE WhatsApp';
-        console.log('[WA] Connected as:', connectedPhone, connectedName);
+        console.log('[WA v7] Connected as:', connectedPhone, connectedName);
       }
 
       if (connection === 'close') {
@@ -131,13 +130,13 @@ async function startWhatsApp() {
         connectedName = '';
 
         if (isLoggedOut) {
-          console.log('[WA] Logged out — clearing session & generating fresh QR...');
+          console.log('[WA v7] Logged out — clearing session & generating fresh QR...');
           status = 'logged_out';
           qrDataUrl = null;
           clearAuthDir();
           reconnectTimer = setTimeout(() => startWhatsApp(), 2000);
         } else {
-          console.log('[WA] Connection closed (code=' + code + ', ' + msg + '), reconnecting in 3s...');
+          console.log('[WA v7] Connection closed (code=' + code + ', ' + msg + '), reconnecting in 3s...');
           status = 'connecting';
           lastError = msg;
           reconnectTimer = setTimeout(() => startWhatsApp(), 3000);
@@ -145,14 +144,13 @@ async function startWhatsApp() {
       }
     });
   } catch (err) {
-    console.error('[WA] startWhatsApp error:', err.message);
+    console.error('[WA v7] startWhatsApp error:', err.message);
     status = 'connecting';
     lastError = err.message;
     reconnectTimer = setTimeout(() => startWhatsApp(), 5000);
   }
 }
 
-// Internal auth middleware
 app.use((req, res, next) => {
   if (req.path === '/health') return next();
   const key = req.headers['x-internal-key'];
@@ -231,13 +229,12 @@ app.post('/send', async (req, res) => {
     return res.status(400).json({ error: 'Message text is required' });
   }
 
-  // Anti-ban queue with 1.2s natural human spacing + resilient onWhatsApp check
   const job = sendQueue.then(async () => {
     let targetJid = `${normalized}@s.whatsapp.net`;
     try {
       const check = await Promise.race([
         sock.onWhatsApp(targetJid),
-        new Promise((resolve) => setTimeout(() => resolve(null), 4000))
+        new Promise((resolve) => setTimeout(() => resolve(null), 5000))
       ]);
       if (Array.isArray(check) && check.length > 0) {
         if (check[0].exists === false) {
@@ -249,11 +246,12 @@ app.post('/send', async (req, res) => {
       }
     } catch (checkErr) {
       if (checkErr.statusCode === 400) throw checkErr;
-      console.warn('[WA] onWhatsApp check skipped:', checkErr.message);
+      console.warn('[WA v7] onWhatsApp check skipped:', checkErr.message);
     }
 
     await sock.sendMessage(targetJid, { text });
     bumpSentCounter();
+    console.log('[WA v7] Sent message to:', targetJid);
     await new Promise((r) => setTimeout(r, 1200));
     return targetJid;
   });
@@ -264,12 +262,13 @@ app.post('/send', async (req, res) => {
     const targetJid = await job;
     res.json({ ok: true, sent_to: targetJid, sent_today: sentToday });
   } catch (err) {
+    console.error('[WA v7] Send failed:', err.message);
     const code = err.statusCode || 500;
     res.status(code).json({ error: err.message || 'Failed to send WhatsApp message' });
   }
 });
 
 app.listen(PORT, '0.0.0.0', () => {
-  console.log(`[WA] SMILEDRIVE Baileys WhatsApp Service listening on :${PORT}`);
+  console.log(`[WA v7] SMILEDRIVE Baileys v7 WhatsApp Service listening on :${PORT}`);
   startWhatsApp();
 });
